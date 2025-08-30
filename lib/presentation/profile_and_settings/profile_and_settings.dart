@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
+
+import '../../core/app_export.dart';
+import '../../widgets/custom_icon_widget.dart';
+import './widgets/about_section_widget.dart';
+import './widgets/account_section_widget.dart';
+import './widgets/content_management_section_widget.dart';
+import './widgets/data_storage_section_widget.dart';
+import './widgets/privacy_permissions_section_widget.dart';
+import './widgets/user_header_widget.dart';
+
+class ProfileAndSettings extends StatefulWidget {
+  const ProfileAndSettings({super.key});
+
+  @override
+  State<ProfileAndSettings> createState() => _ProfileAndSettingsState();
+}
+
+class _ProfileAndSettingsState extends State<ProfileAndSettings> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(
+          'Profile & Settings',
+          style: Theme.of(context).appBarTheme.titleTextStyle,
+        ),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        elevation: Theme.of(context).appBarTheme.elevation,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: CustomIconWidget(
+            iconName: 'arrow_back',
+            color:
+                Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
+            size: 24,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => _handleNotifications(context),
+            icon: CustomIconWidget(
+              iconName: 'notifications',
+              color: Theme.of(context).appBarTheme.iconTheme?.color ??
+                  Colors.black,
+              size: 24,
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // User Header with Avatar and Stats
+              const UserHeaderWidget(),
+
+              SizedBox(height: 1.h),
+
+              // Account Section
+              const AccountSectionWidget(),
+
+              // Content Management Section
+              const ContentManagementSectionWidget(),
+
+              // Privacy & Permissions Section
+              const PrivacyPermissionsSectionWidget(),
+
+              // Data & Storage Section
+              const DataStorageSectionWidget(),
+
+              // About Section
+              const AboutSectionWidget(),
+
+              // Sign Out Button
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => _handleSignOut(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 2.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CustomIconWidget(
+                        iconName: 'logout',
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        'Sign Out',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 4.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleNotifications(BuildContext context) {
+    Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
+  }
+
+  void _handleSignOut(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign Out'),
+        content: const Text(
+          'Are you sure you want to sign out? You will need to sign in again to access your saved content.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _performSignOut(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _performSignOut(BuildContext context) {
+    // Clear user session and navigate to splash screen
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Signing out...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    // Navigate to splash screen after a delay
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/splash-screen',
+          (route) => false,
+        );
+      }
+    });
+  }
+}

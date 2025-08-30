@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
+
+import '../../../core/app_export.dart';
+
+class SearchBarWidget extends StatefulWidget {
+  final TextEditingController controller;
+  final Function(String) onChanged;
+  final Function() onVoiceSearch;
+  final Function() onFilterTap;
+  final List<String> recentSearches;
+  final Function(String) onRecentSearchTap;
+
+  const SearchBarWidget({
+    Key? key,
+    required this.controller,
+    required this.onChanged,
+    required this.onVoiceSearch,
+    required this.onFilterTap,
+    required this.recentSearches,
+    required this.onRecentSearchTap,
+  }) : super(key: key);
+
+  @override
+  State<SearchBarWidget> createState() => _SearchBarWidgetState();
+}
+
+class _SearchBarWidgetState extends State<SearchBarWidget> {
+  bool _showSuggestions = false;
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(() {
+      setState(() {
+        _showSuggestions =
+            _focusNode.hasFocus && widget.recentSearches.isNotEmpty;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightTheme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppTheme.lightTheme.colorScheme.outline,
+                      width: 1,
+                    ),
+                  ),
+                  child: TextField(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    onChanged: (value) {
+                      widget.onChanged(value);
+                      setState(() {
+                        _showSuggestions =
+                            value.isEmpty && widget.recentSearches.isNotEmpty;
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search your saved content...',
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.all(3.w),
+                        child: CustomIconWidget(
+                          iconName: 'search',
+                          color:
+                              AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                          size: 20,
+                        ),
+                      ),
+                      suffixIcon: Padding(
+                        padding: EdgeInsets.all(2.w),
+                        child: GestureDetector(
+                          onTap: widget.onVoiceSearch,
+                          child: Container(
+                            padding: EdgeInsets.all(2.w),
+                            decoration: BoxDecoration(
+                              color: AppTheme.lightTheme.colorScheme.primary
+                                  .withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: CustomIconWidget(
+                              iconName: 'mic',
+                              color: AppTheme.lightTheme.colorScheme.primary,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ),
+                      border: InputBorder.none,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
+                    ),
+                    style: AppTheme.lightTheme.textTheme.bodyMedium,
+                  ),
+                ),
+              ),
+              SizedBox(width: 3.w),
+              GestureDetector(
+                onTap: widget.onFilterTap,
+                child: Container(
+                  padding: EdgeInsets.all(3.w),
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightTheme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: CustomIconWidget(
+                    iconName: 'tune',
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_showSuggestions && widget.recentSearches.isNotEmpty)
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: 4.w),
+            decoration: BoxDecoration(
+              color: AppTheme.lightTheme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppTheme.lightTheme.colorScheme.outline,
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(4.w),
+                  child: Text(
+                    'Recent Searches',
+                    style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
+                      color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                ...widget.recentSearches
+                    .take(5)
+                    .map((search) => ListTile(
+                          leading: CustomIconWidget(
+                            iconName: 'history',
+                            color: AppTheme
+                                .lightTheme.colorScheme.onSurfaceVariant,
+                            size: 18,
+                          ),
+                          title: Text(
+                            search,
+                            style: AppTheme.lightTheme.textTheme.bodyMedium,
+                          ),
+                          onTap: () {
+                            widget.onRecentSearchTap(search);
+                            setState(() {
+                              _showSuggestions = false;
+                            });
+                          },
+                        ))
+                    .toList(),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

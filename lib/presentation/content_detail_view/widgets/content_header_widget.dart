@@ -32,73 +32,73 @@ class ContentHeaderWidget extends StatelessWidget {
         ],
       ),
       // child: SafeArea(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            GestureDetector(
-              onTap: onBackPressed,
-              child: Container(
-                width: 10.w,
-                height: 5.h,
-                decoration: BoxDecoration(
-                  color: AppTheme.lightTheme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: CustomIconWidget(
-                    iconName: 'arrow_back',
-                    color: AppTheme.lightTheme.colorScheme.onSurface,
-                    size: 24,
-                  ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: onBackPressed,
+            child: Container(
+              width: 10.w,
+              height: 5.h,
+              decoration: BoxDecoration(
+                color: AppTheme.lightTheme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: CustomIconWidget(
+                  iconName: 'arrow_back',
+                  color: AppTheme.lightTheme.colorScheme.onSurface,
+                  size: 24,
                 ),
               ),
             ),
-            Flexible(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  GestureDetector(
-                    onTap: onSharePressed,
-                    child: Container(
-                      width: 10.w,
-                      height: 5.h,
-                      decoration: BoxDecoration(
-                        color: AppTheme.lightTheme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: CustomIconWidget(
-                          iconName: 'share',
-                          color: AppTheme.lightTheme.colorScheme.onSurface,
-                          size: 20,
-                        ),
+          ),
+          Flexible(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                GestureDetector(
+                  onTap: onSharePressed,
+                  child: Container(
+                    width: 10.w,
+                    height: 5.h,
+                    decoration: BoxDecoration(
+                      color: AppTheme.lightTheme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: CustomIconWidget(
+                        iconName: 'share',
+                        color: AppTheme.lightTheme.colorScheme.onSurface,
+                        size: 20,
                       ),
                     ),
                   ),
-                  SizedBox(width: 3.w),
-                  GestureDetector(
-                    onTap: onMenuPressed,
-                    child: Container(
-                      width: 10.w,
-                      height: 5.h,
-                      decoration: BoxDecoration(
-                        color: AppTheme.lightTheme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: CustomIconWidget(
-                          iconName: 'more_vert',
-                          color: AppTheme.lightTheme.colorScheme.onSurface,
-                          size: 20,
-                        ),
+                ),
+                SizedBox(width: 3.w),
+                GestureDetector(
+                  onTap: onMenuPressed,
+                  child: Container(
+                    width: 10.w,
+                    height: 5.h,
+                    decoration: BoxDecoration(
+                      color: AppTheme.lightTheme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: CustomIconWidget(
+                        iconName: 'more_vert',
+                        color: AppTheme.lightTheme.colorScheme.onSurface,
+                        size: 20,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
       // ),
     );
   }

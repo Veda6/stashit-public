@@ -572,85 +572,110 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 8.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: HeroSectionWidget(contentData: contentData),
-                ),
-                SizedBox(height: 2.h),
-                ContentInfoWidget(contentData: contentData),
-                SizedBox(height: 2.h),
-                EnrichedMetadataWidget(
-                  contentData: contentData,
-                  onMapPressed: () {
-                    Fluttertoast.showToast(
-                      msg: "Opening Google Maps",
-                      toastLength: Toast.LENGTH_SHORT,
-                      gravity: ToastGravity.BOTTOM,
-                    );
-                  },
-                  onMenuPressed: () {
-                    Fluttertoast.showToast(
-                      msg: "Opening menu link",
-                      toastLength: Toast.LENGTH_SHORT,
-                      gravity: ToastGravity.BOTTOM,
-                    );
-                  },
-                  onTicketPressed: () {
-                    Fluttertoast.showToast(
-                      msg: "Opening ticket purchase",
-                      toastLength: Toast.LENGTH_SHORT,
-                      gravity: ToastGravity.BOTTOM,
-                    );
-                  },
-                  onCalendarPressed: () {
-                    Fluttertoast.showToast(
-                      msg: "Adding to calendar",
-                      toastLength: Toast.LENGTH_SHORT,
-                      gravity: ToastGravity.BOTTOM,
-                    );
-                  },
-                ),
-                SizedBox(height: 2.h),
-                ActionButtonsWidget(
-                  contentData: contentData,
-                  onPrimaryAction: _handlePrimaryAction,
-                  onSecondaryAction: _handleSecondaryAction,
-                ),
-                SizedBox(height: 2.h),
-                TagsSectionWidget(
-                  tags: (contentData["tags"] as List).cast<String>(),
-                  onTagsChanged: _handleTagsChanged,
-                ),
-                SizedBox(height: 2.h),
-                NotesSectionWidget(
-                  initialNote: contentData["notes"] as String?,
-                  onNoteChanged: _handleNoteChanged,
-                ),
-                SizedBox(height: 3.h),
-                RelatedContentWidget(
-                  relatedContent: relatedContent,
-                  onContentTap: _handleRelatedContentTap,
-                ),
-                SizedBox(height: 10.h),
-              ],
-            ),
+      appBar: AppBar(
+        backgroundColor: AppTheme.lightTheme.colorScheme.surface,
+        elevation: 4,
+        leading: IconButton(
+          icon: CustomIconWidget(
+            iconName: 'arrow_back',
+            color: AppTheme.lightTheme.colorScheme.onSurface,
+            size: 24,
           ),
-          Padding(
-            padding: EdgeInsets.only(top: 4.h), // Add padding here
-            child: ContentHeaderWidget(
-              onBackPressed: _handleBackPressed,
-              onSharePressed: _handleSharePressed,
-              onMenuPressed: _handleMenuPressed,
+          onPressed: _handleBackPressed,
+        ),
+        title: Text(
+          contentData["title"],
+          style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+            color: AppTheme.lightTheme.colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: CustomIconWidget(
+              iconName: 'share',
+              color: AppTheme.lightTheme.colorScheme.onSurface,
+              size: 24,
             ),
+            onPressed: _handleSharePressed,
+          ),
+          IconButton(
+            icon: CustomIconWidget(
+              iconName: 'more_vert',
+              color: AppTheme.lightTheme.colorScheme.onSurface,
+              size: 24,
+            ),
+            onPressed: _handleMenuPressed,
           ),
         ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 2.0.h),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
+              child: HeroSectionWidget(contentData: contentData),
+            ),
+            SizedBox(height: 2.h),
+            ContentInfoWidget(contentData: contentData),
+            SizedBox(height: 2.h),
+            EnrichedMetadataWidget(
+              contentData: contentData,
+              onMapPressed: () {
+                Fluttertoast.showToast(
+                  msg: "Opening Google Maps",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              },
+              onMenuPressed: () {
+                Fluttertoast.showToast(
+                  msg: "Opening menu link",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              },
+              onTicketPressed: () {
+                Fluttertoast.showToast(
+                  msg: "Opening ticket purchase",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              },
+              onCalendarPressed: () {
+                Fluttertoast.showToast(
+                  msg: "Adding to calendar",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              },
+            ),
+            SizedBox(height: 2.h),
+            ActionButtonsWidget(
+              contentData: contentData,
+              onPrimaryAction: _handlePrimaryAction,
+              onSecondaryAction: _handleSecondaryAction,
+            ),
+            SizedBox(height: 2.h),
+            TagsSectionWidget(
+              tags: (contentData["tags"] as List).cast<String>(),
+              onTagsChanged: _handleTagsChanged,
+            ),
+            SizedBox(height: 2.h),
+            NotesSectionWidget(
+              initialNote: contentData["notes"] as String?,
+              onNoteChanged: _handleNoteChanged,
+            ),
+            SizedBox(height: 3.h),
+            RelatedContentWidget(
+              relatedContent: relatedContent,
+              onContentTap: _handleRelatedContentTap,
+            ),
+            SizedBox(height: 10.h),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showRemindMeOptions,

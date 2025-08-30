@@ -22,7 +22,7 @@ class ActionButtonsWidget extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.2.h),
       child: Column(
         children: [
           if (actionButtons["primary"] != null)

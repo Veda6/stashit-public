@@ -427,7 +427,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   }
 
   void _onContentTap(Map<String, dynamic> content) {
-    Navigator.pushNamed(context, AppRoutes.contentDetailView, arguments: content);
+    Navigator.pushNamed(context, AppRoutes.contentDetailView,
+        arguments: content);
   }
 
   void _onRecentSearchTap(String search) {
@@ -508,7 +509,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
         children: [
           SearchBarWidget(
             controller: _searchController,
-            onChanged: (value) {}, // Handled by listener
+            onChanged: (value) {},
+            // Handled by listener
             onVoiceSearch: _startVoiceSearch,
             onFilterTap: _showFilterBottomSheet,
             recentSearches: _recentSearches,

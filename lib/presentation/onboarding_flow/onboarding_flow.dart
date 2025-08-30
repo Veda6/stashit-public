@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
+import '../../data/mock_data.dart';
 import './widgets/onboarding_page_widget.dart';
 import './widgets/page_indicator_widget.dart';
 import './widgets/permission_request_widget.dart';
@@ -22,53 +23,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   bool _locationPermissionGranted = false;
   bool _shareExtensionEnabled = false;
 
-  final List<Map<String, dynamic>> _onboardingData = [
-    {
-      "title": "Share Content from Any App",
-      "description":
-          "Instantly save and organize content from Instagram, TikTok, YouTube, and any other app using the share menu. Never lose interesting content again.",
-      "imageUrl":
-          "https://images.unsplash.com/photo-1611224923853-80b023f02d71?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c29jaWFsJTIwbWVkaWF8ZW58MHx8MHx8fDA%3D",
-    },
-    {
-      "title": "Smart Auto-Categorization",
-      "description":
-          "Our AI automatically sorts your content into Travel, Food, Events, Education, and more. Spend less time organizing, more time discovering.",
-      "imageUrl":
-          "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-    },
-    {
-      "title": "Context-Aware Notifications",
-      "description":
-          "Get reminded about saved restaurants when you're nearby, travel spots when planning trips, and events at the perfect time.",
-      "imageUrl":
-          "https://images.pixabay.com/photo/2020/06/24/19/12/cabbage-5337431_1280.jpg",
-    },
-  ];
-
-  final List<Map<String, dynamic>> _permissionData = [
-    {
-      "title": "Smart Notifications",
-      "description":
-          "Get timely reminders about your saved content based on location and context",
-      "iconName": "notifications",
-      "key": "notification",
-    },
-    {
-      "title": "Location Services",
-      "description":
-          "Receive location-based suggestions and geo-fenced reminders",
-      "iconName": "location_on",
-      "key": "location",
-    },
-    {
-      "title": "Share Extension",
-      "description":
-          "Save content directly from any app using the system share menu",
-      "iconName": "share",
-      "key": "share",
-    },
-  ];
+  final List<Map<String, dynamic>> _onboardingData = onboardingData;
+  final List<Map<String, dynamic>> _permissionData = permissionData;
 
   @override
   void dispose() {

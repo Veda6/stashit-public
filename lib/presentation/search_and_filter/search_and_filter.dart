@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import '../../core/app_export.dart';
+import '../../data/mock_data.dart';
 import './widgets/filter_bottom_sheet.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/search_bar_widget.dart';
@@ -51,7 +52,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   @override
   void initState() {
     super.initState();
-    _initializeMockData();
+    _allContent = getAllContent();
+    _searchResults = List.from(_allContent);
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -60,97 +62,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     _searchController.dispose();
     _audioRecorder.dispose();
     super.dispose();
-  }
-
-  void _initializeMockData() {
-    _allContent = [
-      {
-        "id": 1,
-        "title": "Best Italian Restaurants in Rome",
-        "description":
-            "Discover authentic Italian cuisine in the heart of Rome. From traditional trattorias to modern bistros, explore the culinary gems that locals love.",
-        "category": "Food",
-        "image":
-            "https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(days: 2)),
-        "dateCreated": DateTime.now().subtract(Duration(days: 5)),
-        "location": "Rome, Italy",
-        "tags": ["Italian", "Restaurants", "Travel", "Food"],
-        "url": "https://example.com/rome-restaurants"
-      },
-      {
-        "id": 2,
-        "title": "Weekend Music Festival in Central Park",
-        "description":
-            "Join us for an amazing weekend of live music featuring local and international artists. Food trucks, art installations, and family-friendly activities.",
-        "category": "Events",
-        "image":
-            "https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(hours: 6)),
-        "dateCreated": DateTime.now().add(Duration(days: 3)),
-        "location": "New York, NY",
-        "tags": ["Music", "Festival", "Weekend", "Family"],
-        "url": "https://example.com/music-festival"
-      },
-      {
-        "id": 3,
-        "title": "Complete Flutter Development Course",
-        "description":
-            "Learn Flutter from scratch with this comprehensive course. Build real-world apps, understand state management, and master cross-platform development.",
-        "category": "Education",
-        "image":
-            "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(days: 1)),
-        "dateCreated": DateTime.now().subtract(Duration(days: 10)),
-        "location": null,
-        "tags": ["Flutter", "Programming", "Mobile Development", "Learning"],
-        "url": "https://example.com/flutter-course"
-      },
-      {
-        "id": 4,
-        "title": "Hidden Beaches of Bali",
-        "description":
-            "Escape the crowds and discover Bali's secret beaches. Crystal clear waters, pristine sand, and breathtaking sunsets await at these hidden gems.",
-        "category": "Travel",
-        "image":
-            "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(days: 7)),
-        "dateCreated": DateTime.now().subtract(Duration(days: 15)),
-        "location": "Bali, Indonesia",
-        "tags": ["Beach", "Travel", "Bali", "Hidden Gems"],
-        "url": "https://example.com/bali-beaches"
-      },
-      {
-        "id": 5,
-        "title": "Healthy Meal Prep Ideas for Busy Professionals",
-        "description":
-            "Save time and eat healthy with these meal prep strategies. Quick recipes, storage tips, and weekly planning guides for busy schedules.",
-        "category": "Food",
-        "image":
-            "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(hours: 12)),
-        "dateCreated": DateTime.now().subtract(Duration(days: 3)),
-        "location": null,
-        "tags": ["Healthy", "Meal Prep", "Recipes", "Professional"],
-        "url": "https://example.com/meal-prep"
-      },
-      {
-        "id": 6,
-        "title": "Art Gallery Opening Downtown",
-        "description":
-            "Contemporary art exhibition featuring emerging local artists. Wine reception, artist talks, and exclusive previews of new collections.",
-        "category": "Events",
-        "image":
-            "https://images.pexels.com/photos/1839919/pexels-photo-1839919.jpeg",
-        "dateAdded": DateTime.now().subtract(Duration(days: 3)),
-        "dateCreated": DateTime.now().add(Duration(days: 1)),
-        "location": "San Francisco, CA",
-        "tags": ["Art", "Gallery", "Culture", "Local"],
-        "url": "https://example.com/art-gallery"
-      }
-    ];
-
-    _searchResults = List.from(_allContent);
   }
 
   void _onSearchChanged() {

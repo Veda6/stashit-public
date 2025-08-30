@@ -8,6 +8,7 @@ import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/notification_banner_widget.dart';
 import './widgets/skeleton_card_widget.dart';
+import '../../data/mock_data.dart';
 
 class HomeFeed extends StatefulWidget {
   const HomeFeed({Key? key}) : super(key: key);
@@ -32,128 +33,17 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   List<String> _selectedCategories = ['All'];
   int _currentTabIndex = 0;
 
-  // Mock data
-  final List<String> _categories = [
-    'All',
-    'Travel',
-    'Food',
-    'Events',
-    'Education',
-    'Miscellaneous'
-  ];
-  final Map<String, int> _categoryCounts = {
-    'All': 24,
-    'Travel': 8,
-    'Food': 6,
-    'Events': 4,
-    'Education': 3,
-    'Miscellaneous': 3,
-  };
-
-  final List<Map<String, dynamic>> _contentList = [
-    {
-      "id": 1,
-      "title": "Best Rooftop Restaurants in Tokyo",
-      "description":
-          "Discover amazing dining experiences with stunning city views. Perfect for romantic dinners and special occasions.",
-      "category": "Food",
-      "imageUrl":
-          "https://images.pexels.com/photos/1581384/pexels-photo-1581384.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(hours: 2)),
-      "metadata": {
-        "restaurant": "Sky Lounge Tokyo",
-        "rating": 4.8,
-        "priceRange": "\$\$\$",
-        "cuisine": "Japanese Fusion"
-      }
-    },
-    {
-      "id": 2,
-      "title": "Hidden Temples of Kyoto Walking Tour",
-      "description":
-          "Explore ancient temples away from tourist crowds. A spiritual journey through Japan's cultural heritage.",
-      "category": "Travel",
-      "imageUrl":
-          "https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(hours: 5)),
-      "metadata": {
-        "location": "Kyoto, Japan",
-        "weather": "22°C",
-        "rating": 4.9,
-        "duration": "4 hours"
-      }
-    },
-    {
-      "id": 3,
-      "title": "Flutter Developer Conference 2024",
-      "description":
-          "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
-      "category": "Events",
-      "imageUrl":
-          "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(days: 1)),
-      "metadata": {
-        "eventDate": DateTime(2024, 10, 15),
-        "venue": "Google Campus, Mountain View",
-        "price": "\$299",
-        "attendees": "2000+"
-      }
-    },
-    {
-      "id": 4,
-      "title": "Machine Learning Fundamentals Course",
-      "description":
-          "Complete beginner-friendly course covering neural networks, deep learning, and practical applications.",
-      "category": "Education",
-      "imageUrl":
-          "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(days: 2)),
-      "metadata": {
-        "platform": "Coursera",
-        "duration": "6 weeks",
-        "level": "Beginner",
-        "certificate": "Yes"
-      }
-    },
-    {
-      "id": 5,
-      "title": "Authentic Ramen Recipe Collection",
-      "description":
-          "Master the art of making traditional Japanese ramen at home. Includes tonkotsu, miso, and shoyu varieties.",
-      "category": "Food",
-      "imageUrl":
-          "https://images.pexels.com/photos/1907228/pexels-photo-1907228.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(days: 3)),
-      "metadata": {
-        "restaurant": "Ramen Master Class",
-        "rating": 4.7,
-        "difficulty": "Intermediate",
-        "cookTime": "3 hours"
-      }
-    },
-    {
-      "id": 6,
-      "title": "Sustainable Travel Guide for Southeast Asia",
-      "description":
-          "Eco-friendly travel tips and destinations that support local communities while preserving natural beauty.",
-      "category": "Travel",
-      "imageUrl":
-          "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(days: 4)),
-      "metadata": {
-        "location": "Southeast Asia",
-        "weather": "28°C",
-        "rating": 4.6,
-        "budget": "\$50/day"
-      }
-    },
-  ];
+  // Mock Data
+  final List<String> _categories = categories;
+  final Map<String, int> _categoryCounts = categoryCounts;
+  late List<Map<String, dynamic>> _contentList;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
     _scrollController.addListener(_onScroll);
+    _contentList = getContentList();
     _loadInitialContent();
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
+import '../../data/mock_data.dart';
 import './widgets/category_card_widget.dart';
 import './widgets/category_options_bottom_sheet.dart';
 import './widgets/create_tag_bottom_sheet.dart';
@@ -26,106 +27,16 @@ class _ContentCategoriesState extends State<ContentCategories>
   late Animation<double> _searchAnimation;
 
   // Mock data for categories
-  final List<Map<String, dynamic>> _categories = [
-    {
-      "id": 1,
-      "name": "Travel",
-      "itemCount": 24,
-      "color": const Color(0xFF3B82F6),
-      "thumbnail":
-          "https://images.unsplash.com/photo-1488646953014-85cb44e25828?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
-      "recentItems": [
-        "Paris City Guide",
-        "Best Cafes in Tokyo",
-        "Mountain Hiking Tips"
-      ],
-      "hasNotifications": true,
-    },
-    {
-      "id": 2,
-      "name": "Food",
-      "itemCount": 18,
-      "color": const Color(0xFF059669),
-      "thumbnail":
-          "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "recentItems": [
-        "Homemade Pizza Recipe",
-        "Best Restaurants NYC",
-        "Healthy Meal Prep"
-      ],
-      "hasNotifications": false,
-    },
-    {
-      "id": 3,
-      "name": "Events",
-      "itemCount": 12,
-      "color": const Color(0xFFD97706),
-      "thumbnail":
-          "https://images.pixabay.com/photo/2016/11/23/15/48/audience-1853662_1280.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "recentItems": [
-        "Tech Conference 2024",
-        "Music Festival Tickets",
-        "Art Gallery Opening"
-      ],
-      "hasNotifications": true,
-    },
-    {
-      "id": 4,
-      "name": "Education",
-      "itemCount": 31,
-      "color": const Color(0xFF8B5CF6),
-      "thumbnail":
-          "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
-      "recentItems": [
-        "Flutter Tutorial",
-        "Machine Learning Course",
-        "Design Principles"
-      ],
-      "hasNotifications": false,
-    },
-    {
-      "id": 5,
-      "name": "Miscellaneous",
-      "itemCount": 7,
-      "color": const Color(0xFF64748B),
-      "thumbnail":
-          "https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "recentItems": ["Funny Memes", "Life Hacks", "Random Articles"],
-      "hasNotifications": false,
-    },
-  ];
+  late List<Map<String, dynamic>> _categories;
 
   // Mock data for custom tags
-  final List<Map<String, dynamic>> _customTags = [
-    {
-      "id": 1,
-      "name": "Work",
-      "itemCount": 15,
-      "color": const Color(0xFF059669),
-    },
-    {
-      "id": 2,
-      "name": "Personal",
-      "itemCount": 8,
-      "color": const Color(0xFFEC4899),
-    },
-    {
-      "id": 3,
-      "name": "Inspiration",
-      "itemCount": 22,
-      "color": const Color(0xFF8B5CF6),
-    },
-    {
-      "id": 4,
-      "name": "Shopping",
-      "itemCount": 5,
-      "color": const Color(0xFFF97316),
-    },
-  ];
+  late List<Map<String, dynamic>> _customTags;
 
   @override
   void initState() {
     super.initState();
+    _categories = getCategoryList();
+    _customTags = getCustomTags();
     _searchAnimationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,

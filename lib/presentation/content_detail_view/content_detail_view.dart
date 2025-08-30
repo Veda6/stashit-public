@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
+import '../../data/mock_data.dart';
 import './widgets/action_buttons_widget.dart';
 import './widgets/content_header_widget.dart';
 import './widgets/content_info_widget.dart';
@@ -27,58 +28,8 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   @override
   void initState() {
     super.initState();
-    _initializeMockData();
-  }
-
-  void _initializeMockData() {
-    contentData = {
-      "id": 1,
-      "title": "Hidden Gems of Santorini: Secret Beaches and Local Tavernas",
-      "description":
-          "Discover the untouched beauty of Santorini beyond the crowded tourist spots. From secluded beaches to authentic Greek tavernas, explore the island like a local.",
-      "category": "Travel",
-      "type": "image",
-      "thumbnail":
-          "https://images.pexels.com/photos/1285625/pexels-photo-1285625.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "saveDate": DateTime.now().subtract(const Duration(days: 3)),
-      "tags": ["Greece", "Travel", "Beach", "Hidden Gems"],
-      "notes":
-          "Perfect for our summer vacation! Remember to check the weather before visiting the beaches.",
-      "metadata": {
-        "address": "Santorini, Cyclades, Greece",
-        "weather": "Sunny, 28°C",
-        "crowdLevel": "Low to Moderate",
-        "rating": 4.8,
-        "coordinates": {"lat": 36.3932, "lng": 25.4615}
-      }
-    };
-
-    relatedContent = [
-      {
-        "id": 2,
-        "title": "Best Greek Islands for First-Time Visitors",
-        "category": "Travel",
-        "thumbnail":
-            "https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-        "saveDate": DateTime.now().subtract(const Duration(days: 7)),
-      },
-      {
-        "id": 3,
-        "title": "Traditional Greek Cuisine: Must-Try Dishes",
-        "category": "Food",
-        "thumbnail":
-            "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-        "saveDate": DateTime.now().subtract(const Duration(days: 5)),
-      },
-      {
-        "id": 4,
-        "title": "Mediterranean Photography Workshop",
-        "category": "Events",
-        "thumbnail":
-            "https://images.pexels.com/photos/1264210/pexels-photo-1264210.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-        "saveDate": DateTime.now().subtract(const Duration(days: 2)),
-      },
-    ];
+    contentData = getContentDetailData();
+    relatedContent = getRelatedContent();
   }
 
   void _handleBackPressed() {

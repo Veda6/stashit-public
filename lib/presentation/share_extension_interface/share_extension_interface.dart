@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
+import '../../data/mock_data.dart';
 import './widgets/category_prediction_widget.dart';
 import './widgets/content_preview_widget.dart';
 import './widgets/location_toggle_widget.dart';
@@ -28,16 +29,10 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface>
   final TextEditingController _notesController = TextEditingController();
 
   // Mock shared content data
-  final Map<String, dynamic> _sharedContent = {
-    "url": "https://www.timeout.com/tokyo/restaurants/best-ramen-shops-tokyo",
-    "title": "The 15 best ramen shops in Tokyo you need to try",
-    "thumbnail":
-        "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=300&fit=crop",
-    "source": "timeout.com",
-    "type": "article",
-    "description":
-        "From traditional tonkotsu to innovative fusion bowls, discover Tokyo's finest ramen destinations.",
-  };
+  final Map<String, dynamic> _sharedContent = sharedContent;
+  final List<String> _availableCategories = availableCategories;
+  final List<String> _recentTags = recentTags;
+  final List<String> _suggestedTags = suggestedTags;
 
   // Processing state
   bool _isProcessing = true;
@@ -46,29 +41,6 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface>
   String? _currentLocation;
   String _selectedCategory = "Food";
   List<String> _selectedTags = [];
-
-  // Available options
-  final List<String> _availableCategories = [
-    "Food",
-    "Travel",
-    "Events",
-    "Education",
-    "Miscellaneous"
-  ];
-
-  final List<String> _recentTags = [
-    "must-try",
-    "tokyo",
-    "foodie",
-    "weekend-plans"
-  ];
-
-  final List<String> _suggestedTags = [
-    "ramen",
-    "japanese-cuisine",
-    "restaurant-guide",
-    "local-favorites"
-  ];
 
   // Processing steps
   List<ProcessingStep> _processingSteps = [];

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        
+        <!-- Background Circle -->
+        <circle cx="60" cy="60" r="55" fill="url(#gradient)" stroke="#ffffff" stroke-width="2"/>
+        
+        <!-- Stash Box Container -->
+        <rect x="25" y="35" width="70" height="50" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+        
+        <!-- Stash Items Inside Box -->
+        <rect x="35" y="45" width="20" height="6" rx="2" fill="#667eea"/>
+        <rect x="35" y="55" width="15" height="6" rx="2" fill="#764ba2"/>
+        <rect x="35" y="65" width="25" height="6" rx="2" fill="#667eea"/>
+        
+        <!-- Treasure Symbol -->
+        <circle cx="75" cy="57" r="8" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="75" y="62" text-anchor="middle" fill="#92400e" font-family="Arial, sans-serif" font-size="8" font-weight="bold">$</text>
+        
+        <!-- Lock Symbol for Security -->
+        <rect x="42" y="90" width="36" height="20" rx="4" fill="#4f46e5"/>
+        <path d="M50 90 L50 85 C50 81, 54 77, 60 77 C66 77, 70 81, 70 85 L70 90" stroke="#ffffff" stroke-width="2" fill="none"/>
+        <circle cx="60" cy="100" r="3" fill="#ffffff"/>
+        
+        <!-- StashIt Text -->
+        <text x="60" y="25" text-anchor="middle" fill="#4f46e5" font-family="Arial, sans-serif" font-size="14" font-weight="bold">StashIt</text>
+</svg>

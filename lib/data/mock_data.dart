@@ -49,6 +49,293 @@ const List<Map<String, dynamic>> permissionData = [
   },
 ];
 
+List<Map<String, dynamic>> getEventVlogExpectedOutput() => [
+      {
+        "title": "Tech Conference 2024",
+        "description":
+            "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
+        "imageUrl":
+            "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "categories": ["Events", "Education", "Technology"],
+        "tags": ["tech", "conference", "flutter", "development", "2024"],
+        "mapUrl":
+            "https://maps.google.com/?q=Google%20Campus%20Mountain%20View",
+        "metadata": {
+          "eventDate": DateTime(2024, 10, 15),
+          "timings": "9:00 AM - 5:00 PM",
+          "venue": "Google Campus, Mountain View",
+          "price": "\$299",
+          "attendees": "2000+",
+          "registrationLink": "https://example.com/register",
+          "Petfriendly": "true",
+          "speakers": [
+            "John Doe - Google Engineer",
+            "Jane Smith - Flutter Community Lead"
+          ],
+          "schedule": [
+            {"time": "9:00 AM", "activity": "Opening Keynote"},
+            {"time": "10:00 AM", "activity": "Flutter Basics Workshop"},
+            {"time": "11:30 AM", "activity": "Networking Break"},
+            {"time": "12:00 PM", "activity": "Advanced State Management"},
+            {"time": "1:00 PM", "activity": "Lunch Break"},
+            {"time": "2:00 PM", "activity": "Building for Web with Flutter"},
+            {"time": "3:30 PM", "activity": "Closing Remarks"}
+          ],
+          "parkingInfo":
+              "Parking available at Google Campus parking lot. \$10 flat rate.",
+          "publicTransport":
+              "Accessible via Caltrain (Mountain View Station) and VTA buses.",
+          "accommodation":
+              "Partner hotels offering discounts for attendees. See website for details."
+        },
+        "highlights": [
+          "Keynote by Google engineers",
+          "Hands-on Flutter workshops",
+          "Networking with industry professionals",
+          "Exclusive swag for attendees"
+        ],
+        "tips": [
+          "Register early to secure"
+              " your spot as seats are limited"
+              "Bring a laptop for workshops",
+          "Network during breaks to make connections",
+          "Check the schedule in advance to plan your day"
+        ],
+        "offersAndDiscounts": [
+          "Early bird registration discount of 20% until August 31",
+          "Group discounts available for teams of 5 or more",
+          "Student discounts with valid ID"
+        ],
+        "packingList": [
+          "Laptop and charger",
+          "Notebook and pen",
+          "Business cards for networking",
+          "Comfortable clothing and shoes",
+          "Reusable water bottle"
+        ],
+        "freebies": [
+          "Exclusive conference swag bag",
+          "Access to recorded sessions post-event",
+          "Discount codes for Flutter courses"
+        ],
+        "foodArangements": [
+          "Lunch provided with vegetarian and vegan options",
+          "Coffee and snacks available throughout the day",
+          "Nearby restaurants for dinner plans"
+        ],
+        "toilets": [
+          "Restrooms available on each floor of the venue",
+          "Accessible restrooms for individuals with disabilities"
+        ],
+        "PlayArea": [
+          "Designated play area for children with supervision",
+          "Family-friendly activities during breaks"
+        ],
+        "DressCode": [
+          "Casual",
+          "Smart casual",
+          "Business casual",
+        ],
+      },
+    ];
+
+List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
+      {
+        "title": "Sydney Opera House",
+        "description":
+            "An iconic architectural masterpiece and a must-visit landmark in Sydney, Australia. Explore its unique design and vibrant cultural scene.",
+        "imageUrl":
+            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "categories": ["Travel", "Culture"],
+        "tags": [
+          "sydney",
+          "opera house",
+          "landmark",
+          "architecture",
+          "australia"
+        ],
+        "mapUrl": "https://maps.google.com/?q=Sydney%20Opera%20House",
+        "metadata": {
+          "address": "Bennelong Point, Sydney NSW 2000, Australia",
+          "phone": "+61 2 9250 7111",
+          "website": "https://www.sydneyoperahouse.com",
+          "hours": "9am - 5pm daily",
+          "rating": 4.7,
+          "priceRange": "\$\$",
+          "tourOptions": true,
+          "accessibility": true,
+          "parking": true,
+          "publicTransport": true,
+          "familyFriendly": true,
+          "wheelchairAccessible": true,
+          "guidedTours": true,
+          "eventSchedule": true,
+          "cafeOnSite": true,
+          "giftShop": true,
+          "photoOpportunities": true,
+          "historicalSignificance": true,
+          "architecturalStyle": "Expressionist",
+          "petFriendly": false,
+          "kidsActivities": true
+        },
+        "kidsAttractions": [
+          "Interactive exhibits",
+          "Family-friendly tours",
+          "Outdoor play areas"
+        ],
+        "Activities": {
+          "guidedTours": true,
+          "livePerformances": true,
+          "exhibitions": true,
+          "workshops": true,
+          "dining": true,
+          "shopping": true,
+          "photography": true,
+          "specialEvents": true,
+          "familyActivities": true,
+          "culturalExperiences": true,
+        },
+        "highlights": [
+          "Stunning harbor views",
+          "World-class performances",
+          "Guided tours available",
+          "Iconic architecture"
+        ],
+        "tips": [
+          "Book tickets in advance for popular shows",
+          "Visit during sunset for beautiful photos",
+          "Explore the nearby Royal Botanic Garden",
+          "Check the schedule for free events",
+          "Wear comfortable shoes for walking"
+        ],
+        "bestTimeToVisit":
+            "September to November and March to May for mild weather and fewer crowds",
+        "localCuisine": [
+          "Try local seafood dishes at nearby restaurants",
+          "Experience a traditional Aussie BBQ",
+          "Visit the Opera Bar for drinks with a view"
+        ],
+        "events": [
+          "Sydney Festival in January",
+          "Vivid Sydney light festival in May-June",
+          "New Year's Eve fireworks display"
+        ],
+        "transportation": [
+          "Accessible via train, bus, and ferry",
+          "Parking available at nearby facilities",
+          "Consider walking or cycling to explore the area"
+        ],
+        "localAttractions": [
+          {
+            "name": "Sydney Harbour",
+            "mapUrl": "https://maps.google.com/?q=Sydney%20Harbour"
+          },
+          {
+            "name": "Royal Botanic Garden",
+            "mapUrl":
+                "https://maps.google.com/?q=Royal%20Botanic%20Garden%20Sydney"
+          },
+          {
+            "name": "The Rocks Historic Area",
+            "mapUrl": "https://maps.google.com/?q=The%20Rocks%20Sydney"
+          }
+        ],
+        "packingList": [
+          "Comfortable walking shoes",
+          "Sunscreen and hat",
+          "Lightweight clothing for summer",
+          "Rain jacket for unpredictable weather",
+          "Camera for capturing memories"
+        ],
+        "localEvents": [
+          "Sydney Mardi Gras in February-March",
+          "Sydney Film Festival in June",
+          "Sculpture by the Sea exhibition in October-November"
+        ],
+        "offersAndDiscounts": [
+          "Check the Opera House website for special offers",
+          "Look for combo tickets with other local attractions",
+          "Student and senior discounts available"
+        ],
+      }
+    ];
+
+List<Map<String, dynamic>> getFoodVlogExepctedOutput() => [
+      {
+        "title": "Kirribilli Cafe, Kirribilli",
+        "description":
+            "A charming cafe with stunning views of the Sydney Opera House and Harbour Bridge. Perfect for breakfast or brunch.",
+        "imageUrl":
+            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "categories": ["Food", "Travel"],
+        "tags": ["cafe", "breakfast", "brunch", "views", "sydney"],
+        "mapUrl": "https://maps.google.com/?q=Kirribilli%20Cafe",
+        "metadata": {
+          "address": "1 Harbour St, Kirribilli NSW 2061, Australia",
+          "phone": "+61 2 9955 1234",
+          "website": "https://www.kirribillicafe.com.au",
+          "hours": "7am - 3pm daily",
+          "rating": 4.5,
+          "priceRange": "\$\$",
+          "cuisine": "Australian",
+          "veganOptions": true,
+          "glutenFreeOptions": false,
+          "petFriendly": true,
+          "outdoorSeating": true,
+          "reservations": false,
+          "familyFriendly": true,
+          "wheelchairAccessible": true,
+        },
+        "typeOfFood": {
+          "breakfast": true,
+          "lunch": true,
+          "dinner": false,
+          "dessert": false,
+          "drinks": true
+        },
+        "offers": {
+          "happyHour": false,
+          "lunchSpecials": true,
+          "weekendBrunch": true,
+          "liveMusic": false
+        },
+        "ambience": {
+          "casual": true,
+          "romantic": false,
+          "familyFriendly": true,
+          "quiet": false,
+          "trendy": true
+        },
+        "tasteReviews": [
+          "Amazing avocado smash and flat white",
+          "Best eggs benedict in Sydney",
+          "Fresh, flavorful ingredients",
+          "Generous portions and great value"
+        ],
+        "highlights": [
+          "Stunning harbour views",
+          "Fresh, locally sourced ingredients",
+          "Friendly, attentive service",
+          "Cozy indoor and outdoor seating"
+        ],
+        "tips": [
+          "Arrive early on weekends to avoid wait times",
+          "Try the avocado smash or eggs benedict",
+          "Ask for a table by the window for the best views",
+          "Check their website for seasonal specials"
+        ],
+        "culturalNotes": [
+          "Tipping is not customary in Australia, but appreciated for exceptional service",
+          "Casual dress code, but smart casual is recommended",
+          "Reservations are not accepted, so plan accordingly",
+          "Public transport options available nearby"
+        ]
+      },
+    ];
+
 // Search & Filter content
 List<Map<String, dynamic>> getAllContent() => [
       {
@@ -154,6 +441,37 @@ const List<String> availableCategories = [
   "Travel",
   "Events",
   "Education",
+  "Comedy",
+  "Health",
+  "Technology",
+  "Lifestyle",
+  "Finance",
+  "Art",
+  "Science",
+  "Sports",
+  "Music",
+  "History",
+  "Nature",
+  "Culture",
+  "Business",
+  "Photography",
+  "DIY",
+  "Gaming",
+  "Movies",
+  "Books",
+  "Fashion",
+  "Fitness",
+  "Wellness",
+  "Environment",
+  "Politics",
+  "Relationships",
+  "Parenting",
+  "Career",
+  "Productivity",
+  "Self-Improvement",
+  "Travel Tips",
+  "Foodie",
+  "Recipes",
   "Miscellaneous"
 ];
 
@@ -174,11 +492,42 @@ const List<String> suggestedTags = [
 // Categories for filter chips, etc.
 const List<String> categories = [
   'All',
-  'Travel',
-  'Food',
-  'Events',
-  'Education',
-  'Miscellaneous',
+  "Food",
+  "Recipes",
+  "Travel",
+  "Events",
+  "Education",
+  "Comedy",
+  "Health",
+  "Technology",
+  "Lifestyle",
+  "Finance",
+  "Art",
+  "Science",
+  "Sports",
+  "Music",
+  "History",
+  "Nature",
+  "Culture",
+  "Business",
+  "Photography",
+  "DIY",
+  "Gaming",
+  "Movies",
+  "Books",
+  "Fashion",
+  "Fitness",
+  "Wellness",
+  "Environment",
+  "Politics",
+  "Relationships",
+  "Parenting",
+  "Career",
+  "Productivity",
+  "Self-Improvement",
+  "Travel Tips",
+  "Foodie",
+  "Miscellaneous"
 ];
 
 const Map<String, int> categoryCounts = {
@@ -188,6 +537,35 @@ const Map<String, int> categoryCounts = {
   'Events': 4,
   'Education': 3,
   'Miscellaneous': 3,
+  'Health': 2,
+  'Technology': 2,
+  'Lifestyle': 1,
+  'Finance': 1,
+  'Art': 1,
+  'Science': 1,
+  'Sports': 1,
+  'Music': 1,
+  'History': 1,
+  'Nature': 1,
+  'Culture': 1,
+  'Business': 1,
+  'Photography': 1,
+  'DIY': 1,
+  'Gaming': 1,
+  'Movies': 1,
+  'Books': 1,
+  'Fashion': 1,
+  'Fitness': 1,
+  'Wellness': 1,
+  'Environment': 1,
+  'Politics': 1,
+  'Relationships': 1,
+  'Parenting': 1,
+  'Career': 1,
+  'Productivity': 1,
+  'Self-Improvement': 1,
+  'Travel Tips': 1,
+  'Foodie': 1,
 };
 
 // Content list for HomeFeed, Search, etc.

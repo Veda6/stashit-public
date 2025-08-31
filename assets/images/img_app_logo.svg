@@ -29,5 +29,5 @@
         <circle cx="60" cy="100" r="3" fill="#ffffff"/>
         
         <!-- StashIt Text -->
-        <text x="60" y="25" text-anchor="middle" fill="#4f46e5" font-family="Arial, sans-serif" font-size="14" font-weight="bold">StashIt</text>
+        <text x="60" y="25" text-anchor="middle" fill="#4f46e5" font-family="Arial, sans-serif" font-size="14" font-weight="bold">Stash-It</text>
 </svg>

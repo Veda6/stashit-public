@@ -20,7 +20,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   bool _isInitialized = false;
   bool _hasError = false;
-  String _loadingText = 'Initializing StashIt...';
+  String _loadingText = 'Initializing Stash-It...';
 
   @override
   void initState() {
@@ -199,7 +199,7 @@ class _SplashScreenState extends State<SplashScreen>
                         return Opacity(
                           opacity: _logoOpacityAnimation.value,
                           child: Text(
-                            'StashIt',
+                            'Stash-It',
                             style: AppTheme.lightTheme.textTheme.headlineLarge
                                 ?.copyWith(
                               color: Colors.white,

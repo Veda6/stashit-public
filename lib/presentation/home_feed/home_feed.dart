@@ -248,7 +248,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           ),
           SizedBox(width: 3.w),
           Text(
-            'StashIt',
+            'Stash-It',
             style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w700,
               color: AppTheme.lightTheme.colorScheme.onSurface,

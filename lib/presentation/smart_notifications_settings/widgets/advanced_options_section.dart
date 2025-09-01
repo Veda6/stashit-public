@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/smart_notifications_mock_data.dart';
 
 class AdvancedOptionsSection extends StatefulWidget {
   final bool groupNotifications;
@@ -28,13 +29,7 @@ class AdvancedOptionsSection extends StatefulWidget {
 }
 
 class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
-  final List<String> _soundOptions = [
-    'Default',
-    'Gentle Chime',
-    'Soft Bell',
-    'Nature Sound',
-    'Silent',
-  ];
+  final List<String> _soundOptions = mockSoundOptions;
 
   bool _isExpanded = false;
 

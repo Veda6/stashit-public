@@ -3,6 +3,7 @@ import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../data/profile_mock_data.dart';
 
 class DataStorageSectionWidget extends StatelessWidget {
   const DataStorageSectionWidget({super.key});
@@ -117,17 +118,21 @@ class DataStorageSectionWidget extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStatRow('Total Items Saved', '1,247'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Categories Created', '8'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Days Active', '127'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Items Shared', '89'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Search Queries', '234'),
-          ],
+          children: mockUsageStats.entries.map((e) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: 1.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(e.key),
+                  Text(
+                    e.value,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
         actions: [
           TextButton(
@@ -163,13 +168,16 @@ class DataStorageSectionWidget extends StatelessWidget {
           children: [
             Text('Downloaded for offline access:'),
             SizedBox(height: 2.h),
-            _buildStatRow('Travel Content', '45 items'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Food Content', '32 items'),
-            SizedBox(height: 1.h),
-            _buildStatRow('Education Content', '28 items'),
-            SizedBox(height: 2.h),
-            Text('Total Storage: 1.2 GB'),
+            ...mockOfflineContentStats.entries.map((e) => Padding(
+                  padding: EdgeInsets.only(bottom: 1.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(e.key),
+                      Text(e.value),
+                    ],
+                  ),
+                )),
           ],
         ),
         actions: [
@@ -199,15 +207,12 @@ class DataStorageSectionWidget extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Sync across devices: Enabled'),
-            SizedBox(height: 1.h),
-            Text('Auto-sync: Every 30 minutes'),
-            SizedBox(height: 1.h),
-            Text('Last sync: 2 minutes ago'),
-            SizedBox(height: 2.h),
-            Text('Devices connected: 3'),
-          ],
+          children: mockSyncStats.entries
+              .map((e) => Padding(
+                    padding: EdgeInsets.only(bottom: 1.h),
+                    child: Text('${e.key}: ${e.value}'),
+                  ))
+              .toList(),
         ),
         actions: [
           TextButton(
@@ -237,14 +242,13 @@ class DataStorageSectionWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Last backup: Yesterday at 3:24 PM'),
+            Text('Last backup: ${mockBackupStats["Last backup"]}'),
             SizedBox(height: 2.h),
             Text('Backup includes:'),
             SizedBox(height: 1.h),
-            Text('• All saved content'),
-            Text('• Categories and tags'),
-            Text('• App preferences'),
-            Text('• Notification settings'),
+            ...mockBackupStats["Includes"]!
+                .split(',')
+                .map((e) => Text('• ${e.trim()}')),
           ],
         ),
         actions: [

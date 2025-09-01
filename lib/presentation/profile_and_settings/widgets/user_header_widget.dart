@@ -2,21 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/profile_mock_data.dart';
 
 class UserHeaderWidget extends StatelessWidget {
   const UserHeaderWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final Map<String, dynamic> userData = {
-      "name": "Sarah Johnson",
-      "email": "sarah.johnson@email.com",
-      "avatar":
-          "https://images.unsplash.com/photo-1494790108755-2616b612b786?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D",
-      "totalSavedItems": 1247,
-      "categoriesCreated": 8,
-      "daysActive": 127,
-    };
+    final userData = mockUserData;
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),

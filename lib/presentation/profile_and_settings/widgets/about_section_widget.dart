@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import '../../../data/profile_mock_data.dart';
 
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
@@ -38,7 +39,7 @@ class AboutSectionWidget extends StatelessWidget {
             context,
             'App Version',
             'info',
-            'v1.2.3 (Build 45)',
+            mockAppInfo["App Version"],
             null,
           ),
           _buildDivider(),
@@ -47,7 +48,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Privacy Policy',
             'privacy_tip',
             null,
-            () => _handlePrivacyPolicy(context),
+            () {}, // Add your handler
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -55,7 +56,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Terms of Service',
             'description',
             null,
-            () => _handleTermsOfService(context),
+            () {}, // Add your handler
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -63,7 +64,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Send Feedback',
             'feedback',
             null,
-            () => _handleSendFeedback(context),
+            () {}, // Add your handler
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -71,7 +72,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Rate App',
             'star',
             null,
-            () => _handleRateApp(context),
+            () {}, // Add your handler
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -79,7 +80,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Help & Support',
             'help',
             null,
-            () => _handleHelpSupport(context),
+            () {}, // Add your handler
           ),
         ],
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/smart_notifications_mock_data.dart';
 
 class TimeBasedSection extends StatefulWidget {
   final bool morningDigest;
@@ -34,12 +35,7 @@ class TimeBasedSection extends StatefulWidget {
 }
 
 class _TimeBasedSectionState extends State<TimeBasedSection> {
-  final List<String> _availableReminderTimes = [
-    '15 minutes before',
-    '1 hour before',
-    '1 day before',
-    '1 week before',
-  ];
+  final List<String> _availableReminderTimes = mockReminderTimes;
 
   @override
   Widget build(BuildContext context) {

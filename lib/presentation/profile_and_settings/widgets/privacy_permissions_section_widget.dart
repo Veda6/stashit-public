@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/profile_mock_data.dart';
 import '../../../widgets/custom_icon_widget.dart';
 
 class PrivacyPermissionsSectionWidget extends StatelessWidget {
@@ -34,38 +35,24 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
                   ),
             ),
           ),
-          _buildPermissionItem(
-            context,
-            'Location Access',
-            'location_on',
-            'Enabled',
-            Colors.green,
-            () => _handleLocationPermission(context),
-          ),
-          _buildDivider(),
-          _buildPermissionItem(
-            context,
-            'Notifications',
-            'notifications',
-            'Enabled',
-            Colors.green,
-            () => _handleNotificationPermission(context),
-          ),
-          _buildDivider(),
-          _buildPermissionItem(
-            context,
-            'Camera Access',
-            'camera_alt',
-            'Enabled',
-            Colors.green,
-            () => _handleCameraPermission(context),
-          ),
-          _buildDivider(),
+          ...mockPermissions.entries.map((entry) => Column(
+                children: [
+                  _buildPermissionItem(
+                    context,
+                    entry.key,
+                    entry.value["icon"],
+                    entry.value["status"],
+                    entry.value["color"],
+                    () {}, // Add your handler
+                  ),
+                  _buildDivider(),
+                ],
+              )),
           _buildPrivacyItem(
             context,
             'Privacy Policy',
             'privacy_tip',
-            () => _handlePrivacyPolicy(context),
+            () {}, // Add your handler
           ),
         ],
       ),

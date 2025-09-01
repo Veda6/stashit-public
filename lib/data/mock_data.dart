@@ -336,6 +336,69 @@ List<Map<String, dynamic>> getFoodVlogExepctedOutput() => [
       },
     ];
 
+List<Map<String, dynamic>> getRecipeVideoExpectedOutput() => [
+      {
+        "title": "Classic Spaghetti Carbonara",
+        "description":
+            "Learn how to make authentic Italian spaghetti carbonara with this easy-to-follow recipe. Perfect for a quick and delicious meal.",
+        "imageUrl":
+            "https://images.unsplash.com/photo-1603133872871-3a1f4b8f5f3e?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "categories": ["Food", "Recipes"],
+        "tags": ["spaghetti", "carbonara", "italian", "pasta", "recipe"],
+        "metadata": {
+          "prepTime": "10 mins",
+          "cookTime": "20 mins",
+          "totalTime": "30 mins",
+          "servings": 4,
+          "difficulty": "Easy",
+          "cuisine": "Italian",
+          "course": "Main Course",
+          "dietaryInfo": ["Gluten"],
+          "ingredients": [
+            "200g spaghetti",
+            "100g pancetta",
+            "2 large eggs",
+            "50g pecorino cheese, grated",
+            "50g parmesan cheese, grated",
+            "2 cloves garlic, peeled and crushed",
+            "Salt and black pepper to taste",
+            "Fresh parsley, chopped (optional)"
+          ],
+          "instructions": [
+            "Cook the spaghetti in a large pot of boiling salted water until al dente.",
+            "Meanwhile, fry the pancetta with the garlic until crispy. Remove garlic and discard.",
+            "In a bowl, beat the eggs and mix in the cheeses. Season with a little black pepper.",
+            "Drain the pasta and return to the pot. Quickly mix in the pancetta and egg mixture.",
+            "Toss everything together until creamy. Serve immediately with extra cheese and parsley."
+          ],
+          "nutrition": {
+            "calories": "400",
+            "protein": "20g",
+            "carbohydrates": "50g",
+            "fat": "15g"
+          },
+          "highlights": [
+            "Authentic Italian recipe",
+            "Quick and easy to prepare",
+            "Creamy and flavorful sauce"
+          ],
+          "tips": [
+            "Use fresh eggs for the best flavor",
+            "Pecorino cheese adds a sharp, tangy flavor",
+          ],
+          "variations": [
+            "Add peas or mushrooms for extra texture",
+            "Use guanciale instead of pancetta for a traditional touch"
+          ],
+          "servingSuggestions": [
+            "Serve with a simple green salad",
+            "Pair with a glass of white wine"
+          ]
+        }
+      }
+    ];
+
 // Search & Filter content
 List<Map<String, dynamic>> getAllContent() => [
       {

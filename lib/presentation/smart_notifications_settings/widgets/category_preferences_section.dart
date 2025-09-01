@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/smart_notifications_mock_data.dart';
 
 class CategoryPreferencesSection extends StatefulWidget {
   final Map<String, bool> categoryToggles;
@@ -24,39 +25,8 @@ class CategoryPreferencesSection extends StatefulWidget {
 
 class _CategoryPreferencesSectionState
     extends State<CategoryPreferencesSection> {
-  final List<Map<String, dynamic>> _categories = [
-    {
-      'name': 'Travel',
-      'icon': 'flight',
-      'description': 'Travel destinations, tips, and experiences',
-    },
-    {
-      'name': 'Food',
-      'icon': 'restaurant',
-      'description': 'Restaurants, recipes, and food recommendations',
-    },
-    {
-      'name': 'Events',
-      'icon': 'event',
-      'description': 'Concerts, festivals, and local events',
-    },
-    {
-      'name': 'Education',
-      'icon': 'school',
-      'description': 'Learning resources and educational content',
-    },
-    {
-      'name': 'Miscellaneous',
-      'icon': 'category',
-      'description': 'Other interesting content and discoveries',
-    },
-  ];
-
-  final List<String> _frequencies = [
-    'Immediate',
-    'Daily Digest',
-    'Weekly Summary',
-  ];
+  final List<Map<String, dynamic>> _categories = mockCategories;
+  final List<String> _frequencies = mockFrequencies;
 
   @override
   Widget build(BuildContext context) {

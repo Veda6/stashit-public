@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/smart_notifications_mock_data.dart';
 
 class NotificationPreviewSection extends StatefulWidget {
   final Map<String, bool> categoryToggles;
@@ -24,42 +25,8 @@ class NotificationPreviewSection extends StatefulWidget {
 
 class _NotificationPreviewSectionState
     extends State<NotificationPreviewSection> {
-  final List<Map<String, dynamic>> _sampleNotifications = [
-    {
-      'type': 'Travel',
-      'title': 'Nearby Travel Spot',
-      'message':
-          'You\'re near Central Park - check out your saved travel content!',
-      'icon': 'location_on',
-      'time': '2 min ago',
-      'isLocationBased': true,
-    },
-    {
-      'type': 'Food',
-      'title': 'Restaurant Recommendation',
-      'message':
-          'Joe\'s Pizza is 0.3 km away - you saved this place last week!',
-      'icon': 'restaurant',
-      'time': '5 min ago',
-      'isLocationBased': true,
-    },
-    {
-      'type': 'Events',
-      'title': 'Event Reminder',
-      'message': 'Jazz Festival starts in 1 hour at Lincoln Center',
-      'icon': 'event',
-      'time': '1 hour',
-      'isLocationBased': false,
-    },
-    {
-      'type': 'Education',
-      'title': 'Morning Digest',
-      'message': 'Your daily summary: 3 new articles and 2 courses to explore',
-      'icon': 'school',
-      'time': '8:00 AM',
-      'isLocationBased': false,
-    },
-  ];
+  final List<Map<String, dynamic>> _sampleNotifications =
+      mockSampleNotifications;
 
   @override
   Widget build(BuildContext context) {

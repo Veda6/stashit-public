@@ -168,14 +168,14 @@ class _SmartNotificationsSettingsState
           ),
 
           // Category Preferences Section
-          CategoryPreferencesSection(
-            categoryToggles: _categoryToggles,
-            categoryFrequencies: _categoryFrequencies,
-            onCategoryToggle: (category, value) =>
-                _updateSetting(() => _categoryToggles[category] = value),
-            onFrequencyChange: (category, frequency) => _updateSetting(
-                () => _categoryFrequencies[category] = frequency),
-          ),
+          // CategoryPreferencesSection(
+          //   categoryToggles: _categoryToggles,
+          //   categoryFrequencies: _categoryFrequencies,
+          //   onCategoryToggle: (category, value) =>
+          //       _updateSetting(() => _categoryToggles[category] = value),
+          //   onFrequencyChange: (category, frequency) => _updateSetting(
+          //       () => _categoryFrequencies[category] = frequency),
+          // ),
 
           // Do Not Disturb Section
           DoNotDisturbSection(
@@ -194,12 +194,12 @@ class _SmartNotificationsSettingsState
           ),
 
           // Notification Preview Section
-          NotificationPreviewSection(
-            categoryToggles: _categoryToggles,
-            categoryFrequencies: _categoryFrequencies,
-            isLocationEnabled: _isLocationEnabled,
-            morningDigest: _morningDigest,
-          ),
+          // NotificationPreviewSection(
+          //   categoryToggles: _categoryToggles,
+          //   categoryFrequencies: _categoryFrequencies,
+          //   isLocationEnabled: _isLocationEnabled,
+          //   morningDigest: _morningDigest,
+          // ),
 
           // Advanced Options Section
           AdvancedOptionsSection(

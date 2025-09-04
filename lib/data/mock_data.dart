@@ -399,6 +399,65 @@ List<Map<String, dynamic>> getRecipeVideoExpectedOutput() => [
       }
     ];
 
+List<Map<String, dynamic>> getCommonVlogExpectedOutput() => [
+      {
+        "title": "Exploring the City",
+        "description":
+            "Join me as I explore the vibrant city life, from bustling markets to serene parks. Discover hidden gems and local favorites.",
+        "imageUrl":
+            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "categories": ["Travel", "Lifestyle"],
+        "tags": ["city", "exploration", "travel", "adventure", "vlog"],
+        "metadata": {
+          "location": "New York City",
+          "date": DateTime(2024, 5, 20),
+          "duration": "15 mins",
+          "equipment": ["Camera", "Tripod", "Microphone"],
+          "highlights": [
+            "Visiting Central Park",
+            "Exploring local markets",
+            "Trying street food"
+          ],
+          "tips": [
+            "Wear comfortable shoes for walking",
+            "Bring a map or use a navigation app",
+            "Stay hydrated and take breaks"
+          ],
+          "bestTimeToVisit":
+              "Spring and Fall for pleasant weather and fewer crowds",
+          "localCuisine": [
+            "Try iconic dishes like New York-style pizza and bagels",
+            "Explore diverse food options in different neighborhoods"
+          ],
+          "transportation": [
+            "Use the subway for quick and affordable travel",
+            "Consider walking to explore hidden gems"
+          ],
+          "localAttractions": [
+            {
+              "name": "Statue of Liberty",
+              "mapUrl": "https://maps.google.com/?q=Statue%20of%20Liberty"
+            },
+            {
+              "name": "Times Square",
+              "mapUrl": "https://maps.google.com/?q=Times%20Square"
+            },
+            {
+              "name": "Brooklyn Bridge",
+              "mapUrl": "https://maps.google.com/?q=Brooklyn%20Bridge"
+            }
+          ],
+          "packingList": [
+            "Comfortable walking shoes",
+            "Camera for capturing memories",
+            "Sunscreen and hat",
+            "Reusable water bottle"
+          ]
+        }
+      },
+    ];
+
 // Search & Filter content
 List<Map<String, dynamic>> getAllContent() => [
       {

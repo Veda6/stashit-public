@@ -110,3 +110,6 @@ flutter build ios --release
 - Styled with Material Design
 
 Built with ❤️ on Rocket.new
+
+Firebase setup instructions:
+https://firebase.google.com/docs/flutter/setup?platform=android

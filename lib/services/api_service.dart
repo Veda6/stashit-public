@@ -136,10 +136,6 @@ class ApiService {
     await _storage.deleteAll();
   }
 
-  //
-  // Example Authenticated Request
-  //
-
   Future<Map<String, dynamic>> getMe() async {
     final response = await _makeAuthenticatedRequest((headers) async {
       return await http.get(

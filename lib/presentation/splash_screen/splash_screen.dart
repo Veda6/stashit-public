@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import '../../core/app_export.dart';
 import '../../services/notification_service.dart';
+import 'package:provider/provider.dart';
+import 'package:smartsave/services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -131,10 +133,19 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(milliseconds: 400));
   }
 
+  // void _navigateToNextScreen() {
+  //   // For demo purposes, navigate to onboarding flow
+  //   // In real app, this would check authentication status
+  //   Navigator.pushReplacementNamed(context, '/onboarding-flow');
+  // }
+
   void _navigateToNextScreen() {
-    // For demo purposes, navigate to onboarding flow
-    // In real app, this would check authentication status
-    Navigator.pushReplacementNamed(context, '/onboarding-flow');
+    final authService = Provider.of<AuthService>(context, listen: false);
+    if (authService.isLoggedIn) {
+      Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
+    } else {
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
+    }
   }
 
   void _retryInitialization() {

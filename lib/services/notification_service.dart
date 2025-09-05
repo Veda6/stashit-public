@@ -1,8 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
+import 'api_service.dart';
 
 class NotificationService {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  final ApiService _apiService = ApiService();
 
   Future<void> initNotifications() async {
     // Request permission for iOS
@@ -12,12 +14,7 @@ class NotificationService {
     final fcmToken = await _firebaseMessaging.getToken();
     print('FCM Token: $fcmToken');
     if (fcmToken != null) {
-      final Uri url = Uri.parse('http://10.0.2.2:8080/api/user/fcm-token');
-      await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: '{"token": "$fcmToken"}',
-      );
+      _apiService.postFcmToken(fcmToken);
     }
 
     // Handle foreground messages

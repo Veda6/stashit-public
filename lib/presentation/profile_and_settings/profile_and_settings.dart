@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
-
+import 'package:provider/provider.dart';
 import '../../core/app_export.dart';
 import '../../widgets/custom_icon_widget.dart';
 import './widgets/about_section_widget.dart';
@@ -9,6 +9,7 @@ import './widgets/content_management_section_widget.dart';
 import './widgets/data_storage_section_widget.dart';
 import './widgets/privacy_permissions_section_widget.dart';
 import './widgets/user_header_widget.dart';
+import 'package:smartsave/services/auth_service.dart';
 
 class ProfileAndSettings extends StatefulWidget {
   const ProfileAndSettings({super.key});
@@ -18,6 +19,17 @@ class ProfileAndSettings extends StatefulWidget {
 }
 
 class _ProfileAndSettingsState extends State<ProfileAndSettings> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authService = Provider.of<AuthService>(context, listen: false);
+      if (!authService.isLoggedIn) {
+        Navigator.pushReplacementNamed(context, AppRoutes.login);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -152,8 +164,9 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
     );
   }
 
-  void _performSignOut(BuildContext context) {
-    // Clear user session and navigate to splash screen
+  void _performSignOut(BuildContext context) async {
+    await Provider.of<AuthService>(context, listen: false).signOut();
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Signing out...'),
@@ -161,15 +174,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       ),
     );
 
-    // Navigate to splash screen after a delay
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/splash-screen',
-          (route) => false,
-        );
-      }
-    });
+    await Future.delayed(const Duration(seconds: 2));
+    if (context.mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.login, // Redirect to login screen
+        (route) => false,
+      );
+    }
   }
 }

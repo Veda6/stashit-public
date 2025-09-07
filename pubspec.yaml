@@ -15,11 +15,12 @@ dependencies:
   flutter_svg: ^2.0.9        # Required for SVG icon support
   google_fonts: ^6.1.0       # Required for typography (replaces local fonts)
   shared_preferences: ^2.2.2 # Required for local data storage
+
+  # Feature dependencies - safe to modify
   web: ^1.1.1
   firebase_analytics: ^10.8.0
   geolocator: ^12.0.0
-
-  # Feature dependencies - safe to modify
+  receive_sharing_intent: ^1.4.5
   cached_network_image: ^3.3.1
   connectivity_plus: ^6.1.4
   dio: ^5.4.0

@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:smartsave/presentation/splash_screen/splash_screen.dart';
-
-import '../services/auth_service.dart';
-import 'login/login_screen.dart';
+import 'package:smartsave/presentation/home_feed/home_feed.dart';
+import 'package:smartsave/presentation/login/login_screen.dart';
+import 'package:smartsave/services/auth_service.dart';
 
 class AuthWrapper extends StatelessWidget {
-  const AuthWrapper({super.key});
-
   @override
   Widget build(BuildContext context) {
-    final authService = Provider.of<AuthService>(context);
-
-    if (authService.isLoggedIn) {
-      return const SplashScreen();
-    } else {
-      return const LoginScreen();
-    }
+    // Listens to changes in the AuthService
+    return Consumer<AuthService>(
+      builder: (context, authService, child) {
+        // Shows HomeFeed if logged in, otherwise shows LoginScreen
+        return authService.isLoggedIn ? HomeFeed() : LoginScreen();
+      },
+    );
   }
 }

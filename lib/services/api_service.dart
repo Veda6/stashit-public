@@ -1,153 +1,173 @@
 import 'dart:convert';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:smartsave/models/media_content.dart';
+import 'package:smartsave/models/notification_preferences.dart';
+import 'package:smartsave/models/url_accessibility_response.dart';
+import 'package:smartsave/services/http_client.dart';
 
 class ApiService {
-  final String _baseUrl =
-      dotenv.env['API_BASE_URL'] ?? "http://192.168.0.74:8080/api";
-  final _storage = const FlutterSecureStorage();
+  final ApiClient _apiClient = ApiClient();
 
-  // A simple flag to prevent multiple token refresh requests at the same time.
-  bool _isRefreshing = false;
+  // =======================================================================
+  // MediaContentController Methods
+  // =======================================================================
 
-  Future<Map<String, String>?> _getTokens() async {
-    final accessToken = await _storage.read(key: 'accessToken');
-    final refreshToken = await _storage.read(key: 'refreshToken');
-    if (accessToken != null && refreshToken != null) {
-      return {'accessToken': accessToken, 'refreshToken': refreshToken};
-    }
-    return null;
-  }
-
-  Future<void> _storeTokens(Map<String, String> tokens) async {
-    await _storage.write(key: 'accessToken', value: tokens['accessToken']);
-    await _storage.write(key: 'refreshToken', value: tokens['refreshToken']);
-  }
-
-  Future<bool> isAuthenticated() async {
-    final token = await _storage.read(key: 'accessToken');
-    return token != null && token.isNotEmpty;
-  }
-
-  Future<http.Response> _makeAuthenticatedRequest(
-    Future<http.Response> Function(Map<String, String>) requestFunction,
-  ) async {
-    final tokens = await _getTokens();
-    if (tokens == null) {
-      throw Exception('Not authenticated');
-    }
-
-    final headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${tokens['accessToken']}'
-    };
-
-    var response = await requestFunction(headers);
-
-    if (response.statusCode == 401 && !_isRefreshing) {
-      _isRefreshing = true;
-      final newTokens = await _refreshToken(tokens['refreshToken']!);
-      if (newTokens != null) {
-        await _storeTokens(newTokens);
-        // Retry the original request with the new token
-        final newHeaders = {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${newTokens['accessToken']}'
-        };
-        response = await requestFunction(newHeaders);
-      }
-      _isRefreshing = false;
-    }
-
-    return response;
-  }
-
-  Future<Map<String, String>?> _refreshToken(String refreshToken) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/auth/refresh'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'refreshToken': refreshToken}),
+  Future<UrlAccessibilityResponse> checkUrlAccessibility(String url) async {
+    final response = await _apiClient.postWithParams(
+      '/content/check-url',
+      params: {'url': url},
+      isAuthenticated: true,
     );
 
     if (response.statusCode == 200) {
-      return Map<String, String>.from(jsonDecode(response.body));
+      return UrlAccessibilityResponse.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to check URL: ${response.body}');
     }
-    return null;
   }
 
-  //
-  // AUTHENTICATION METHODS
-  //
-
-  Future<bool> register(String username, String email, String password) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/auth/register'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(
-          {'username': username, 'email': email, 'password': password}),
+  Future<List<MediaContent>> createMediaContent(String content) async {
+    final response = await _apiClient.post(
+      '/content',
+      body: content,
+      isAuthenticated: true,
     );
 
     if (response.statusCode == 200) {
-      final tokens = Map<String, String>.from(jsonDecode(response.body));
-      await _storeTokens(tokens);
-      return true;
+      Iterable list = jsonDecode(response.body);
+      return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
+    } else {
+      throw Exception('Failed to create media content: ${response.body}');
     }
-    return false;
   }
 
-  Future<bool> postFcmToken(fcmToken) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/user/fcm-token'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'token': fcmToken}),
-    );
-
+  Future<MediaContent> getMediaContentById(String id) async {
+    final response = await _apiClient.get('/content/$id', isAuthenticated: true);
     if (response.statusCode == 200) {
-      return true;
+      return MediaContent.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to get media content: ${response.body}');
     }
-    return false;
   }
 
-  Future<bool> login(String usernameOrEmail, String password) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(
-          {'usernameOrEmail': usernameOrEmail, 'password': password}),
-    );
-
+  Future<List<MediaContent>> listMediaByCategory(String category, {int page = 0, int size = 10}) async {
+    final response = await _apiClient.get('/content/category/$category?page=$page&size=$size', isAuthenticated: true);
     if (response.statusCode == 200) {
-      final tokens = Map<String, String>.from(jsonDecode(response.body));
-      await _storeTokens(tokens);
-      return true;
+      Iterable list = jsonDecode(response.body);
+      return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
+    } else {
+      throw Exception('Failed to list media by category: ${response.body}');
     }
-    return false;
   }
 
-  Future<void> signOut() async {
-    await _makeAuthenticatedRequest((headers) async {
-      final response = await http.post(
-        Uri.parse('$_baseUrl/user/sign-out'),
-        headers: headers,
-      );
-      return response;
-    });
-    await _storage.deleteAll();
+  Future<MediaContent> updateMediaContent(String id, Map<String, dynamic> mediaContentRequest) async {
+    final response = await _apiClient.put(
+      '/content/$id',
+      body: mediaContentRequest,
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      return MediaContent.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to update media content: ${response.body}');
+    }
   }
 
-  Future<Map<String, dynamic>> getMe() async {
-    final response = await _makeAuthenticatedRequest((headers) async {
-      return await http.get(
-        Uri.parse('$_baseUrl/user/me'),
-        headers: headers,
-      );
-    });
+  Future<void> deleteMediaContent(String id) async {
+    final response = await _apiClient.delete('/content/$id', isAuthenticated: true);
+    if (response.statusCode != 204) {
+      throw Exception('Failed to delete media content: ${response.body}');
+    }
+  }
 
+  // =======================================================================
+  // SearchController Methods
+  // =======================================================================
+
+  Future<List<MediaContent>> search(String query) async {
+    final response = await _apiClient.post(
+      '/search',
+      body: {'query': query},
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      Iterable list = jsonDecode(response.body);
+      return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
+    } else {
+      throw Exception('Search failed: ${response.body}');
+    }
+  }
+
+  // =======================================================================
+  // UserController Methods
+  // =======================================================================
+
+  Future<Map<String, dynamic>> getCurrentUser() async {
+    final response = await _apiClient.get('/users/me', isAuthenticated: true);
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('Failed to get user data');
+      throw Exception('Failed to get current user: ${response.body}');
+    }
+  }
+
+  Future<Map<String, dynamic>> updateUser(Map<String, dynamic> updateUserRequest) async {
+    final response = await _apiClient.put(
+      '/users/me',
+      body: updateUserRequest,
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to update user: ${response.body}');
+    }
+  }
+
+  Future<void> addDeviceToken(String token) async {
+    final response = await _apiClient.post(
+      '/users/device-token',
+      body: {'token': token},
+      isAuthenticated: true,
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to add device token: ${response.body}');
+    }
+  }
+
+  Future<NotificationPreferences> getNotificationPreferences() async {
+    final response = await _apiClient.get('/users/notification-preferences', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      return NotificationPreferences.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to get notification preferences: ${response.body}');
+    }
+  }
+
+  Future<void> updateNotificationPreferences(NotificationPreferences preferences) async {
+    final response = await _apiClient.put(
+      '/users/notification-preferences',
+      body: preferences.toJson(),
+      isAuthenticated: true,
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update notification preferences: ${response.body}');
+    }
+  }
+
+  // =======================================================================
+  // MetadataController Methods
+  // =======================================================================
+
+  Future<Map<String, dynamic>> getMetadata(String url) async {
+    final response = await _apiClient.post(
+      '/metadata',
+      body: {'url': url},
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to fetch metadata: ${response.body}');
     }
   }
 }

@@ -14,7 +14,7 @@ class NotificationService {
     final fcmToken = await _firebaseMessaging.getToken();
     print('FCM Token: $fcmToken');
     if (fcmToken != null) {
-      _apiService.postFcmToken(fcmToken);
+      _apiService.addDeviceToken(fcmToken);
     }
 
     // Handle foreground messages

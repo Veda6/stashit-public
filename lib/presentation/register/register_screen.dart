@@ -165,15 +165,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () async {
-          final success =
-              await Provider.of<AuthService>(context, listen: false).register(
-            _usernameController.text,
-            _emailController.text,
-            _passwordController.text,
-          );
-          if (success) {
+          try {
+            await Provider.of<AuthService>(context, listen: false).register(
+              _usernameController.text,
+              _emailController.text,
+              _passwordController.text,
+            );
             Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
-          } else {
+          } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                   content: Text('Registration failed. Please try again.')),

@@ -155,15 +155,13 @@ class _LoginScreenState extends State<LoginScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () async {
-          final success =
-              await Provider.of<AuthService>(context, listen: false).login(
-            _emailController.text,
-            _passwordController.text,
-          );
-          if (success) {
+          try {
+            await Provider.of<AuthService>(context, listen: false).login(
+              _emailController.text,
+              _passwordController.text,
+            );
             Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
-          } else {
-            // Optionally show an error message
+          } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Login failed. Please try again.')),
             );

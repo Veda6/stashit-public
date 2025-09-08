@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
+import '../../services/gemini/gemini_input_handler.dart';
 import './widgets/content_card_widget.dart';
 import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
@@ -18,6 +19,14 @@ class HomeFeed extends StatefulWidget {
 }
 
 class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
+  void _testGeminiHandler() async {
+    final handler = GeminiInputHandler();
+    final testUrl = 'https://youtube.com/shorts/Hm9skCYxCMQ?si=phrjdmue84SbNXf1';
+
+    final result = await handler.handleAndSendToGemini(testUrl, null);
+    print(result);
+  }
+
   final ScrollController _scrollController = ScrollController();
   final RefreshIndicator _refreshIndicatorKey = RefreshIndicator(
     onRefresh: () async {},
@@ -55,8 +64,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
       _loadMoreContent();
     }
   }
@@ -207,6 +215,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
         child: Column(
           children: [
             _buildHeader(),
+            _buildTestButton(),
             _buildFilterChips(),
             Expanded(
               child: _buildContent(),
@@ -216,6 +225,16 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       ),
       bottomNavigationBar: _buildBottomNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
+    );
+  }
+
+  Widget _buildTestButton() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: ElevatedButton(
+        onPressed: _testGeminiHandler,
+        child: Text('Test Gemini Handler'),
+      ),
     );
   }
 
@@ -359,8 +378,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             SliverToBoxAdapter(
               child: NotificationBannerWidget(
                 title: 'Location-Based Suggestion',
-                message:
-                    'You\'re near Tokyo Station! Check out that ramen place you saved last week.',
+                message: 'You\'re near Tokyo Station! Check out that ramen place you saved last week.',
                 actionText: 'View Now',
                 onAction: () {
                   setState(() => _showNotificationBanner = false);
@@ -439,9 +457,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'home',
-              color: _currentTabIndex == 0
-                  ? AppTheme.lightTheme.colorScheme.primary
-                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 0 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Home',
@@ -449,9 +465,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'category',
-              color: _currentTabIndex == 1
-                  ? AppTheme.lightTheme.colorScheme.primary
-                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Categories',
@@ -459,9 +473,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'search',
-              color: _currentTabIndex == 2
-                  ? AppTheme.lightTheme.colorScheme.primary
-                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Search',
@@ -469,9 +481,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'person',
-              color: _currentTabIndex == 3
-                  ? AppTheme.lightTheme.colorScheme.primary
-                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Profile',

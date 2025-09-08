@@ -165,7 +165,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
   }
 
   void _performSignOut(BuildContext context) async {
-    await Provider.of<AuthService>(context, listen: false).signOut();
+    await Provider.of<AuthService>(context, listen: false).logout();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

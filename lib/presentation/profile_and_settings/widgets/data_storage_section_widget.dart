@@ -4,9 +4,12 @@ import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
 import '../../../data/profile_mock_data.dart';
+import '../../../models/user_profile.dart';
 
 class DataStorageSectionWidget extends StatelessWidget {
-  const DataStorageSectionWidget({super.key});
+  final UserProfile userProfile;
+
+  const DataStorageSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +20,7 @@ class DataStorageSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -31,36 +34,36 @@ class DataStorageSectionWidget extends StatelessWidget {
             child: Text(
               'Data & Storage',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           _buildDataItem(
             context,
             'Usage Statistics',
             'analytics',
-            () => _handleUsageStatistics(context),
+                () => _handleUsageStatistics(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Offline Content',
             'offline_pin',
-            () => _handleOfflineContent(context),
+                () => _handleOfflineContent(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Sync Preferences',
             'sync',
-            () => _handleSyncPreferences(context),
+                () => _handleSyncPreferences(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Backup & Restore',
             'backup',
-            () => _handleBackupRestore(context),
+                () => _handleBackupRestore(context),
           ),
         ],
       ),
@@ -68,11 +71,11 @@ class DataStorageSectionWidget extends StatelessWidget {
   }
 
   Widget _buildDataItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    VoidCallback onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String iconName,
+      VoidCallback onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -169,15 +172,15 @@ class DataStorageSectionWidget extends StatelessWidget {
             Text('Downloaded for offline access:'),
             SizedBox(height: 2.h),
             ...mockOfflineContentStats.entries.map((e) => Padding(
-                  padding: EdgeInsets.only(bottom: 1.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(e.key),
-                      Text(e.value),
-                    ],
-                  ),
-                )),
+              padding: EdgeInsets.only(bottom: 1.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(e.key),
+                  Text(e.value),
+                ],
+              ),
+            )),
           ],
         ),
         actions: [
@@ -209,9 +212,9 @@ class DataStorageSectionWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: mockSyncStats.entries
               .map((e) => Padding(
-                    padding: EdgeInsets.only(bottom: 1.h),
-                    child: Text('${e.key}: ${e.value}'),
-                  ))
+            padding: EdgeInsets.only(bottom: 1.h),
+            child: Text('${e.key}: ${e.value}'),
+          ))
               .toList(),
         ),
         actions: [

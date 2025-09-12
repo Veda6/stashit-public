@@ -4,12 +4,43 @@ import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 import '../../../data/profile_mock_data.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../models/user_profile.dart';
 
 class PrivacyPermissionsSectionWidget extends StatelessWidget {
-  const PrivacyPermissionsSectionWidget({super.key});
+  final UserProfile userProfile;
+
+  const PrivacyPermissionsSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Example: Use userProfile fields for permission status
+    final permissions = {
+      "Location Access": {
+        "icon": "location_on",
+        "status": userProfile.locationAccess ? "Enabled" : "Disabled",
+        "color": userProfile.locationAccess
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.error,
+        "handler": () => _handleLocationPermission(context),
+      },
+      "Notifications": {
+        "icon": "notifications",
+        "status": userProfile.notificationsEnabled ? "Enabled" : "Disabled",
+        "color": userProfile.notificationsEnabled
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.error,
+        "handler": () => _handleNotificationPermission(context),
+      },
+      "Camera Access": {
+        "icon": "photo_camera",
+        "status": userProfile.cameraAccess ? "Enabled" : "Disabled",
+        "color": userProfile.cameraAccess
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.error,
+        "handler": () => _handleCameraPermission(context),
+      },
+    };
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
       decoration: BoxDecoration(
@@ -17,7 +48,7 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -31,28 +62,28 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
             child: Text(
               'Privacy & Permissions',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          ...mockPermissions.entries.map((entry) => Column(
-                children: [
-                  _buildPermissionItem(
-                    context,
-                    entry.key,
-                    entry.value["icon"],
-                    entry.value["status"],
-                    entry.value["color"],
-                    () {}, // Add your handler
-                  ),
-                  _buildDivider(),
-                ],
-              )),
+          ...permissions.entries.map((entry) => Column(
+            children: [
+              _buildPermissionItem(
+                context,
+                entry.key,
+                entry.value["icon"] as String,
+                entry.value["status"] as String,
+                entry.value["color"] as Color,
+                entry.value["handler"] as VoidCallback,
+              ),
+              _buildDivider(),
+            ],
+          )),
           _buildPrivacyItem(
             context,
             'Privacy Policy',
             'privacy_tip',
-            () {}, // Add your handler
+                () => _handlePrivacyPolicy(context),
           ),
         ],
       ),
@@ -60,13 +91,13 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
   }
 
   Widget _buildPermissionItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    String status,
-    Color statusColor,
-    VoidCallback onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String iconName,
+      String status,
+      Color statusColor,
+      VoidCallback onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -92,9 +123,9 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
                   Text(
                     status,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      color: statusColor,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -111,11 +142,11 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
   }
 
   Widget _buildPrivacyItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    VoidCallback onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String iconName,
+      VoidCallback onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),

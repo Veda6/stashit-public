@@ -9,6 +9,8 @@ import './widgets/content_management_section_widget.dart';
 import './widgets/data_storage_section_widget.dart';
 import './widgets/privacy_permissions_section_widget.dart';
 import './widgets/user_header_widget.dart';
+import '../../models/user_profile.dart';
+import '../../services/api_service.dart';
 import 'package:smartsave/services/auth_service.dart';
 
 class ProfileAndSettings extends StatefulWidget {
@@ -19,6 +21,9 @@ class ProfileAndSettings extends StatefulWidget {
 }
 
 class _ProfileAndSettingsState extends State<ProfileAndSettings> {
+  UserProfile? _userProfile;
+  bool _loading = true;
+
   @override
   void initState() {
     super.initState();
@@ -28,10 +33,37 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
         Navigator.pushReplacementNamed(context, AppRoutes.login);
       }
     });
+    _fetchUserProfile();
+  }
+
+  Future<void> _fetchUserProfile() async {
+    final apiService = ApiService();
+    try {
+      final userJson = await apiService.getCurrentUser();
+      setState(() {
+        _userProfile = UserProfile.fromJson(userJson);
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _userProfile = null;
+        _loading = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_userProfile == null) {
+      return const Scaffold(
+        body: Center(child: Text('Failed to load profile')),
+      );
+    }
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -45,8 +77,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           onPressed: () => Navigator.pop(context),
           icon: CustomIconWidget(
             iconName: 'arrow_back',
-            color:
-                Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
+            color: Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
             size: 24,
           ),
         ),
@@ -55,8 +86,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
             onPressed: () => _handleNotifications(context),
             icon: CustomIconWidget(
               iconName: 'notifications',
-              color: Theme.of(context).appBarTheme.iconTheme?.color ??
-                  Colors.black,
+              color: Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
               size: 24,
             ),
           ),
@@ -68,27 +98,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // User Header with Avatar and Stats
-              const UserHeaderWidget(),
-
+              UserHeaderWidget(userProfile: _userProfile!),
               SizedBox(height: 1.h),
-
-              // Account Section
-              const AccountSectionWidget(),
-
-              // Content Management Section
-              const ContentManagementSectionWidget(),
-
-              // Privacy & Permissions Section
-              const PrivacyPermissionsSectionWidget(),
-
-              // Data & Storage Section
-              const DataStorageSectionWidget(),
-
-              // About Section
-              const AboutSectionWidget(),
-
-              // Sign Out Button
+              AccountSectionWidget(userProfile: _userProfile!),
+              // ContentManagementSectionWidget(userProfile: _userProfile!),
+              PrivacyPermissionsSectionWidget(userProfile: _userProfile!),
+              // DataStorageSectionWidget(userProfile: _userProfile!),
+              AboutSectionWidget(userProfile: _userProfile!),
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                 width: double.infinity,
@@ -114,15 +130,14 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
                       Text(
                         'Sign Out',
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-
               SizedBox(height: 4.h),
             ],
           ),
@@ -166,20 +181,18 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
 
   void _performSignOut(BuildContext context) async {
     await Provider.of<AuthService>(context, listen: false).logout();
-
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Signing out...'),
         duration: Duration(seconds: 2),
       ),
     );
-
     await Future.delayed(const Duration(seconds: 2));
     if (context.mounted) {
       Navigator.pushNamedAndRemoveUntil(
         context,
-        AppRoutes.login, // Redirect to login screen
-        (route) => false,
+        AppRoutes.login,
+            (route) => false,
       );
     }
   }

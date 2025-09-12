@@ -4,12 +4,24 @@ import 'package:smartsave/models/notification_preferences.dart';
 import 'package:smartsave/models/url_accessibility_response.dart';
 import 'package:smartsave/services/http_client.dart';
 
+import '../models/category_stats_response.dart';
+
 class ApiService {
   final ApiClient _apiClient = ApiClient();
 
   // =======================================================================
   // MediaContentController Methods
   // =======================================================================
+// Add this inside the ApiService class
+
+  Future<CategoryStatsResponse> getCategoryStats() async {
+    final response = await _apiClient.get('/metadata/category-stats', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      return CategoryStatsResponse.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to fetch category stats: ${response.body}');
+    }
+  }
 
   Future<UrlAccessibilityResponse> checkUrlAccessibility(String url) async {
     final response = await _apiClient.postWithParams(
@@ -102,7 +114,7 @@ class ApiService {
   // =======================================================================
 
   Future<Map<String, dynamic>> getCurrentUser() async {
-    final response = await _apiClient.get('/users/me', isAuthenticated: true);
+    final response = await _apiClient.get('/user/me', isAuthenticated: true);
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
@@ -112,7 +124,7 @@ class ApiService {
 
   Future<Map<String, dynamic>> updateUser(Map<String, dynamic> updateUserRequest) async {
     final response = await _apiClient.put(
-      '/users/me',
+      '/user/me',
       body: updateUserRequest,
       isAuthenticated: true,
     );
@@ -125,7 +137,7 @@ class ApiService {
 
   Future<void> addDeviceToken(String token) async {
     final response = await _apiClient.post(
-      '/users/device-token',
+      '/user/device-token',
       body: {'token': token},
       isAuthenticated: true,
     );
@@ -135,7 +147,7 @@ class ApiService {
   }
 
   Future<NotificationPreferences> getNotificationPreferences() async {
-    final response = await _apiClient.get('/users/notification-preferences', isAuthenticated: true);
+    final response = await _apiClient.get('/user/notification-preferences', isAuthenticated: true);
     if (response.statusCode == 200) {
       return NotificationPreferences.fromJson(jsonDecode(response.body));
     } else {
@@ -145,7 +157,7 @@ class ApiService {
 
   Future<void> updateNotificationPreferences(NotificationPreferences preferences) async {
     final response = await _apiClient.put(
-      '/users/notification-preferences',
+      '/user/notification-preferences',
       body: preferences.toJson(),
       isAuthenticated: true,
     );

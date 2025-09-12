@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import '../../../data/profile_mock_data.dart';
-
+import '../../../models/user_profile.dart';
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
 
 class AboutSectionWidget extends StatelessWidget {
-  const AboutSectionWidget({super.key});
+  final UserProfile userProfile;
+
+  const AboutSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +19,7 @@ class AboutSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -31,10 +33,21 @@ class AboutSectionWidget extends StatelessWidget {
             child: Text(
               'About',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
+          ListTile(
+            leading: CircleAvatar(
+              backgroundImage: userProfile.profilePictureUrl.isNotEmpty
+                  ? NetworkImage(userProfile.profilePictureUrl)
+                  : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
+            ),
+            title: Text(userProfile.username),
+            subtitle: Text(userProfile.email),
+            trailing: Text(userProfile.phone),
+          ),
+          _buildDivider(),
           _buildAboutItem(
             context,
             'App Version',
@@ -48,7 +61,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Privacy Policy',
             'privacy_tip',
             null,
-            () {}, // Add your handler
+                () => _handlePrivacyPolicy(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -56,7 +69,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Terms of Service',
             'description',
             null,
-            () {}, // Add your handler
+                () => _handleTermsOfService(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -64,7 +77,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Send Feedback',
             'feedback',
             null,
-            () {}, // Add your handler
+                () => _handleSendFeedback(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -72,7 +85,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Rate App',
             'star',
             null,
-            () {}, // Add your handler
+                () => _handleRateApp(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -80,7 +93,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Help & Support',
             'help',
             null,
-            () {}, // Add your handler
+                () => _handleHelpSupport(context),
           ),
         ],
       ),
@@ -88,12 +101,12 @@ class AboutSectionWidget extends StatelessWidget {
   }
 
   Widget _buildAboutItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    String? subtitle,
-    VoidCallback? onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String iconName,
+      String? subtitle,
+      VoidCallback? onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -120,9 +133,8 @@ class AboutSectionWidget extends StatelessWidget {
                     Text(
                       subtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ],
@@ -211,7 +223,7 @@ class AboutSectionWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 5,
-                (index) => Padding(
+                    (index) => Padding(
                   padding: EdgeInsets.symmetric(horizontal: 0.5.w),
                   child: CustomIconWidget(
                     iconName: 'star',

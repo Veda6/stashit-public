@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
-import '../../../data/profile_mock_data.dart';
+import '../../../models/user_profile.dart';
 
 class UserHeaderWidget extends StatelessWidget {
-  const UserHeaderWidget({super.key});
+  final UserProfile userProfile;
+
+  const UserHeaderWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final userData = mockUserData;
-
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
       padding: EdgeInsets.all(4.w),
@@ -19,7 +19,7 @@ class UserHeaderWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withOpacity(0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -41,7 +41,7 @@ class UserHeaderWidget extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: CustomImageWidget(
-                    imageUrl: userData["avatar"] as String,
+                    imageUrl: userProfile.profilePictureUrl,
                     width: 16.w,
                     height: 16.w,
                     fit: BoxFit.cover,
@@ -54,18 +54,17 @@ class UserHeaderWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userData["name"] as String,
+                      userProfile.username,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     SizedBox(height: 0.5.h),
                     Text(
-                      userData["email"] as String,
+                      userProfile.email,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -87,7 +86,7 @@ class UserHeaderWidget extends StatelessWidget {
                 child: _buildStatCard(
                   context,
                   'Saved Items',
-                  userData["totalSavedItems"].toString(),
+                  '-', // Replace with actual value if available in userProfile
                   'bookmark',
                 ),
               ),
@@ -96,7 +95,7 @@ class UserHeaderWidget extends StatelessWidget {
                 child: _buildStatCard(
                   context,
                   'Categories',
-                  userData["categoriesCreated"].toString(),
+                  '-', // Replace with actual value if available in userProfile
                   'category',
                 ),
               ),
@@ -105,7 +104,7 @@ class UserHeaderWidget extends StatelessWidget {
                 child: _buildStatCard(
                   context,
                   'Days Active',
-                  userData["daysActive"].toString(),
+                  '-', // Replace with actual value if available in userProfile
                   'calendar_today',
                 ),
               ),
@@ -117,18 +116,15 @@ class UserHeaderWidget extends StatelessWidget {
   }
 
   Widget _buildStatCard(
-    BuildContext context,
-    String label,
-    String value,
-    String iconName,
-  ) {
+      BuildContext context,
+      String label,
+      String value,
+      String iconName,
+      ) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 2.w),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .primaryContainer
-            .withValues(alpha: 0.3),
+        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -142,16 +138,16 @@ class UserHeaderWidget extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+              fontWeight: FontWeight.w700,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           SizedBox(height: 0.5.h),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ],

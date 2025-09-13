@@ -1,14 +1,13 @@
-// lib/gemini_input_handler.dart
-import 'dart:convert';
 import 'dart:io';
-
+import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:mime/mime.dart';
+import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/services/gemini/temp_file_manager.dart';
 
+import '../../models/content-processing-request.dart';
 import '../api_service.dart';
 import 'gemini_constants.dart';
 
@@ -17,12 +16,7 @@ class GeminiInputHandler {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   GeminiInputHandler() : _dio = Dio();
-
-  Future<String?> _getGeminiApiKey() async {
-    final envKey = dotenv.env['GEMINI_API_KEY'];
-    if (envKey != null && envKey.isNotEmpty) return envKey;
-    return _storage.read(key: 'GEMINI_API_KEY');
-  }
+  final ApiService apiService = ApiService();
 
   bool isSupportedMimeType(String? mimeType) {
     if (mimeType == null) return false;
@@ -35,51 +29,36 @@ class GeminiInputHandler {
     });
   }
 
-  Future<String?> handleAndSendToGemini(String? url, File? file) async {
-    final apiService = ApiService();
-    if ((url == null || url.isEmpty) && file == null) {
+  Future<List<MediaContent>?> handleAndSendToGemini(String? sourceUrl, File? sourcefile) async {
+    if ((sourceUrl == null || sourceUrl.isEmpty) && sourcefile == null) {
       throw Exception('No input provided.');
     }
-    String? geminiContent;
-    if (url != null) {
-      final accessibility = await apiService.checkUrlAccessibility(url);
+    List<MediaContent>? mediaContentList;
+    if (sourceUrl != null) {
+      final accessibility = await apiService.checkUrlAccessibility(sourceUrl);
       if (accessibility.isPublic != true) {
         throw Exception('Input is private or inaccessible.');
       }
       if (accessibility.platform.toLowerCase() == 'youtube') {
-        geminiContent = await sendToGemini(url, null);
+        mediaContentList = await sendToGemini(sourceUrl, sourceUrl, null);
       } else {
         final downloadUrl = accessibility.downloadUrl;
         if (downloadUrl == null || downloadUrl.isEmpty) {
           throw Exception('Download URL is missing.');
         }
         final tempPath = await copyToTempFile(downloadUrl: downloadUrl, prefix: 'temp');
-        geminiContent = await sendToGemini(null, tempPath);
+        mediaContentList = await sendToGemini(sourceUrl, null, tempPath);
         await TempFileManager.deleteFile(await File(tempPath));
       }
-    } else if (file != null) {
-      final tempPath = await copyToTempFile(file: file, prefix: 'temp');
-      geminiContent = await sendToGemini(null, tempPath);
+    } else if (sourcefile != null) {
+      final tempPath = await copyToTempFile(file: sourcefile, prefix: 'temp');
+      mediaContentList = await sendToGemini(null, null, tempPath);
     }
-    if (geminiContent == null) {
-      throw Exception('Gemini content is null.');
+    if (mediaContentList == null || mediaContentList.isEmpty) {
+      throw Exception('No media content was processed.');
     }
-    geminiContent = cleanGeminiContent(geminiContent);
-    print(geminiContent);
-    final backendResponse = await apiService.createMediaContent(geminiContent);
-    print(backendResponse);
-    return geminiContent;
-  }
-
-  String cleanGeminiContent(String content) {
-    content = content.trim();
-    if (content.startsWith('```json')) {
-      content = content.substring(7).trim(); // Remove leading ```json
-    }
-    if (content.endsWith('```')) {
-      content = content.substring(0, content.length - 3).trim(); // Remove trailing ```
-    }
-    return content;
+    print(mediaContentList);
+    return mediaContentList;
   }
 
   Future<String> copyToTempFile({String? downloadUrl, File? file, String prefix = 'temp'}) async {
@@ -102,35 +81,58 @@ class GeminiInputHandler {
     return tempPath;
   }
 
-  Future<String?> sendToGemini(String? url, String? filePath) async {
-    final apiKey = await _getGeminiApiKey();
-    if (apiKey == null) {
-      throw Exception('Gemini API key is missing.');
-    }
-    final content = <Content>[];
-    String modelName = (dotenv.env['DEFAULT_GEMINI_MODEL']?.isNotEmpty ?? false) ? dotenv.env['DEFAULT_GEMINI_MODEL']! : 'models/gemini-1.5-pro';
-
-    if (url != null) {
-      content.add(Content.text("input url:" + url));
-      content.add(Content.text(masterSchemaPrompt));
-    }
-    if (filePath != null) {
-      final fileBytes = await File(filePath).readAsBytes();
-      final mimeType = lookupMimeType(filePath, headerBytes: fileBytes);
-      if (mimeType == null || !supportedMimeTypes.contains(mimeType)) {
-        throw Exception('Failed to determine MIME type.');
-      }
-      final filePart = DataPart(mimeType, fileBytes);
-      content.add(Content.multi([TextPart(masterSchemaPrompt), filePart]));
-    }
-
-    final model = GenerativeModel(model: modelName, apiKey: apiKey);
+  Future<List<MediaContent>> sendToGemini(String? sourceUrl, String? url, String? filePath) async {
+    List<MediaContent> response = [];
     try {
-      final response = await getFullResponseStream(model, content);
+      if (url != null) {
+        response =
+            await apiService.createMediaContent(ContentProcessingRequest(sourceUrl: sourceUrl, url: url, gcsFileUri: null, mimeType: null, gsObjectName: null));
+      }
+      if (filePath != null) {
+        final fileBytes = await File(filePath).readAsBytes();
+        final mimeType = lookupMimeType(filePath, headerBytes: fileBytes);
+        String fileName = filePath.split(Platform.pathSeparator).last;
+        if (mimeType == null || !supportedMimeTypes.contains(mimeType)) {
+          throw Exception('Failed to determine MIME type.');
+        }
+        final gcpSignedUrlResponse = await apiService.generateUploadUrl(fileName, mimeType);
+        final uploadUrl = gcpSignedUrlResponse.uploadUrl;
+        final objectName = gcpSignedUrlResponse.objectName;
+        final success = await uploadFileToSignedUrl(uploadUrl, filePath, mimeType);
+        if (success) {
+          response = await apiService.createMediaContent(
+              ContentProcessingRequest(sourceUrl: sourceUrl, url: null, gcsFileUri: uploadUrl, mimeType: mimeType, gsObjectName: objectName));
+        } else {
+          throw Exception('Unsuccessful file upload.');
+        }
+      }
       return response;
     } catch (e) {
       throw Exception('Failed to initialize Gemini model: $e');
     }
+  }
+
+  Future<bool> uploadFileToSignedUrl(String signedUrl, String filePath, String mimeType) async {
+    try {
+      final headers = {
+        'Content-Type': mimeType,
+      };
+      final request = http.Request('PUT', Uri.parse(signedUrl));
+      request.headers.addAll(headers);
+      request.bodyBytes = await File(filePath).readAsBytes();
+      final response = await request.send();
+
+      if (response.statusCode == 200) {
+        print('File uploaded successfully!');
+        return true;
+      } else {
+        print('File upload failed with status: ${response.statusCode}');
+        print('Response body: ${await response.stream.bytesToString()}');
+      }
+    } catch (e) {
+      print('Error during file upload: $e');
+    }
+    return false;
   }
 
   Future<String> getFullResponseStream(GenerativeModel model, List<Content> content) async {

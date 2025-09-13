@@ -42,26 +42,24 @@ const List<String> unsafeKeywords = [
 /// Master prompt containing all rules + schemas exactly as provided.
 /// Use a raw multiline string (r''') to avoid having to escape $ or backslashes.
 const String masterSchemaPrompt = r'''
-Precise Information Extraction Assistant Guide
 Inputs
 Your input is one or more of:
-- A video (e.g., YouTube/Shorts/Reels/TikTok, FILE)
-- An image or set of images
-- An optional free-text caption or post
+- A URL to a video (e.g., YouTube), image, or webpage.
+- An image or set of images.
+- An optional free-text caption or post.
 
 Your Task
-1. Classify the content into one dominant `contentType`:
+1. **Analyze the content at the provided URL or in the image.** Your primary goal is to extract information directly from the source. For videos, this includes transcribing spoken audio and reading on-screen text.
+2. Classify the content into one dominant `contentType`:
    - "FOOD"
    - "EVENTS"
    - "TRAVEL"
    - "RECIPE"
    - "OTHER"
-   - (More may be added later)
+3. Extract structured data using the correct schema for that `contentType`.
+4. Format the output as a valid JSON array of result objects using the top-level structure (title, description, imageUrl, etc.) and placing all schema-specific fields under "metadata".
 
-2. Extract structured data using the correct schema for that `contentType`.
-
-3. Format the output as a valid JSON array of result objects using the top-level structure (title, description, imageUrl, etc.) and placing all schema-specific fields under "metadata".
-📦 Top-level Fields (Always Present)
+Top-level Fields (Always Present)
 
 - title
 - description
@@ -73,7 +71,7 @@ Your Task
 - mapUrl
 - metadata (holds schema-specific fields)
 
-⚖️ Confidence Priority for Extraction
+Confidence Priority for Extraction
 
 1. On-screen text (signs, menus, labels)
 2. Spoken audio (speech transcription)
@@ -81,7 +79,7 @@ Your Task
 4. Visual cues (branding, menus, logos)
 5. Official sources (Google Maps, verified websites)
 
-📌 General Rules
+General Rules
 
 - Always return only JSON (no prose)
 - Use null for unknown fields
@@ -91,7 +89,7 @@ Your Task
 - Use metadata.timecodes for multi-entity videos
 - Return [] if no structured data can be confidently extracted
 
-📄 Schemas
+Schemas
 A) FOOD schema
 {
   "title": "string | null",             // Official name of the restaurant

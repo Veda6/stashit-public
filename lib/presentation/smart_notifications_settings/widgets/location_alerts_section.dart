@@ -63,8 +63,8 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
                 child: Text(
                   'Location-Based Alerts',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Switch(
@@ -113,8 +113,8 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
         Text(
           'Geo-fence Radius',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+            fontWeight: FontWeight.w500,
+          ),
         ),
         SizedBox(height: 1.h),
         Row(
@@ -142,9 +142,9 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
           child: Text(
             '${widget.geoFenceRadius.toStringAsFixed(1)} km',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -152,12 +152,12 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
   }
 
   Widget _buildLocationOption(
-    String title,
-    String subtitle,
-    bool value,
-    Function(bool) onChanged,
-    String iconName,
-  ) {
+      String title,
+      String subtitle,
+      bool value,
+      Function(bool) onChanged,
+      String iconName,
+      ) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
@@ -165,7 +165,7 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
           CustomIconWidget(
             iconName: iconName,
             color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
             size: 20,
           ),
           SizedBox(width: 3.w),
@@ -176,17 +176,17 @@ class _LocationAlertsSectionState extends State<LocationAlertsSection> {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 Text(
                   subtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
                 ),
               ],
             ),

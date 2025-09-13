@@ -30,7 +30,6 @@ class AdvancedOptionsSection extends StatefulWidget {
 
 class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
   final List<String> _soundOptions = mockSoundOptions;
-
   bool _isExpanded = false;
 
   @override
@@ -64,8 +63,8 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
                   child: Text(
                     'Advanced Options',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 CustomIconWidget(
@@ -104,20 +103,19 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
   }
 
   Widget _buildAdvancedOption(
-    String title,
-    String subtitle,
-    bool value,
-    Function(bool) onChanged,
-    String iconName,
-  ) {
+      String title,
+      String subtitle,
+      bool value,
+      Function(bool) onChanged,
+      String iconName,
+      ) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
         children: [
           CustomIconWidget(
             iconName: iconName,
-            color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+            color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
             size: 20,
           ),
           SizedBox(width: 3.w),
@@ -128,17 +126,17 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 Text(
                   subtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withAlpha(180),
+                  ),
                 ),
               ],
             ),
@@ -160,10 +158,7 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
           children: [
             CustomIconWidget(
               iconName: 'volume_up',
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.6),
+              color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
               size: 20,
             ),
             SizedBox(width: 3.w),
@@ -174,17 +169,17 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
                   Text(
                     'Notification Sound',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   Text(
                     'Choose your preferred notification sound',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.7),
-                        ),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withAlpha(180),
+                    ),
                   ),
                 ],
               ),
@@ -218,21 +213,7 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
                 items: _soundOptions.map((String sound) {
                   return DropdownMenuItem<String>(
                     value: sound,
-                    child: Row(
-                      children: [
-                        CustomIconWidget(
-                          iconName:
-                              sound == 'Silent' ? 'volume_off' : 'music_note',
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.6),
-                          size: 16,
-                        ),
-                        SizedBox(width: 2.w),
-                        Text(sound),
-                      ],
-                    ),
+                    child: Text(sound),
                   );
                 }).toList(),
                 onChanged: (String? newValue) {
@@ -262,10 +243,10 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
         label: Text(
           'Reset to Defaults',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.getWarningColor(
-                    Theme.of(context).brightness == Brightness.light),
-                fontWeight: FontWeight.w500,
-              ),
+            color: AppTheme.getWarningColor(
+                Theme.of(context).brightness == Brightness.light),
+            fontWeight: FontWeight.w500,
+          ),
         ),
         style: OutlinedButton.styleFrom(
           side: BorderSide(
@@ -296,8 +277,8 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
               Text(
                 'Reset Settings',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -311,11 +292,8 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
               child: Text(
                 'Cancel',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.7),
-                    ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
             ElevatedButton(
@@ -331,9 +309,8 @@ class _AdvancedOptionsSectionState extends State<AdvancedOptionsSection> {
               child: Text(
                 'Reset',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
-
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../models/user_profile.dart';
 
 class AccountSectionWidget extends StatelessWidget {
-  const AccountSectionWidget({super.key});
+  final UserProfile userProfile;
+
+  const AccountSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,7 @@ class AccountSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -30,29 +32,29 @@ class AccountSectionWidget extends StatelessWidget {
             child: Text(
               'Account',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           _buildAccountItem(
             context,
             'Edit Profile',
             'person',
-            () => _handleEditProfile(context),
+                () => _handleEditProfile(context),
           ),
           _buildDivider(),
           _buildAccountItem(
             context,
             'Email Preferences',
             'email',
-            () => _handleEmailPreferences(context),
+                () => _handleEmailPreferences(context),
           ),
           _buildDivider(),
           _buildAccountItem(
             context,
             'Export Data',
             'download',
-            () => _handleExportData(context),
+                () => _handleExportData(context),
           ),
         ],
       ),
@@ -60,11 +62,11 @@ class AccountSectionWidget extends StatelessWidget {
   }
 
   Widget _buildAccountItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    VoidCallback onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String iconName,
+      VoidCallback onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -103,21 +105,18 @@ class AccountSectionWidget extends StatelessWidget {
   }
 
   void _handleEditProfile(BuildContext context) {
-    // Navigate to profile editing
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Edit Profile feature coming soon')),
     );
   }
 
   void _handleEmailPreferences(BuildContext context) {
-    // Navigate to email preferences
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Email Preferences feature coming soon')),
     );
   }
 
   void _handleExportData(BuildContext context) {
-    // Handle data export
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Data export initiated')),
     );

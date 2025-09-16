@@ -11,6 +11,11 @@ import './widgets/notification_banner_widget.dart';
 import './widgets/skeleton_card_widget.dart';
 import '../../data/mock_data.dart';
 
+// Import other pages
+import '../content_categories/content_categories.dart';
+import '../search_and_filter/search_and_filter.dart';
+import '../profile_and_settings/profile_and_settings.dart';
+
 class HomeFeed extends StatefulWidget {
   const HomeFeed({Key? key}) : super(key: key);
 
@@ -64,7 +69,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       _loadMoreContent();
     }
   }
@@ -130,7 +136,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   void _navigateToSearch() {
-    Navigator.pushNamed(context, AppRoutes.searchAndFilter);
+    _tabController.index = 2;
   }
 
   void _navigateToNotifications() {
@@ -152,7 +158,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   void _recategorizeContent(Map<String, dynamic> content) {
-    Navigator.pushNamed(context, AppRoutes.contentCategories);
+    _tabController.index = 1;
   }
 
   void _deleteContent(Map<String, dynamic> content) {
@@ -212,14 +218,28 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: Column(
+        child: TabBarView(
+          controller: _tabController,
+          physics: const NeverScrollableScrollPhysics(),
           children: [
-            _buildHeader(),
-            _buildTestButton(),
-            _buildFilterChips(),
-            Expanded(
-              child: _buildContent(),
+            // Home tab
+            Column(
+              children: [
+                _buildHeader(),
+                _buildTestButton(),
+                _buildFilterChips(),
+                Expanded(child: _buildContent()),
+              ],
             ),
+
+            // Categories tab
+            const ContentCategories(),
+
+            // Search tab
+            const SearchAndFilter(),
+
+            // Profile tab
+            const ProfileAndSettings(),
           ],
         ),
       ),
@@ -233,7 +253,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       padding: const EdgeInsets.all(16.0),
       child: ElevatedButton(
         onPressed: _testGeminiHandler,
-        child: Text('Test Gemini Handler'),
+        child: const Text('Test Gemini Handler'),
       ),
     );
   }
@@ -378,7 +398,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             SliverToBoxAdapter(
               child: NotificationBannerWidget(
                 title: 'Location-Based Suggestion',
-                message: 'You\'re near Tokyo Station! Check out that ramen place you saved last week.',
+                message:
+                'You\'re near Tokyo Station! Check out that ramen place you saved last week.',
                 actionText: 'View Now',
                 onAction: () {
                   setState(() => _showNotificationBanner = false);
@@ -392,9 +413,11 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           // Content list
           SliverList(
             delegate: SliverChildBuilderDelegate(
-              (context, index) {
+                  (context, index) {
                 if (index >= filteredContent.length) {
-                  return _isLoadingMore ? const SkeletonCardWidget() : null;
+                  return _isLoadingMore
+                      ? const SkeletonCardWidget()
+                      : null;
                 }
 
                 final content = filteredContent[index];
@@ -407,7 +430,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                   onDelete: () => _deleteContent(content),
                 );
               },
-              childCount: filteredContent.length + (_isLoadingMore ? 1 : 0),
+              childCount:
+              filteredContent.length + (_isLoadingMore ? 1 : 0),
             ),
           ),
 
@@ -443,21 +467,15 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             return;
           }
           setState(() => _currentTabIndex = index);
-          if (index == 0) {
-            Navigator.pushNamed(context, AppRoutes.homeFeed);
-          } else if (index == 1) {
-            Navigator.pushNamed(context, AppRoutes.contentCategories);
-          } else if (index == 2) {
-            Navigator.pushNamed(context, AppRoutes.searchAndFilter);
-          } else if (index == 3) {
-            Navigator.pushNamed(context, AppRoutes.profileAndSettings);
-          }
+          _tabController.index = index; // no pushNamed here
         },
         tabs: [
           Tab(
             icon: CustomIconWidget(
               iconName: 'home',
-              color: _currentTabIndex == 0 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 0
+                  ? AppTheme.lightTheme.colorScheme.primary
+                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Home',
@@ -465,7 +483,9 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'category',
-              color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 1
+                  ? AppTheme.lightTheme.colorScheme.primary
+                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Categories',
@@ -473,7 +493,9 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'search',
-              color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 2
+                  ? AppTheme.lightTheme.colorScheme.primary
+                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Search',
@@ -481,19 +503,23 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           Tab(
             icon: CustomIconWidget(
               iconName: 'person',
-              color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              color: _currentTabIndex == 3
+                  ? AppTheme.lightTheme.colorScheme.primary
+                  : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               size: 24,
             ),
             text: 'Profile',
           ),
         ],
         labelColor: AppTheme.lightTheme.colorScheme.primary,
-        unselectedLabelColor: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+        unselectedLabelColor:
+        AppTheme.lightTheme.colorScheme.onSurfaceVariant,
         indicatorColor: AppTheme.lightTheme.colorScheme.primary,
         labelStyle: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: AppTheme.lightTheme.textTheme.labelSmall,
+        unselectedLabelStyle:
+        AppTheme.lightTheme.textTheme.labelSmall,
       ),
     );
   }

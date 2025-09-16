@@ -30,7 +30,7 @@ class _ContentCategoriesState extends State<ContentCategories>
   late AnimationController _searchAnimationController;
   late Animation<double> _searchAnimation;
 
-  late Map<String, CategoryStat> _categoryStats;
+  Map<String, CategoryStat> _categoryStats = {};
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -72,6 +72,33 @@ class _ContentCategoriesState extends State<ContentCategories>
     // Add more theme colors as needed
   ];
 
+
+  String getThumbnailForCategory(String name) {
+    // Handle special cases where file names don’t follow simple TitleCase
+    const specialCases = {
+      'diy': 'DIY',
+      'self-improvement': 'Self-Improvement',
+      'travel tips': 'TravelTips',
+    };
+
+    final lower = name.toLowerCase();
+    if (specialCases.containsKey(lower)) {
+      return 'assets/categories/${specialCases[lower]}.png';
+    }
+
+    // Generic: convert to TitleCase and remove spaces/hyphens
+    String toTitleCase(String text) {
+      return text
+          .split(RegExp(r'[\s-]+'))
+          .map((word) =>
+      word.isEmpty ? '' : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+          .join();
+    }
+
+    final fileName = toTitleCase(name);
+    return 'assets/categories/$fileName.png';
+  }
+
   Future<void> _fetchCategoryStats() async {
     try {
       final stats = await ApiService().getCategoryStats();
@@ -83,7 +110,7 @@ class _ContentCategoriesState extends State<ContentCategories>
             count: stat.count,
             recentTitles: stat.recentTitles,
             categoryColor: themeColors[random.nextInt(themeColors.length)],
-            thumbnailUrl: stat.thumbnailUrl ?? '',
+            thumbnailUrl: getThumbnailForCategory(name),
           );
         }
       });

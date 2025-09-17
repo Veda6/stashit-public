@@ -1,13 +1,34 @@
 import 'dart:convert';
 import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/models/notification_preferences.dart';
+import 'package:smartsave/models/content-processing-request.dart';
 import 'package:smartsave/models/url_accessibility_response.dart';
 import 'package:smartsave/services/http_client.dart';
 
 import '../models/category_stats_response.dart';
 
+import '../models/gcp-signed-url-response.dart';
+
 class ApiService {
   final ApiClient _apiClient = ApiClient();
+
+  // =======================================================================
+  // GeminiController Methods
+  // =======================================================================
+
+  Future<GcpSignedUrlResponse> generateUploadUrl(String fileName, String mimeType) async {
+    final response = await _apiClient.post(
+      '/gemini/generate-upload-url',
+      body: {"fileName": fileName, "contentType": mimeType},
+      isAuthenticated: true,
+    );
+
+    if (response.statusCode == 200) {
+      return GcpSignedUrlResponse.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to check URL: ${response.body}');
+    }
+  }
 
   // =======================================================================
   // MediaContentController Methods
@@ -37,16 +58,16 @@ class ApiService {
     }
   }
 
-  Future<List<MediaContent>> createMediaContent(String content) async {
+  Future<List<MediaContent>> createMediaContent(ContentProcessingRequest contentProcessRequest) async {
     final response = await _apiClient.post(
-      '/content',
-      body: content,
+      '/content/process',
+      body: jsonEncode(contentProcessRequest),
       isAuthenticated: true,
     );
 
     if (response.statusCode == 200) {
-      Iterable list = jsonDecode(response.body);
-      return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
+      final List<dynamic> list = jsonDecode(response.body);
+      return list.map((item) => MediaContent.fromJson(item as Map<String, dynamic>)).toList();
     } else {
       throw Exception('Failed to create media content: ${response.body}');
     }

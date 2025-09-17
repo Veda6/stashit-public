@@ -26,7 +26,7 @@ class HomeFeed extends StatefulWidget {
 class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   void _testGeminiHandler() async {
     final handler = GeminiInputHandler();
-    final testUrl = 'https://youtube.com/shorts/Hm9skCYxCMQ?si=phrjdmue84SbNXf1';
+    final testUrl = 'https://www.youtube.com/shorts/bWPN2ooCDZ0';
 
     final result = await handler.handleAndSendToGemini(testUrl, null);
     print(result);

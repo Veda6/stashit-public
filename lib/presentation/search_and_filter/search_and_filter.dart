@@ -5,6 +5,7 @@ import 'package:record/record.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
+import '../../models/media_content.dart';
 import './widgets/filter_bottom_sheet.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/search_bar_widget.dart';
@@ -46,13 +47,13 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   String _selectedSort = 'relevance';
 
   // Results state
-  List<Map<String, dynamic>> _searchResults = [];
-  List<Map<String, dynamic>> _allContent = [];
+  List<MediaContent> _searchResults = [];
+  List<MediaContent> _allContent = [];
 
   @override
   void initState() {
     super.initState();
-    _allContent = getAllContent();
+    _allContent = getAllContent().map((data) => MediaContent.fromJson(data)).toList();
     _searchResults = List.from(_allContent);
     _searchController.addListener(_onSearchChanged);
   }
@@ -80,17 +81,10 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
   void _performSearch(String query) {
     final filteredResults = _allContent.where((content) {
-      final titleMatch = (content['title'] as String)
-          .toLowerCase()
-          .contains(query.toLowerCase());
-      final descriptionMatch = (content['description'] as String)
-          .toLowerCase()
-          .contains(query.toLowerCase());
-      final categoryMatch = (content['category'] as String)
-          .toLowerCase()
-          .contains(query.toLowerCase());
-      final tagsMatch = (content['tags'] as List).any(
-          (tag) => (tag as String).toLowerCase().contains(query.toLowerCase()));
+      final titleMatch = (content.title ?? '').toLowerCase().contains(query.toLowerCase());
+      final descriptionMatch = (content.description ?? '').toLowerCase().contains(query.toLowerCase());
+      final categoryMatch = (content.categories?.join(' ') ?? '').toLowerCase().contains(query.toLowerCase());
+      final tagsMatch = (content.tags ?? []).any((tag) => (tag).toLowerCase().contains(query.toLowerCase()));
 
       return titleMatch || descriptionMatch || categoryMatch || tagsMatch;
     }).toList();
@@ -117,62 +111,56 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     });
   }
 
-  List<Map<String, dynamic>> _applyFiltersAndSort(
-      List<Map<String, dynamic>> results) {
-    List<Map<String, dynamic>> filteredResults = List.from(results);
+  List<MediaContent> _applyFiltersAndSort(List<MediaContent> results) {
+    List<MediaContent> filteredResults = List.from(results);
 
     // Apply category filter
     if (_selectedCategories.isNotEmpty) {
-      filteredResults = filteredResults
-          .where((content) =>
-              _selectedCategories.contains(content['category'] as String))
-          .toList();
+      filteredResults = filteredResults.where((content) => _selectedCategories.any((cat) => content.categories?.contains(cat) ?? false)).toList();
     }
 
     // Apply date range filter
     if (_selectedDateRange != null) {
       filteredResults = filteredResults.where((content) {
-        final dateAdded = content['dateAdded'] as DateTime;
-        return dateAdded.isAfter(_selectedDateRange!.start) &&
-            dateAdded.isBefore(_selectedDateRange!.end.add(Duration(days: 1)));
+        final dateAdded = content.createdAt; // Use createdAt from model
+        if (dateAdded == null) return false; // Don't include items with no date
+        return dateAdded.isAfter(_selectedDateRange!.start) && dateAdded.isBefore(_selectedDateRange!.end.add(Duration(days: 1)));
       }).toList();
     }
 
     // Apply location filter
     if (_selectedLocation != null) {
-      filteredResults = filteredResults
-          .where((content) =>
-              content['location'] != null &&
-              (content['location'] as String)
-                  .toLowerCase()
-                  .contains(_selectedLocation!.toLowerCase()))
-          .toList();
+      filteredResults = filteredResults.where((content) {
+        if (content.metadata is Map<String, dynamic>) {
+          final locationString = (content.metadata as Map<String, dynamic>)['location'] as String?;
+          return (locationString ?? '').toLowerCase().contains(_selectedLocation!.toLowerCase());
+        }
+        return false;
+      }).toList();
     }
 
     // Apply tags filter
     if (_selectedTags.isNotEmpty) {
       filteredResults = filteredResults.where((content) {
-        final contentTags = content['tags'] as List;
-        return _selectedTags.any((selectedTag) => contentTags.any((tag) =>
-            (tag as String).toLowerCase().contains(selectedTag.toLowerCase())));
+        final contentTags = content.tags ?? [];
+        return _selectedTags.any((selectedTag) => contentTags.any((tag) => (tag).toLowerCase().contains(selectedTag.toLowerCase())));
       }).toList();
     }
 
     // Apply sorting
     switch (_selectedSort) {
       case 'date_saved':
-        filteredResults.sort((a, b) =>
-            (b['dateAdded'] as DateTime).compareTo(a['dateAdded'] as DateTime));
-        break;
-      case 'date_created':
-        filteredResults.sort((a, b) => (b['dateCreated'] as DateTime)
-            .compareTo(a['dateCreated'] as DateTime));
+        filteredResults.sort((a, b) {
+          // Handle null dates by pushing them to the end
+          final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+          final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+          return bDate.compareTo(aDate);
+        });
         break;
       case 'location':
-        // Mock location sorting - in real app would use actual distance calculation
         filteredResults.sort((a, b) {
-          final aHasLocation = a['location'] != null ? 0 : 1;
-          final bHasLocation = b['location'] != null ? 0 : 1;
+          final aHasLocation = (a.metadata is Map<String, dynamic> && (a.metadata as Map<String, dynamic>)['location'] != null) ? 0 : 1;
+          final bHasLocation = (b.metadata is Map<String, dynamic> && (b.metadata as Map<String, dynamic>)['location'] != null) ? 0 : 1;
           return aHasLocation.compareTo(bHasLocation);
         });
         break;
@@ -181,7 +169,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
         // Keep original order for relevance
         break;
     }
-
     return filteredResults;
   }
 
@@ -193,8 +180,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     }
 
     if (_selectedDateRange != null) {
-      filters.add(
-          'Date: ${_formatDate(_selectedDateRange!.start)} - ${_formatDate(_selectedDateRange!.end)}');
+      filters.add('Date: ${_formatDate(_selectedDateRange!.start)} - ${_formatDate(_selectedDateRange!.end)}');
     }
 
     if (_selectedLocation != null) {
@@ -207,8 +193,18 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
     setState(() {
       _activeFilters = filters;
-      _searchResults =
-          _applyFiltersAndSort(_isSearching ? _searchResults : _allContent);
+      // Re-run the filter and sort logic
+      final baseList = _isSearching
+          ? _allContent.where(/* re-run search */ (content) {
+              final query = _searchController.text.toLowerCase();
+              return (content.title ?? '').toLowerCase().contains(query) ||
+                  (content.description ?? '').toLowerCase().contains(query) ||
+                  (content.categories?.join(' ') ?? '').toLowerCase().contains(query) ||
+                  (content.tags ?? []).any((tag) => tag.toLowerCase().contains(query));
+            }).toList()
+          : _allContent;
+
+      _searchResults = _applyFiltersAndSort(baseList);
     });
   }
 
@@ -242,8 +238,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
             _isRecording = true;
           });
 
-          await _audioRecorder.start(const RecordConfig(),
-              path: 'voice_search.m4a');
+          await _audioRecorder.start(const RecordConfig(), path: 'voice_search.m4a');
 
           // Auto-stop after 5 seconds
           await Future.delayed(Duration(seconds: 5));
@@ -268,13 +263,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
       });
 
       // Mock voice recognition result
-      final voiceResults = [
-        'travel destinations',
-        'food recipes',
-        'weekend events'
-      ];
-      final randomResult =
-          voiceResults[DateTime.now().millisecond % voiceResults.length];
+      final voiceResults = ['travel destinations', 'food recipes', 'weekend events'];
+      final randomResult = voiceResults[DateTime.now().millisecond % voiceResults.length];
 
       setState(() {
         _searchController.text = randomResult;
@@ -337,9 +327,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     );
   }
 
-  void _onContentTap(Map<String, dynamic> content) {
-    Navigator.pushNamed(context, AppRoutes.contentDetailView,
-        arguments: content);
+  void _onContentTap(MediaContent content) {
+    Navigator.pushNamed(context, AppRoutes.contentDetailView, arguments: content);
   }
 
   void _onRecentSearchTap(String search) {

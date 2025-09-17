@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:mime/mime.dart';
 import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/services/gemini/temp_file_manager.dart';
@@ -133,19 +132,5 @@ class GeminiInputHandler {
       print('Error during file upload: $e');
     }
     return false;
-  }
-
-  Future<String> getFullResponseStream(GenerativeModel model, List<Content> content) async {
-    final buffer = StringBuffer();
-    final responseStream = model.generateContentStream(content);
-
-    await for (final chunk in responseStream) {
-      // Append the text from each chunk to the buffer
-      if (chunk.text != null) {
-        buffer.write(chunk.text);
-      }
-    }
-    // The buffer now contains the complete response
-    return buffer.toString();
   }
 }

@@ -12,8 +12,7 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
   late AnimationController _logoAnimationController;
   late AnimationController _progressAnimationController;
   late Animation<double> _logoScaleAnimation;
@@ -115,37 +114,10 @@ class _SplashScreenState extends State<SplashScreen>
     // Simulate checking authentication status
     setState(() => _loadingText = 'Checking authentication...');
     await Future.delayed(const Duration(milliseconds: 600));
-
-    // Simulate loading user preferences
-    setState(() => _loadingText = 'Loading preferences...');
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    // Simulate initializing share extension services
-    setState(() => _loadingText = 'Setting up sharing...');
-    await Future.delayed(const Duration(milliseconds: 700));
-
-    // Simulate preparing cached content categories
-    setState(() => _loadingText = 'Preparing categories...');
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    // Final initialization
-    setState(() => _loadingText = 'Almost ready...');
-    await Future.delayed(const Duration(milliseconds: 400));
   }
 
-  // void _navigateToNextScreen() {
-  //   // For demo purposes, navigate to onboarding flow
-  //   // In real app, this would check authentication status
-  //   Navigator.pushReplacementNamed(context, '/onboarding-flow');
-  // }
-
   void _navigateToNextScreen() {
-    final authService = Provider.of<AuthService>(context, listen: false);
-    if (authService.isLoggedIn) {
-      Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
-    } else {
-      Navigator.pushReplacementNamed(context, AppRoutes.login);
-    }
+    Navigator.pushReplacementNamed(context, AppRoutes.authWrapper);
   }
 
   void _retryInitialization() {
@@ -216,8 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
                           opacity: _logoOpacityAnimation.value,
                           child: Text(
                             'Stash-It',
-                            style: AppTheme.lightTheme.textTheme.headlineLarge
-                                ?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.headlineLarge?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.5,
@@ -237,8 +208,7 @@ class _SplashScreenState extends State<SplashScreen>
                           opacity: _logoOpacityAnimation.value * 0.9,
                           child: Text(
                             'Intelligent Content Curation',
-                            style: AppTheme.lightTheme.textTheme.bodyLarge
-                                ?.copyWith(
+                            style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
                               color: Colors.white.withValues(alpha: 0.9),
                               fontWeight: FontWeight.w400,
                               letterSpacing: 0.5,
@@ -262,8 +232,7 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Text(
                         _loadingText,
                         key: ValueKey(_loadingText),
-                        style:
-                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                           fontWeight: FontWeight.w500,
                         ),

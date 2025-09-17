@@ -69,6 +69,7 @@ class ApiService {
       final List<dynamic> list = jsonDecode(response.body);
       return list.map((item) => MediaContent.fromJson(item as Map<String, dynamic>)).toList();
     } else {
+      print('Failed to create media content: ${response.body}');
       throw Exception('Failed to create media content: ${response.body}');
     }
   }
@@ -158,7 +159,7 @@ class ApiService {
 
   Future<void> addDeviceToken(String token) async {
     final response = await _apiClient.post(
-      '/user/device-token',
+      '/user/fcm-token',
       body: {'token': token},
       isAuthenticated: true,
     );

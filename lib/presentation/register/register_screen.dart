@@ -155,8 +155,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         borderRadius: BorderRadius.circular(12.0),
         borderSide: const BorderSide(color: Colors.white, width: 2),
       ),
-      contentPadding:
-          const EdgeInsets.symmetric(vertical: 18.0, horizontal: 12.0),
+      contentPadding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 12.0),
     );
   }
 
@@ -171,11 +170,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               _emailController.text,
               _passwordController.text,
             );
-            Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
+            // On success, AuthWrapper will handle navigation
+            // Do NOT navigate manually from here
           } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                  content: Text('Registration failed. Please try again.')),
+              const SnackBar(content: Text('Registration failed. Please try again.')),
             );
           }
         },
@@ -189,8 +188,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         child: Text(
           'Register',
-          style: AppTheme.lightTheme.textTheme.labelLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
     );

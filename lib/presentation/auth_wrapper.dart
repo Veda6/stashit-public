@@ -7,11 +7,20 @@ import 'package:smartsave/services/auth_service.dart';
 class AuthWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // Listens to changes in the AuthService
     return Consumer<AuthService>(
       builder: (context, authService, child) {
-        // Shows HomeFeed if logged in, otherwise shows LoginScreen
-        return authService.isLoggedIn ? HomeFeed() : LoginScreen();
+        if (authService.isInitializing) {
+          // While initializing, show a loading screen.
+          // This prevents the "flash" to the login screen.
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        // 2. ONLY after initializing, check the logged-in status.
+        return authService.isLoggedIn ? const HomeFeed() : const LoginScreen();
       },
     );
   }

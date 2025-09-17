@@ -5,7 +5,6 @@ import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
 import '../../models/category_stat.dart';
-import '../../models/category_stats_response.dart';
 import '../../services/api_service.dart';
 import './widgets/category_card_widget.dart';
 import './widgets/category_options_bottom_sheet.dart';
@@ -20,8 +19,7 @@ class ContentCategories extends StatefulWidget {
   State<ContentCategories> createState() => _ContentCategoriesState();
 }
 
-class _ContentCategoriesState extends State<ContentCategories>
-    with TickerProviderStateMixin {
+class _ContentCategoriesState extends State<ContentCategories> with TickerProviderStateMixin {
   bool _isGridView = true;
   String _sortBy = 'recent';
   bool _isSearchVisible = false;
@@ -30,7 +28,7 @@ class _ContentCategoriesState extends State<ContentCategories>
   late AnimationController _searchAnimationController;
   late Animation<double> _searchAnimation;
 
-  late Map<String, CategoryStat> _categoryStats;
+  late Map<String, CategoryStat> _categoryStats = {};
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -99,7 +97,6 @@ class _ContentCategoriesState extends State<ContentCategories>
     }
   }
 
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -158,8 +155,8 @@ class _ContentCategoriesState extends State<ContentCategories>
             Text(
               'Sort Categories',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             SizedBox(height: 2.h),
             ...[
@@ -167,23 +164,21 @@ class _ContentCategoriesState extends State<ContentCategories>
               {'value': 'count', 'label': 'Item Count'},
               {'value': 'name', 'label': 'Alphabetical'},
             ].map((option) => ListTile(
-              title: Text(option['label'] as String),
-              trailing: _sortBy == option['value']
-                  ? CustomIconWidget(
-                iconName: 'check',
-                size: 20,
-                color: isDark
-                    ? AppTheme.primaryDark
-                    : AppTheme.primaryLight,
-              )
-                  : null,
-              onTap: () {
-                setState(() {
-                  _sortBy = option['value'] as String;
-                });
-                Navigator.pop(context);
-              },
-            )),
+                  title: Text(option['label'] as String),
+                  trailing: _sortBy == option['value']
+                      ? CustomIconWidget(
+                          iconName: 'check',
+                          size: 20,
+                          color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                        )
+                      : null,
+                  onTap: () {
+                    setState(() {
+                      _sortBy = option['value'] as String;
+                    });
+                    Navigator.pop(context);
+                  },
+                )),
             SizedBox(height: 2.h),
           ],
         ),
@@ -241,32 +236,30 @@ class _ContentCategoriesState extends State<ContentCategories>
           spacing: 12,
           children: colors
               .map((color) => GestureDetector(
-            onTap: () {
-              setState(() {
-                final stat = _categoryStats[categoryName];
-                if (stat != null) {
-                  _categoryStats[categoryName] = CategoryStat(
-                    count: stat.count,
-                    recentTitles: stat.recentTitles,
-                    categoryColor: color,
-                    thumbnailUrl: stat.thumbnailUrl,
-                  );
-                }
-              });
-              Navigator.pop(context);
-            },
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: stat?.categoryColor == color
-                    ? Border.all(color: Colors.white, width: 3)
-                    : null,
-              ),
-            ),
-          ))
+                    onTap: () {
+                      setState(() {
+                        final stat = _categoryStats[categoryName];
+                        if (stat != null) {
+                          _categoryStats[categoryName] = CategoryStat(
+                            count: stat.count,
+                            recentTitles: stat.recentTitles,
+                            categoryColor: color,
+                            thumbnailUrl: stat.thumbnailUrl,
+                          );
+                        }
+                      });
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: stat?.categoryColor == color ? Border.all(color: Colors.white, width: 3) : null,
+                      ),
+                    ),
+                  ))
               .toList(),
         ),
         actions: [
@@ -279,10 +272,8 @@ class _ContentCategoriesState extends State<ContentCategories>
     );
   }
 
-
   void _showRenameDialog(String oldCategoryName) {
-    final TextEditingController controller =
-    TextEditingController(text: oldCategoryName);
+    final TextEditingController controller = TextEditingController(text: oldCategoryName);
 
     showDialog(
       context: context,
@@ -320,6 +311,7 @@ class _ContentCategoriesState extends State<ContentCategories>
       ),
     );
   }
+
   void _showCreateTagBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -366,11 +358,7 @@ class _ContentCategoriesState extends State<ContentCategories>
     var entries = _categoryStats.entries.toList();
 
     if (_searchController.text.isNotEmpty) {
-      entries = entries
-          .where((entry) => entry.key
-          .toLowerCase()
-          .contains(_searchController.text.toLowerCase()))
-          .toList();
+      entries = entries.where((entry) => entry.key.toLowerCase().contains(_searchController.text.toLowerCase())).toList();
     }
 
     switch (_sortBy) {
@@ -382,7 +370,7 @@ class _ContentCategoriesState extends State<ContentCategories>
         break;
       case 'recent':
       default:
-      // Keep original order
+        // Keep original order
         break;
     }
 
@@ -394,8 +382,7 @@ class _ContentCategoriesState extends State<ContentCategories>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-      isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
+      backgroundColor: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _onRefresh,
@@ -406,17 +393,24 @@ class _ContentCategoriesState extends State<ContentCategories>
               SliverAppBar(
                 floating: true,
                 pinned: false,
-                backgroundColor:
-                isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
+                backgroundColor: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                 elevation: 0,
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back),
+                  onPressed: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
+                    }
+                  },
+                ),
                 title: Text(
                   'Categories',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppTheme.textPrimaryDark
-                        : AppTheme.textPrimaryLight,
-                  ),
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight,
+                      ),
                 ),
                 actions: [
                   IconButton(
@@ -424,9 +418,7 @@ class _ContentCategoriesState extends State<ContentCategories>
                     icon: CustomIconWidget(
                       iconName: _isGridView ? 'view_list' : 'grid_view',
                       size: 24,
-                      color: isDark
-                          ? AppTheme.textPrimaryDark
-                          : AppTheme.textPrimaryLight,
+                      color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight,
                     ),
                   ),
                   IconButton(
@@ -434,9 +426,7 @@ class _ContentCategoriesState extends State<ContentCategories>
                     icon: CustomIconWidget(
                       iconName: 'sort',
                       size: 24,
-                      color: isDark
-                          ? AppTheme.textPrimaryDark
-                          : AppTheme.textPrimaryLight,
+                      color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight,
                     ),
                   ),
                 ],
@@ -449,8 +439,7 @@ class _ContentCategoriesState extends State<ContentCategories>
                   builder: (context, child) => SizeTransition(
                     sizeFactor: _searchAnimation,
                     child: Container(
-                      margin:
-                      EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
@@ -460,25 +449,21 @@ class _ContentCategoriesState extends State<ContentCategories>
                             child: CustomIconWidget(
                               iconName: 'search',
                               size: 20,
-                              color: isDark
-                                  ? AppTheme.textSecondaryDark
-                                  : AppTheme.textSecondaryLight,
+                              color: isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight,
                             ),
                           ),
                           suffixIcon: _searchController.text.isNotEmpty
                               ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                            },
-                            icon: CustomIconWidget(
-                              iconName: 'clear',
-                              size: 20,
-                              color: isDark
-                                  ? AppTheme.textSecondaryDark
-                                  : AppTheme.textSecondaryLight,
-                            ),
-                          )
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                  icon: CustomIconWidget(
+                                    iconName: 'clear',
+                                    size: 20,
+                                    color: isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight,
+                                  ),
+                                )
                               : null,
                         ),
                         onChanged: (value) => setState(() {}),
@@ -497,21 +482,16 @@ class _ContentCategoriesState extends State<ContentCategories>
                       Text(
                         'Content Categories',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppTheme.textPrimaryDark
-                              : AppTheme.textPrimaryLight,
-                        ),
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight,
+                            ),
                       ),
                       const Spacer(),
                       if (_categoryStats.values.any((catStat) => catStat.hasNotifications == true))
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
                           decoration: BoxDecoration(
-                            color: (isDark
-                                ? AppTheme.warningDark
-                                : AppTheme.warningLight)
-                                .withAlpha(25),
+                            color: (isDark ? AppTheme.warningDark : AppTheme.warningLight).withAlpha(25),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -520,22 +500,15 @@ class _ContentCategoriesState extends State<ContentCategories>
                               CustomIconWidget(
                                 iconName: 'notifications_active',
                                 size: 16,
-                                color: isDark
-                                    ? AppTheme.warningDark
-                                    : AppTheme.warningLight,
+                                color: isDark ? AppTheme.warningDark : AppTheme.warningLight,
                               ),
                               SizedBox(width: 1.w),
                               Text(
                                 'Alerts',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                  color: isDark
-                                      ? AppTheme.warningDark
-                                      : AppTheme.warningLight,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      color: isDark ? AppTheme.warningDark : AppTheme.warningLight,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                               ),
                             ],
                           ),
@@ -555,62 +528,61 @@ class _ContentCategoriesState extends State<ContentCategories>
                   child: Center(child: Text(_errorMessage!)),
                 )
               else if (_filteredCategories.isEmpty)
-                  SliverToBoxAdapter(
-                    child: EmptyCategoryPlaceholder(
-                      categoryName: 'matching',
-                      onSaveContent: _onSaveContent,
-                    ),
-                  )
-                else
-                  _isGridView
-                      ? SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.75,
-                      crossAxisSpacing: 2.w,
-                      mainAxisSpacing: 1.h,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                        final entry = _filteredCategories[index];
-                        final categoryName = entry.key;
-                        final stat = entry.value;
-                        return CategoryCardWidget(
-                          title: categoryName,
-                          itemCount: stat.count,
-                          thumbnailUrl: stat.thumbnailUrl ?? '',
-                          categoryColor: stat.categoryColor,
-                          recentItems: stat.recentTitles,
-                          onTap: () => _onCategoryTap(categoryName),
-                          onLongPress: () => _showCategoryOptions(categoryName),
-                        );
-                      },
-                      childCount: _filteredCategories.length,
-                    ),
-                  )
-                      : SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                        final entry = _filteredCategories[index];
-                        final categoryName = entry.key;
-                        final stat = entry.value;
-                        return Container(
-                          margin: EdgeInsets.symmetric(
-                              horizontal: 4.w, vertical: 1.h),
-                          child: CategoryCardWidget(
-                            title: categoryName,
-                            itemCount: stat.count,
-                            thumbnailUrl: stat.thumbnailUrl ?? '',
-                            categoryColor: stat.categoryColor,
-                            recentItems: stat.recentTitles,
-                            onTap: () => _onCategoryTap(categoryName),
-                            onLongPress: () => _showCategoryOptions(categoryName),
-                          ),
-                        );
-                      },
-                      childCount: _filteredCategories.length,
-                    ),
+                SliverToBoxAdapter(
+                  child: EmptyCategoryPlaceholder(
+                    categoryName: 'matching',
+                    onSaveContent: _onSaveContent,
                   ),
+                )
+              else
+                _isGridView
+                    ? SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          childAspectRatio: 0.75,
+                          crossAxisSpacing: 2.w,
+                          mainAxisSpacing: 1.h,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            final entry = _filteredCategories[index];
+                            final categoryName = entry.key;
+                            final stat = entry.value;
+                            return CategoryCardWidget(
+                              title: categoryName,
+                              itemCount: stat.count,
+                              thumbnailUrl: 'assets/images/${categoryName}.png',
+                              categoryColor: stat.categoryColor,
+                              recentItems: stat.recentTitles,
+                              onTap: () => _onCategoryTap(categoryName),
+                              onLongPress: () => _showCategoryOptions(categoryName),
+                            );
+                          },
+                          childCount: _filteredCategories.length,
+                        ),
+                      )
+                    : SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            final entry = _filteredCategories[index];
+                            final categoryName = entry.key;
+                            final stat = entry.value;
+                            return Container(
+                              margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                              child: CategoryCardWidget(
+                                title: categoryName,
+                                itemCount: stat.count,
+                                thumbnailUrl: 'assets/images/${categoryName}.png',
+                                categoryColor: stat.categoryColor,
+                                recentItems: stat.recentTitles,
+                                onTap: () => _onCategoryTap(categoryName),
+                                onLongPress: () => _showCategoryOptions(categoryName),
+                              ),
+                            );
+                          },
+                          childCount: _filteredCategories.length,
+                        ),
+                      ),
 
               // Custom Tags Section
               SliverToBoxAdapter(
@@ -620,13 +592,10 @@ class _ContentCategoriesState extends State<ContentCategories>
                     children: [
                       Text(
                         'Custom Tags',
-                        style:
-                        Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppTheme.textPrimaryDark
-                              : AppTheme.textPrimaryLight,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight,
+                            ),
                       ),
                       const Spacer(),
                       TextButton.icon(
@@ -634,16 +603,12 @@ class _ContentCategoriesState extends State<ContentCategories>
                         icon: CustomIconWidget(
                           iconName: 'add',
                           size: 16,
-                          color: isDark
-                              ? AppTheme.primaryDark
-                              : AppTheme.primaryLight,
+                          color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         ),
                         label: Text(
                           'Create Tag',
                           style: TextStyle(
-                            color: isDark
-                                ? AppTheme.primaryDark
-                                : AppTheme.primaryLight,
+                            color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           ),
                         ),
                       ),
@@ -656,78 +621,61 @@ class _ContentCategoriesState extends State<ContentCategories>
               SliverToBoxAdapter(
                 child: _customTags.isEmpty
                     ? Container(
-                  margin: EdgeInsets.symmetric(
-                      horizontal: 4.w, vertical: 2.h),
-                  padding: EdgeInsets.all(4.w),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppTheme.surfaceDark
-                        : AppTheme.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isDark
-                          ? AppTheme.borderDark
-                          : AppTheme.borderLight,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      CustomIconWidget(
-                        iconName: 'label',
-                        size: 32,
-                        color: isDark
-                            ? AppTheme.textSecondaryDark
-                            : AppTheme.textSecondaryLight,
-                      ),
-                      SizedBox(height: 1.h),
-                      Text(
-                        'No custom tags yet',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(
-                          color: isDark
-                              ? AppTheme.textSecondaryDark
-                              : AppTheme.textSecondaryLight,
+                        margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                        padding: EdgeInsets.all(4.w),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 0.5.h),
-                      Text(
-                        'Create tags to organize your content',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                          color: isDark
-                              ? AppTheme.textSecondaryDark
-                              : AppTheme.textSecondaryLight,
+                        child: Column(
+                          children: [
+                            CustomIconWidget(
+                              iconName: 'label',
+                              size: 32,
+                              color: isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight,
+                            ),
+                            SizedBox(height: 1.h),
+                            Text(
+                              'No custom tags yet',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight,
+                                  ),
+                            ),
+                            SizedBox(height: 0.5.h),
+                            Text(
+                              'Create tags to organize your content',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight,
+                                  ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                )
+                      )
                     : Container(
-                  height: 8.h,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
-                    itemCount: _customTags.length,
-                    itemBuilder: (context, index) {
-                      final tag = _customTags[index];
-                      return CustomTagChipWidget(
-                        tagName: tag['name'],
-                        itemCount: tag['itemCount'],
-                        tagColor: tag['color'],
-                        onTap: () => _onTagTap(tag),
-                        onDelete: () {
-                          setState(() {
-                            _customTags.removeAt(index);
-                          });
-                        },
-                      );
-                    },
-                  ),
-                ),
+                        height: 8.h,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(horizontal: 4.w),
+                          itemCount: _customTags.length,
+                          itemBuilder: (context, index) {
+                            final tag = _customTags[index];
+                            return CustomTagChipWidget(
+                              tagName: tag['name'],
+                              itemCount: tag['itemCount'],
+                              tagColor: tag['color'],
+                              onTap: () => _onTagTap(tag),
+                              onDelete: () {
+                                setState(() {
+                                  _customTags.removeAt(index);
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
               ),
 
               // Bottom spacing

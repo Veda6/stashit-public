@@ -1,25 +1,116 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http; // Import the http package
 import 'package:smartsave/models/auth_response.dart';
 import 'package:smartsave/services/http_client.dart';
+
+import 'api_service.dart';
+import 'notification_service.dart';
 
 class AuthService with ChangeNotifier {
   final ApiClient _apiClient = ApiClient();
   final _storage = const FlutterSecureStorage();
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final NotificationService _notificationService = NotificationService();
+
+  bool _isInitializing = true;
+  bool get isInitializing => _isInitializing;
 
   bool _isLoggedIn = false;
-  String? _token;
+  String? _token; // This is the Access Token
 
   bool get isLoggedIn => _isLoggedIn;
 
-  Future<void> initAuth() async {
-    _token = await _storage.read(key: 'auth_token');
-    _isLoggedIn = _token != null;
-    notifyListeners();
+  AuthService() {
+    _apiClient.setAuthService(this);
   }
 
-  // This method is now only used internally for convenience
+  Future<void> googleSignIn() async {
+    try {
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        return;
+      }
+
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final String? idToken = googleAuth.idToken;
+
+      if (idToken == null) {
+        throw Exception("Failed to get Google ID Token.");
+      }
+
+      final response = await _apiClient.post(
+        '/auth/google',
+        body: {'token': idToken},
+        isAuthenticated: false,
+      );
+
+      if (response.statusCode == 200) {
+        final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
+        await _saveTokensAndUpdateState(authResponse);
+        notifyListeners(); // UPDATED: Notify after state is saved
+      } else {
+        final error = jsonDecode(response.body);
+        throw Exception(error['message'] ?? 'Google Sign-In Failed');
+      }
+    } catch (e) {
+      print("Google Sign-In Error: $e");
+      await _googleSignIn.signOut();
+      throw Exception('Failed to sign in with Google.');
+    }
+  }
+
+  Future<void> _saveTokensAndUpdateState(AuthResponse authResponse) async {
+    _token = authResponse.accessToken;
+    await _storage.write(key: 'auth_token', value: _token);
+    await _storage.write(key: 'refresh_token', value: authResponse.refreshToken);
+    _isLoggedIn = true;
+    await _notificationService.registerDeviceToken();
+  }
+
+  Future<void> attemptRefresh() async {
+    final String? refreshToken = await _storage.read(key: 'refresh_token');
+    if (refreshToken == null) {
+      throw Exception('No refresh token available.');
+    }
+
+    final client = http.Client();
+    try {
+      final response = await client.post(
+        Uri.parse('${_apiClient.baseUrl}/auth/refresh'),
+        headers: {'Content-Type': 'application/json; charset=UTF-8'},
+        body: jsonEncode({'token': refreshToken}),
+      );
+
+      if (response.statusCode == 200) {
+        final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
+        await _saveTokensAndUpdateState(authResponse);
+      } else {
+        throw Exception('Refresh token failed');
+      }
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<void> initAuth() async {
+    try {
+      // This will set _isLoggedIn = true internally if it succeeds
+      await attemptRefresh();
+      await _notificationService.registerDeviceToken();
+    } catch (e) {
+      // This will set _isLoggedIn = false internally
+      await deleteTokens();
+    } finally {
+      // This one notification tells the AuthWrapper the FINAL result
+      // of the initialization attempt. This logic is correct and unchanged.
+      _isInitializing = false;
+      notifyListeners();
+    }
+  }
+
   Future<String?> getToken() async {
     return await _storage.read(key: 'auth_token');
   }
@@ -33,13 +124,8 @@ class AuthService with ChangeNotifier {
       );
       print('Login response: ${response.statusCode} ${response.body}');
       if (response.statusCode == 200) {
-        final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
-        _token = authResponse.accessToken;
-        await _storage.write(key: 'auth_token', value: _token);
-        await _storage.write(
-            key: 'refresh_token', value: authResponse.refreshToken);
-        _isLoggedIn = true;
-        notifyListeners();
+        await _saveTokensAndUpdateState(AuthResponse.fromJson(jsonDecode(response.body)));
+        notifyListeners(); // UPDATED: Single, clean notification.
       } else {
         throw Exception('Failed to login: ${response.body}');
       }
@@ -54,11 +140,12 @@ class AuthService with ChangeNotifier {
       final response = await _apiClient.post(
         '/auth/register',
         body: {'username': username, 'email': email, 'password': password},
-        isAuthenticated: false, // This is an unauthenticated call
+        isAuthenticated: false,
       );
 
       if (response.statusCode == 200) {
-        await login(email, password);
+        await _saveTokensAndUpdateState(AuthResponse.fromJson(jsonDecode(response.body)));
+        notifyListeners(); // UPDATED: Single, clean notification.
       } else {
         throw Exception('Failed to register: ${response.body}');
       }
@@ -68,11 +155,30 @@ class AuthService with ChangeNotifier {
     }
   }
 
-  Future<void> logout() async {
+  Future<bool> validateToken(String authToken) async {
+    try {
+      final response = await _apiClient.post(
+        '/auth/validate',
+        body: {'authToken': authToken},
+        isAuthenticated: false,
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      print("Token validation request failed: $e");
+      return false;
+    }
+  }
+
+  Future<void> deleteTokens() async {
     _token = null;
+    _isLoggedIn = false;
     await _storage.delete(key: 'auth_token');
     await _storage.delete(key: 'refresh_token');
-    _isLoggedIn = false;
-    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    await deleteTokens();
+    await _googleSignIn.signOut();
+    notifyListeners(); // This was already correct.
   }
 }

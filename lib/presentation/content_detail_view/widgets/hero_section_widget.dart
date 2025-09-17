@@ -13,7 +13,8 @@ class HeroSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isVideo = (contentData["type"] as String) == "video";
+    final bool isVideo = (contentData["type"] as String? ?? 'image') == "video";
+    final String imageUrl = (contentData["thumbnail"] as String? ?? contentData["imageUrl"] as String? ?? '');
 
     return Container(
       width: double.infinity,
@@ -22,8 +23,7 @@ class HeroSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color:
-                AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
+            color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
             offset: const Offset(0, 4),
             blurRadius: 12,
           ),
@@ -36,7 +36,7 @@ class HeroSectionWidget extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             CustomImageWidget(
-              imageUrl: contentData["thumbnail"] as String,
+              imageUrl: imageUrl,
               width: double.infinity,
               height: 30.h,
               fit: BoxFit.cover,

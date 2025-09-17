@@ -4,104 +4,78 @@ import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 
 class ProcessingIndicatorWidget extends StatelessWidget {
-  final List<ProcessingStep> steps;
   final bool isVisible;
+  final String? message;
+  final bool isLoading;
+  final bool isError;
+  final bool isSuccess;
 
   const ProcessingIndicatorWidget({
     super.key,
-    required this.steps,
     this.isVisible = true,
+    this.message,
+    this.isLoading = false,
+    this.isError = false,
+    this.isSuccess = false,
   });
 
   @override
   Widget build(BuildContext context) {
     if (!isVisible) return const SizedBox.shrink();
 
+    Color color = AppTheme.lightTheme.colorScheme.primary;
+    Widget iconWidget;
+
+    if (isLoading) {
+      color = AppTheme.lightTheme.colorScheme.primary;
+      iconWidget = SizedBox(
+        width: 5.w,
+        height: 5.w,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+      );
+    } else if (isError) {
+      color = AppTheme.lightTheme.colorScheme.error;
+      iconWidget = CustomIconWidget(iconName: 'error_outline', color: color, size: 24);
+    } else if (isSuccess) {
+      color = AppTheme.getSuccessColor(true);
+      iconWidget = CustomIconWidget(iconName: 'check_circle_outline', color: color, size: 24);
+    } else {
+      // Default state if visible but not loading/error/success (shouldn't really happen with new logic)
+      color = AppTheme.lightTheme.colorScheme.primary;
+      iconWidget = CustomIconWidget(iconName: 'info', color: color, size: 24);
+    }
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4.w),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: AppTheme.lightTheme.colorScheme.primaryContainer
-            .withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.2),
+          color: color.withOpacity(0.2),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 5.w,
-                height: 5.w,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppTheme.lightTheme.colorScheme.primary,
+              iconWidget,
+              SizedBox(width: 3.w),
+              Expanded(
+                child: Text(
+                  message ?? 'Processing Content',
+                  style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: color,
                   ),
                 ),
               ),
-              SizedBox(width: 3.w),
-              Text(
-                'Processing Content',
-                style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.lightTheme.colorScheme.primary,
-                ),
-              ),
             ],
-          ),
-          SizedBox(height: 2.h),
-          ...steps.map((step) => _buildProcessingStep(step)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProcessingStep(ProcessingStep step) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 1.h),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 4.w,
-            height: 4.w,
-            child: step.status == ProcessingStatus.completed
-                ? CustomIconWidget(
-                    iconName: 'check_circle',
-                    color: AppTheme.getSuccessColor(true),
-                    size: 16,
-                  )
-                : step.status == ProcessingStatus.inProgress
-                    ? CircularProgressIndicator(
-                        strokeWidth: 1.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppTheme.lightTheme.colorScheme.primary,
-                        ),
-                      )
-                    : CustomIconWidget(
-                        iconName: 'radio_button_unchecked',
-                        color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                        size: 16,
-                      ),
-          ),
-          SizedBox(width: 3.w),
-          Expanded(
-            child: Text(
-              step.description,
-              style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                color: step.status == ProcessingStatus.completed
-                    ? AppTheme.getSuccessColor(true)
-                    : step.status == ProcessingStatus.inProgress
-                        ? AppTheme.lightTheme.colorScheme.primary
-                        : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                fontWeight: step.status == ProcessingStatus.inProgress
-                    ? FontWeight.w500
-                    : FontWeight.w400,
-              ),
-            ),
           ),
         ],
       ),

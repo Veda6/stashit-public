@@ -5,6 +5,7 @@ import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
 import '../../models/category_stat.dart';
+import '../../models/category_stats_response.dart';
 import '../../services/api_service.dart';
 import './widgets/category_card_widget.dart';
 import './widgets/category_options_bottom_sheet.dart';
@@ -28,7 +29,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
   late AnimationController _searchAnimationController;
   late Animation<double> _searchAnimation;
 
-  late Map<String, CategoryStat> _categoryStats = {};
+  Map<String, CategoryStat> _categoryStats = {};
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -70,6 +71,33 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
     // Add more theme colors as needed
   ];
 
+
+  String getThumbnailForCategory(String name) {
+    // Handle special cases where file names don’t follow simple TitleCase
+    const specialCases = {
+      'diy': 'DIY',
+      'self-improvement': 'Self-Improvement',
+      'travel tips': 'TravelTips',
+    };
+
+    final lower = name.toLowerCase();
+    if (specialCases.containsKey(lower)) {
+      return 'assets/categories/${specialCases[lower]}.png';
+    }
+
+    // Generic: convert to TitleCase and remove spaces/hyphens
+    String toTitleCase(String text) {
+      return text
+          .split(RegExp(r'[\s-]+'))
+          .map((word) =>
+      word.isEmpty ? '' : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+          .join();
+    }
+
+    final fileName = toTitleCase(name);
+    return 'assets/categories/$fileName.png';
+  }
+
   Future<void> _fetchCategoryStats() async {
     try {
       final stats = await ApiService().getCategoryStats();
@@ -81,7 +109,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
             count: stat.count,
             recentTitles: stat.recentTitles,
             categoryColor: themeColors[random.nextInt(themeColors.length)],
-            thumbnailUrl: stat.thumbnailUrl ?? '',
+            thumbnailUrl: getThumbnailForCategory(name),
           );
         }
       });
@@ -96,6 +124,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
       });
     }
   }
+
 
   @override
   void dispose() {
@@ -572,7 +601,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                               child: CategoryCardWidget(
                                 title: categoryName,
                                 itemCount: stat.count,
-                                thumbnailUrl: 'assets/images/${categoryName}.png',
+                            thumbnailUrl: stat.thumbnailUrl ?? '',
                                 categoryColor: stat.categoryColor,
                                 recentItems: stat.recentTitles,
                                 onTap: () => _onCategoryTap(categoryName),

@@ -58,8 +58,8 @@ class CategoryCardWidget extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                        child: CustomImageWidget(
-                          imageUrl: thumbnailUrl,
+                        child: Image.asset(
+                          thumbnailUrl,
                           width: double.infinity,
                           height: 20.h,
                           fit: BoxFit.cover,

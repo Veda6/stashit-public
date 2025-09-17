@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/media_content.dart';
 import '../presentation/content_categories/content_categories.dart';
 import '../presentation/content_detail_view/content_detail_view.dart';
 import '../presentation/home_feed/home_feed.dart';
@@ -11,14 +12,15 @@ import '../presentation/search_and_filter/search_and_filter.dart';
 import '../presentation/share_extension_interface/share_extension_interface.dart';
 import '../presentation/smart_notifications_settings/smart_notifications_settings.dart';
 import '../presentation/splash_screen/splash_screen.dart';
+import '../presentation/auth_wrapper.dart';
 
 class AppRoutes {
   static const String initial = '/';
   static const String login = '/login';
   static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
   static const String contentDetailView = '/content-detail-view';
-  static const String smartNotificationsSettings =
-      '/smart-notifications-settings';
+  static const String smartNotificationsSettings = '/smart-notifications-settings';
   static const String splash = '/splash-screen';
   static const String shareExtensionInterface = '/share-extension-interface';
   static const String searchAndFilter = '/search-and-filter';
@@ -26,13 +28,52 @@ class AppRoutes {
   static const String onboardingFlow = '/onboarding-flow';
   static const String profileAndSettings = '/profile-and-settings';
   static const String contentCategories = '/content-categories';
+  static const String authWrapper = '/auth-wrapper';
 
   static Map<String, WidgetBuilder> routes = {
-    initial: (context) => const SplashScreen(), // Start with the splash screen
-    contentDetailView: (context) => const ContentDetailView(),
+    initial: (context) => const SplashScreen(),
     smartNotificationsSettings: (context) => const SmartNotificationsSettings(),
     splash: (context) => const SplashScreen(),
-    shareExtensionInterface: (context) => const ShareExtensionInterface(),
+    contentDetailView: (context) {
+      final content = ModalRoute.of(context)?.settings.arguments as MediaContent?;
+
+      // 4. Add a fallback for safety
+      if (content == null) {
+        return Scaffold(
+          appBar: AppBar(title: const Text("Error")),
+          body: const Center(child: Text("Content not found.")),
+        );
+      }
+      return ContentDetailView(content: content);
+    },
+    shareExtensionInterface: (context) {
+      // Get the arguments, which could be anything (Map, String, or null)
+      final args = ModalRoute.of(context)?.settings.arguments;
+
+      String? url;
+      String? filePath; // This will hold our file path
+
+      if (args is Map) {
+        // This is the new logic for handling shares from home_feed.dart
+        url = args["url"] as String?;
+        filePath = args["filePath"] as String?; // Extract the file path
+      } else if (args is String) {
+        // This maintains your old logic
+        url = args;
+      }
+      return ShareExtensionInterface(
+        initialUrl: url,
+        initialFilePath: filePath,
+      );
+    },
+    forgotPassword: (context) {
+      // TODO: Build the ForgotPasswordScreen widget
+      return Scaffold(
+        appBar: AppBar(title: const Text("Forgot Password")),
+        body: const Center(child: Text("Forgot Password Screen Placeholder")),
+      );
+    },
+    authWrapper: (context) => AuthWrapper(),
     searchAndFilter: (context) => const SearchAndFilter(),
     homeFeed: (context) => const HomeFeed(),
     onboardingFlow: (context) => const OnboardingFlow(),

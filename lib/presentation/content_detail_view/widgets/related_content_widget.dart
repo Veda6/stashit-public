@@ -67,8 +67,7 @@ class RelatedContentWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color:
-                  AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
+              color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
               offset: const Offset(0, 2),
               blurRadius: 8,
             ),
@@ -78,8 +77,7 @@ class RelatedContentWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               child: CustomImageWidget(
                 imageUrl: content["thumbnail"] as String,
                 width: 60.w,
@@ -94,19 +92,15 @@ class RelatedContentWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 2.w, vertical: 0.5.h),
+                      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
                       decoration: BoxDecoration(
-                        color: _getCategoryColor(content["category"] as String)
-                            .withValues(alpha: 0.1),
+                        color: _getCategoryColor(content["category"] as String).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         content["category"] as String,
-                        style:
-                            AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                          color:
-                              _getCategoryColor(content["category"] as String),
+                        style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                          color: _getCategoryColor(content["category"] as String),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -115,8 +109,7 @@ class RelatedContentWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         content["title"] as String,
-                        style:
-                            AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           height: 1.3,
                         ),

@@ -23,7 +23,7 @@ dependencies:
 
 
   # Feature dependencies - safe to modify
-  google_generative_ai: ^0.4.7
+  google_sign_in: ^6.2.1
   share_plus: ^11.1.0
   cached_network_image: ^3.3.1
   connectivity_plus: ^6.1.4
@@ -33,7 +33,7 @@ dependencies:
   flutter_slidable: ^4.0.1
   permission_handler: ^12.0.1
   record: ^6.0.0
-#  url_launcher: ^6.2.1
+  #  url_launcher: ^6.2.1
 
   ##########
   flutter_secure_storage: ^9.0.0
@@ -46,6 +46,11 @@ dependencies:
   firebase_core: ^4.1.0
   firebase_messaging: ^16.0.1
   provider: ^6.1.2
+  file_picker: ^10.3.3
+  receive_sharing_intent:
+    git:
+      url: https://github.com/KasemJaffer/receive_sharing_intent
+      ref: 2cea396843cd3ab1b5ec4334be4233864637874e
 
 
 dev_dependencies:

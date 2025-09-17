@@ -15,9 +15,29 @@ class ActionButtonsWidget extends StatelessWidget {
     this.onSecondaryAction,
   });
 
+  String _getCategoryString(dynamic rawCategory) {
+    if (rawCategory == null) {
+      return 'Miscellaneous';
+    }
+    // If it's already a string, just return it
+    if (rawCategory is String) {
+      return rawCategory.isNotEmpty ? rawCategory : 'Miscellaneous';
+    }
+
+    // Handle enums (e.g., ContentType.food) by getting the last part
+    String categoryStr = rawCategory.toString().split('.').last;
+
+    if (categoryStr.isEmpty) {
+      return 'Miscellaneous';
+    }
+
+    // Capitalize the first letter (e.g., "food" -> "Food")
+    return categoryStr[0].toUpperCase() + categoryStr.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final String category = contentData["category"] as String;
+    final String category = _getCategoryString(contentData["category"]);
     final actionButtons = _getActionButtons(category);
 
     return Container(

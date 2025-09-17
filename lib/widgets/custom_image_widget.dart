@@ -1,48 +1,88 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
+
+import '../core/app_export.dart'; // Or wherever your AppTheme/CustomIconWidget are
 
 class CustomImageWidget extends StatelessWidget {
-  final String? imageUrl;
-  final double width;
-  final double height;
-  final BoxFit fit;
-
-  /// Optional widget to show when the image fails to load.
-  /// If null, a default asset image is shown.
-  final Widget? errorWidget;
+  final String imageUrl;
+  final double? width;
+  final double? height;
+  final BoxFit? fit;
+  final Alignment alignment;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final BoxShape shape;
+  final BorderRadius? borderRadius;
 
   const CustomImageWidget({
     Key? key,
     required this.imageUrl,
-    this.width = 60,
-    this.height = 60,
+    this.width,
+    this.height,
     this.fit = BoxFit.cover,
-    this.errorWidget,
+    this.alignment = Alignment.center,
+    this.onTap,
+    this.padding = EdgeInsets.zero,
+    this.shape = BoxShape.rectangle,
+    this.borderRadius,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 0.0), // Add top padding
-      child: CachedNetworkImage(
-        imageUrl: imageUrl ??
-            'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=2940&auto=format&fit=crop',
+    // Determine the container decoration for shapes
+    BoxDecoration decoration = BoxDecoration(
+      shape: shape,
+      borderRadius: shape == BoxShape.rectangle ? borderRadius : null,
+    );
+
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      width: width,
+      height: height,
+      fit: fit,
+      alignment: alignment,
+
+      // --- Loading Placeholder ---
+      placeholder: (context, url) => Container(
         width: width,
         height: height,
-        fit: fit,
-        errorWidget: (context, url, error) =>
-        errorWidget ??
-            Image.asset(
-              "assets/images/no-image.jpg",
-              fit: fit,
-              width: width,
-              height: height,
-            ),
-        placeholder: (context, url) => Container(
-          width: width,
-          height: height,
-          color: Colors.grey[200],
-          child: const Center(child: CircularProgressIndicator()),
+        decoration: decoration.copyWith(
+          color: AppTheme.lightTheme.colorScheme.surfaceVariant,
+        ),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: AppTheme.lightTheme.colorScheme.primary,
+            strokeWidth: 2.0,
+          ),
+        ),
+      ),
+
+      // --- Error Widget (This fixes your 404 crash) ---
+      errorWidget: (context, url, error) => Container(
+        width: width,
+        height: height,
+        decoration: decoration.copyWith(
+          color: AppTheme.lightTheme.colorScheme.surfaceVariant.withOpacity(0.5),
+        ),
+        child: Center(
+          child: CustomIconWidget(
+            iconName: 'broken_image', // Make sure this icon exists
+            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+            size: 24.sp,
+          ),
+        ),
+      ),
+
+      // --- Image Builder (applies shape/border) ---
+      imageBuilder: (context, imageProvider) => Container(
+        width: width,
+        height: height,
+        decoration: decoration.copyWith(
+          image: DecorationImage(
+            image: imageProvider,
+            fit: fit,
+          ),
         ),
       ),
     );

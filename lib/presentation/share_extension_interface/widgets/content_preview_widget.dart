@@ -61,8 +61,7 @@ class ContentPreviewWidget extends StatelessWidget {
                             )
                           : CustomIconWidget(
                               iconName: 'link',
-                              color: AppTheme
-                                  .lightTheme.colorScheme.onSurfaceVariant,
+                              color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                               size: 24,
                             ),
                     ),
@@ -94,10 +93,8 @@ class ContentPreviewWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         _extractDomain(sourceUrl),
-                        style:
-                            AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                          color:
-                              AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                        style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -106,30 +103,29 @@ class ContentPreviewWidget extends StatelessWidget {
                   ],
                 ),
                 if (isLoading) ...[
-                  SizedBox(height: 1.h),
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 3.w,
-                        height: 3.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppTheme.lightTheme.colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 2.w),
-                      Text(
-                        'Analyzing content...',
-                        style:
-                            AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                          color: AppTheme.lightTheme.colorScheme.primary,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  ),
+                  // SizedBox(height: 1.h),
+                  // Row(
+                  //   children: [
+                  //     SizedBox(
+                  //       width: 3.w,
+                  //       height: 3.w,
+                  //       child: CircularProgressIndicator(
+                  //         strokeWidth: 1.5,
+                  //         valueColor: AlwaysStoppedAnimation<Color>(
+                  //           AppTheme.lightTheme.colorScheme.primary,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     SizedBox(width: 2.w),
+                  //     Text(
+                  //       'Analyzing content...',
+                  //       style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                  //         color: AppTheme.lightTheme.colorScheme.primary,
+                  //         fontStyle: FontStyle.italic,
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
                 ],
               ],
             ),

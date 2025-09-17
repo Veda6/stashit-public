@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../models/media_content.dart';
 
 class SearchResultsWidget extends StatelessWidget {
-  final List<Map<String, dynamic>> results;
+  // final List<Map<String, dynamic>> results;
+  final List<MediaContent> results;
   final String searchQuery;
-  final Function(Map<String, dynamic>) onContentTap;
+  // final Function(Map<String, dynamic>) onContentTap;
+  final Function(MediaContent) onContentTap;
   final bool isLoading;
 
   const SearchResultsWidget({
@@ -46,7 +49,7 @@ class SearchResultsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildContentCard(Map<String, dynamic> content) {
+  Widget _buildContentCard(MediaContent content) {
     return GestureDetector(
       onTap: () => onContentTap(content),
       child: Container(
@@ -54,8 +57,7 @@ class SearchResultsWidget extends StatelessWidget {
           color: AppTheme.lightTheme.colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color:
-                AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.2),
+            color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.2),
           ),
           boxShadow: [
             BoxShadow(
@@ -69,11 +71,11 @@ class SearchResultsWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image
-            if (content['image'] != null)
+            if (content.imageUrl != null && content.imageUrl!.isNotEmpty) // <-- Use imageUrl
               ClipRRect(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 child: CustomImageWidget(
-                  imageUrl: content['image'] as String,
+                  imageUrl: content.imageUrl as String, // <-- Use imageUrl
                   width: double.infinity,
                   height: 25.h,
                   fit: BoxFit.cover,
@@ -90,30 +92,23 @@ class SearchResultsWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 3.w, vertical: 1.w),
+                        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.w),
                         decoration: BoxDecoration(
-                          color:
-                              _getCategoryColor(content['category'] as String)
-                                  .withValues(alpha: 0.1),
+                          color: _getCategoryColor(content.categories?.first ?? 'Misc'), // <-- Use categories
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          content['category'] as String,
-                          style: AppTheme.lightTheme.textTheme.labelSmall
-                              ?.copyWith(
-                            color: _getCategoryColor(
-                                content['category'] as String),
+                          content.categories?.first ?? 'Misc', // <-- Use categories
+                          style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                            color: _getCategoryColor(content.categories?.first ?? 'Misc'),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
                       Text(
-                        _formatDate(content['dateAdded'] as DateTime),
-                        style:
-                            AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                          color:
-                              AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                        _formatDate(content.createdAt ?? DateTime.now()), // <-- Use createdAt
+                        style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -124,7 +119,7 @@ class SearchResultsWidget extends StatelessWidget {
                   // Title with search highlighting
                   RichText(
                     text: _highlightSearchTerms(
-                      content['title'] as String,
+                      content.title ?? 'Untitled', // <-- Use title
                       searchQuery,
                       AppTheme.lightTheme.textTheme.titleMedium!,
                     ),
@@ -137,7 +132,7 @@ class SearchResultsWidget extends StatelessWidget {
                   // Description with search highlighting
                   RichText(
                     text: _highlightSearchTerms(
-                      content['description'] as String,
+                      content.description ?? '', // <-- Use description
                       searchQuery,
                       AppTheme.lightTheme.textTheme.bodyMedium!,
                     ),
@@ -148,28 +143,22 @@ class SearchResultsWidget extends StatelessWidget {
                   SizedBox(height: 2.h),
 
                   // Tags
-                  if (content['tags'] != null &&
-                      (content['tags'] as List).isNotEmpty)
+                  if (content.tags != null && (content.tags)!.isNotEmpty)
                     Wrap(
                       spacing: 2.w,
                       runSpacing: 1.w,
-                      children: (content['tags'] as List)
+                      children: (content.tags as List) // <-- Use tags
                           .take(3)
                           .map((tag) => Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 2.w, vertical: 0.5.w),
+                                padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.w),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.lightTheme.colorScheme
-                                      .secondaryContainer,
+                                  color: AppTheme.lightTheme.colorScheme.secondaryContainer,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   tag as String,
-                                  style: AppTheme
-                                      .lightTheme.textTheme.labelSmall
-                                      ?.copyWith(
-                                    color: AppTheme.lightTheme.colorScheme
-                                        .onSecondaryContainer,
+                                  style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                                    color: AppTheme.lightTheme.colorScheme.onSecondaryContainer,
                                   ),
                                 ),
                               ))
@@ -186,27 +175,24 @@ class SearchResultsWidget extends StatelessWidget {
                         children: [
                           CustomIconWidget(
                             iconName: 'favorite_border',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             size: 18,
                           ),
                           SizedBox(width: 1.w),
                           CustomIconWidget(
                             iconName: 'share',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             size: 18,
                           ),
                           SizedBox(width: 1.w),
                           CustomIconWidget(
                             iconName: 'bookmark_border',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             size: 18,
                           ),
                         ],
                       ),
-                      if (content['location'] != null)
+                      if (content.metadata is Map<String, dynamic> && (content.metadata as Map<String, dynamic>)['location'] != null)
                         Row(
                           children: [
                             CustomIconWidget(
@@ -216,9 +202,8 @@ class SearchResultsWidget extends StatelessWidget {
                             ),
                             SizedBox(width: 1.w),
                             Text(
-                              content['location'] as String,
-                              style: AppTheme.lightTheme.textTheme.bodySmall
-                                  ?.copyWith(
+                              (content.metadata as Map<String, dynamic>)['location'] as String,
+                              style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                                 color: AppTheme.lightTheme.colorScheme.primary,
                               ),
                             ),
@@ -309,12 +294,7 @@ class SearchResultsWidget extends StatelessWidget {
   }
 
   Widget _buildPopularSearches() {
-    final popularSearches = [
-      'Travel destinations',
-      'Recipes',
-      'Events this weekend',
-      'Learning resources'
-    ];
+    final popularSearches = ['Travel destinations', 'Recipes', 'Events this weekend', 'Learning resources'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -333,18 +313,15 @@ class SearchResultsWidget extends StatelessWidget {
                       // Trigger search with popular term
                     },
                     child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
+                      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
                       decoration: BoxDecoration(
                         color: AppTheme.lightTheme.colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         search,
-                        style:
-                            AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                          color: AppTheme
-                              .lightTheme.colorScheme.onPrimaryContainer,
+                        style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                          color: AppTheme.lightTheme.colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ),
@@ -355,8 +332,7 @@ class SearchResultsWidget extends StatelessWidget {
     );
   }
 
-  TextSpan _highlightSearchTerms(
-      String text, String query, TextStyle baseStyle) {
+  TextSpan _highlightSearchTerms(String text, String query, TextStyle baseStyle) {
     if (query.isEmpty) {
       return TextSpan(text: text, style: baseStyle);
     }
@@ -379,8 +355,7 @@ class SearchResultsWidget extends StatelessWidget {
       spans.add(TextSpan(
         text: text.substring(index, index + query.length),
         style: baseStyle.copyWith(
-          backgroundColor:
-              AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.2),
+          backgroundColor: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.2),
           fontWeight: FontWeight.w600,
         ),
       ));

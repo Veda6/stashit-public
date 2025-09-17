@@ -65,7 +65,7 @@ class MediaContent {
   factory MediaContent.fromJson(Map<String, dynamic> json) {
     return MediaContent(
       id: json['id'] as String,
-      id: json['sourceUrl'] as String,
+      sourceUrl: json['sourceUrl'] as String?,
       schemaVersion: json['schemaVersion'] as String?,
       title: json['title'] as String?,
       description: json['description'] as String?,

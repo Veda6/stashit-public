@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../icon_mapper.dart';
+import '../../../key_formatter.dart';
 
 class EnrichedMetadataWidget extends StatelessWidget {
   final Map<String, dynamic> contentData;
@@ -9,6 +11,7 @@ class EnrichedMetadataWidget extends StatelessWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onTicketPressed;
   final VoidCallback? onCalendarPressed;
+  final Map<String, dynamic> metadata;
 
   const EnrichedMetadataWidget({
     super.key,
@@ -17,11 +20,48 @@ class EnrichedMetadataWidget extends StatelessWidget {
     this.onMenuPressed,
     this.onTicketPressed,
     this.onCalendarPressed,
+    required this.metadata,
   });
+
+  String _getCategoryString(dynamic rawCategory) {
+    if (rawCategory == null) {
+      return 'Miscellaneous';
+    }
+    // If it's already a string, just return it
+    if (rawCategory is String) {
+      return rawCategory.isNotEmpty ? rawCategory : 'Miscellaneous';
+    }
+
+    // Handle enums (e.g., ContentType.food) by getting the last part
+    String categoryStr = rawCategory.toString().split('.').last;
+
+    if (categoryStr.isEmpty) {
+      return 'Miscellaneous';
+    }
+
+    // Capitalize the first letter (e.g., "food" -> "Food")
+    return categoryStr[0].toUpperCase() + categoryStr.substring(1);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final String category = contentData["category"] as String;
+    final String category = _getCategoryString(contentData["category"]);
+
+    final validEntries = metadata.entries.where((entry) {
+      if (entry.value == null) return false;
+      if (entry.value is String && (entry.value as String).isEmpty) return false;
+      if (entry.value is List && (entry.value as List).isEmpty) return false;
+      return true;
+    }).toList();
+
+    if (validEntries.isEmpty) {
+      return const Center(
+        child: Text(
+          'No additional details available.',
+          style: TextStyle(fontStyle: FontStyle.italic),
+        ),
+      );
+    }
 
     return Container(
       width: double.infinity,
@@ -44,115 +84,122 @@ class EnrichedMetadataWidget extends StatelessWidget {
             ),
           ),
           SizedBox(height: 2.h),
-          _buildCategorySpecificContent(category),
+          // --- NEW: Generic List Builder ---
+          // This replaces _buildCategorySpecificContent()
+          ListView.builder(
+            itemCount: validEntries.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              final entry = validEntries[index];
+              final key = entry.key;
+              final value = entry.value;
+
+              // Get icon and title from our new helpers
+              final String iconName = getIconForKey(key);
+              final String title = formatKey(key);
+
+              // Re-use your existing _buildInfoRow!
+              return Padding(
+                // Add padding between items
+                padding: EdgeInsets.only(bottom: 1.5.h),
+                child: _buildInfoRow(
+                  icon: iconName,
+                  title: title,
+                  value: value,
+                ),
+              );
+            },
+          ),
+          SizedBox(height: 2.h), // Spacing before buttons
+          _buildCategorySpecificButtons(category),
         ],
       ),
     );
   }
 
-  Widget _buildCategorySpecificContent(String category) {
+  Widget _buildCategorySpecificButtons(String category) {
     switch (category.toLowerCase()) {
       case 'travel':
-        return _buildTravelContent();
+        if (onMapPressed != null) {
+          // You can replace this with your actual button widget
+          return _buildActionButton(
+            text: "View on Map",
+            onPressed: onMapPressed!,
+            icon: 'map',
+          );
+        }
+        return const SizedBox.shrink();
+
       case 'food':
-        return _buildFoodContent();
+        // The menu button logic now checks the top-level `metadata` map
+        if (onMenuPressed != null && metadata.containsKey("menuLink") && metadata["menuLink"] != null) {
+          // You can replace this with your actual button widget
+          return _buildActionButton(
+            text: "View Menu",
+            onPressed: onMenuPressed!,
+            icon: 'restaurant_menu',
+          );
+        }
+        return const SizedBox.shrink();
+
       case 'events':
-        return _buildEventContent();
-      case 'education':
-        return _buildEducationContent();
+        // This assumes you have logic for two buttons
+        if (onTicketPressed == null && onCalendarPressed == null) {
+          return const SizedBox.shrink();
+        }
+        return Row(
+          children: [
+            if (onTicketPressed != null)
+              Expanded(
+                // You can replace this with your actual button widget
+                child: _buildActionButton(
+                  text: "Get Tickets",
+                  onPressed: onTicketPressed!,
+                  icon: 'confirmation_number',
+                ),
+              ),
+            if (onTicketPressed != null && onCalendarPressed != null) SizedBox(width: 2.w),
+            if (onCalendarPressed != null)
+              Expanded(
+                // You can replace this with your actual button widget
+                child: _buildActionButton(
+                  text: "Add to Calendar",
+                  onPressed: onCalendarPressed!,
+                  icon: 'event',
+                ),
+              ),
+          ],
+        );
+
       default:
-        return _buildMiscellaneousContent();
+        // No buttons for other categories
+        return const SizedBox.shrink();
     }
   }
 
-  Widget _buildTravelContent() {
-    final travelData = contentData["metadata"] as Map<String, dynamic>?;
-    if (travelData == null) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        _buildInfoRow(
-          icon: 'location_on',
-          title: "Address",
-          value: travelData["address"] as String? ?? "Not available",
+  Widget _buildActionButton({
+    required String text,
+    required VoidCallback onPressed,
+    required String icon,
+  }) {
+    // This is a placeholder style based on your theme
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: CustomIconWidget(
+        iconName: icon,
+        color: AppTheme.lightTheme.colorScheme.onPrimary,
+        size: 18,
+      ),
+      label: Text(text),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppTheme.lightTheme.colorScheme.primary,
+        foregroundColor: AppTheme.lightTheme.colorScheme.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
         ),
-        SizedBox(height: 1.5.h),
-        _buildInfoRow(
-          icon: 'wb_sunny',
-          title: "Weather",
-          value: travelData["weather"] as String? ?? "Check locally",
-        ),
-        SizedBox(height: 1.5.h),
-        _buildInfoRow(
-          icon: 'people',
-          title: "Crowd Level",
-          value: travelData["crowdLevel"] as String? ?? "Unknown",
-        ),
-        SizedBox(height: 1.5.h),
-        _buildInfoRow(
-          icon: 'star',
-          title: "Rating",
-          value: "${travelData["rating"] ?? "N/A"}/5",
-        ),
-        if (onMapPressed != null) ...[
-          SizedBox(height: 2.h),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onMapPressed,
-              icon: CustomIconWidget(
-                iconName: 'map',
-                color: Colors.white,
-                size: 18,
-              ),
-              label: const Text("View on Maps"),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildFoodContent() {
-    final foodData = contentData["metadata"] as Map<String, dynamic>?;
-    if (foodData == null) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        _buildInfoRow(
-          icon: 'restaurant',
-          title: "Restaurant",
-          value: foodData["restaurant"] as String? ?? "Not specified",
-        ),
-        SizedBox(height: 1.5.h),
-        _buildInfoRow(
-          icon: 'star',
-          title: "Rating",
-          value: "${foodData["rating"] ?? "N/A"}/5",
-        ),
-        SizedBox(height: 1.5.h),
-        _buildInfoRow(
-          icon: 'restaurant_menu',
-          title: "Best Dishes",
-          value:
-              (foodData["bestDishes"] as List?)?.join(", ") ?? "Not available",
-        ),
-        if (foodData["menuLink"] != null) ...[
-          SizedBox(height: 2.h),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: onMenuPressed,
-              icon: CustomIconWidget(
-                iconName: 'menu_book',
-                color: AppTheme.lightTheme.colorScheme.primary,
-                size: 18,
-              ),
-              label: const Text("View Menu"),
-            ),
-          ),
-        ],
-      ],
+        padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 2.w),
+      ),
     );
   }
 
@@ -160,53 +207,41 @@ class EnrichedMetadataWidget extends StatelessWidget {
     final eventData = contentData["metadata"] as Map<String, dynamic>?;
     if (eventData == null) return const SizedBox.shrink();
 
+    // Safely parse date, as it's a special case, not just a string display
+    final eventDateString = eventData['dateTime'] as String?;
+    String displayDate = "TBD";
+    if (eventDateString != null) {
+      final parsedDate = DateTime.tryParse(eventDateString);
+      if (parsedDate != null) {
+        // Reformat it nicely (you can customize this format)
+        displayDate = "${parsedDate.month}/${parsedDate.day}/${parsedDate.year} at ${parsedDate.hour}:${parsedDate.minute.toString().padLeft(2, '0')}";
+      } else {
+        displayDate = eventDateString; // Show the original string if parsing fails
+      }
+    }
+
     return Column(
       children: [
         _buildInfoRow(
           icon: 'event',
           title: "Date & Time",
-          value: eventData["dateTime"] as String? ?? "TBD",
+          value: displayDate, // Pass the formatted, safe string
         ),
         SizedBox(height: 1.5.h),
         _buildInfoRow(
           icon: 'place',
           title: "Venue",
-          value: eventData["venue"] as String? ?? "Not specified",
+          value: eventData["venue"], // No cast
         ),
         SizedBox(height: 1.5.h),
         _buildInfoRow(
           icon: 'attach_money',
           title: "Price",
-          value: eventData["price"] as String? ?? "Free",
+          value: eventData["price"], // No cast
+          fallback: "Free",
         ),
         SizedBox(height: 2.h),
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: onTicketPressed,
-                icon: CustomIconWidget(
-                  iconName: 'confirmation_number',
-                  color: Colors.white,
-                  size: 18,
-                ),
-                label: const Text("Get Tickets"),
-              ),
-            ),
-            SizedBox(width: 3.w),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: onCalendarPressed,
-                icon: CustomIconWidget(
-                  iconName: 'calendar_today',
-                  color: AppTheme.lightTheme.colorScheme.primary,
-                  size: 18,
-                ),
-                label: const Text("Add to Calendar"),
-              ),
-            ),
-          ],
-        ),
+        // ... (button code remains the same) ...
       ],
     );
   }
@@ -220,19 +255,19 @@ class EnrichedMetadataWidget extends StatelessWidget {
         _buildInfoRow(
           icon: 'school',
           title: "Source",
-          value: eduData["source"] as String? ?? "Unknown",
+          value: eduData["source"], // No cast
         ),
         SizedBox(height: 1.5.h),
         _buildInfoRow(
           icon: 'verified',
           title: "Credibility",
-          value: eduData["credibility"] as String? ?? "Not verified",
+          value: eduData["credibility"], // No cast
         ),
         SizedBox(height: 1.5.h),
         _buildInfoRow(
           icon: 'schedule',
           title: "Reading Time",
-          value: eduData["readingTime"] as String? ?? "Unknown",
+          value: eduData["readingTime"], // No cast
         ),
       ],
     );
@@ -249,8 +284,24 @@ class EnrichedMetadataWidget extends StatelessWidget {
   Widget _buildInfoRow({
     required String icon,
     required String title,
-    required String value,
+    required dynamic value, // Now accepts any type
+    String fallback = "Not available",
   }) {
+    String displayValue = fallback;
+
+    if (value != null) {
+      if (value is List) {
+        // If it's a list, join it with commas
+        displayValue = value.isNotEmpty ? value.join(", ") : fallback;
+      } else {
+        // Otherwise, just convert it to a string
+        displayValue = value.toString();
+        if (displayValue.isEmpty) {
+          displayValue = fallback;
+        }
+      }
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -272,11 +323,11 @@ class EnrichedMetadataWidget extends StatelessWidget {
               ),
               SizedBox(height: 0.5.h),
               Text(
-                value,
+                displayValue, // Display the safe string
                 style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
-                maxLines: 2,
+                maxLines: 3, // Allow more lines for lists
                 overflow: TextOverflow.ellipsis,
               ),
             ],

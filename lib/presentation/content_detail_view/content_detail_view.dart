@@ -4,8 +4,8 @@ import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
+import '../../models/media_content.dart';
 import './widgets/action_buttons_widget.dart';
-import './widgets/content_header_widget.dart';
 import './widgets/content_info_widget.dart';
 import './widgets/enriched_metadata_widget.dart';
 import './widgets/hero_section_widget.dart';
@@ -14,8 +14,8 @@ import './widgets/related_content_widget.dart';
 import './widgets/tags_section_widget.dart';
 
 class ContentDetailView extends StatefulWidget {
-  const ContentDetailView({super.key});
-
+  final MediaContent content;
+  const ContentDetailView({super.key, required this.content});
   @override
   State<ContentDetailView> createState() => _ContentDetailViewState();
 }
@@ -28,8 +28,28 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   @override
   void initState() {
     super.initState();
-    contentData = getContentDetailData();
+    contentData = _convertMediaContentToUiMap(widget.content);
     relatedContent = getRelatedContent();
+  }
+
+  Map<String, dynamic> _convertMediaContentToUiMap(MediaContent content) {
+    final bool isVideo = content.videoUrl != null && content.videoUrl!.isNotEmpty;
+    return {
+      "id": content.id,
+      "title": content.title ?? 'Untitled',
+      "description": content.description ?? '',
+      "thumbnail": content.imageUrl ?? '', // Use "thumbnail" key
+      "type": isVideo ? "video" : "image", // Add "type" key
+      "imageUrl": content.imageUrl ?? '',
+      "videoUrl": content.videoUrl ?? '',
+      "category": content.contentType ?? 'Miscellaneous',
+      "categories": content.categories ?? [], // The full list
+      "tags": content.tags ?? [],
+      "sourceUrl": content.sourceUrl,
+      "createdAt": content.createdAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
+      "metadata": content.metadata ?? <String, dynamic>{},
+      "notes": '', // Map metaDataText to 'notes'
+    };
   }
 
   void _handleBackPressed() {
@@ -64,8 +84,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               width: 12.w,
               height: 0.5.h,
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline
-                    .withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -107,13 +126,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   }
 
   void _showRecategorizeBottomSheet() {
-    final categories = [
-      'Travel',
-      'Food',
-      'Events',
-      'Education',
-      'Miscellaneous'
-    ];
+    final categories = ['Travel', 'Food', 'Events', 'Education', 'Miscellaneous'];
 
     showModalBottomSheet(
       context: context,
@@ -132,8 +145,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               height: 0.5.h,
               margin: EdgeInsets.only(bottom: 3.h),
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline
-                    .withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -164,17 +176,13 @@ class _ContentDetailViewState extends State<ContentDetailView> {
         width: 10.w,
         height: 5.h,
         decoration: BoxDecoration(
-          color: isDestructive
-              ? AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.1)
-              : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+          color: isDestructive ? AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.1) : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
           child: CustomIconWidget(
             iconName: icon,
-            color: isDestructive
-                ? AppTheme.lightTheme.colorScheme.error
-                : AppTheme.lightTheme.colorScheme.primary,
+            color: isDestructive ? AppTheme.lightTheme.colorScheme.error : AppTheme.lightTheme.colorScheme.primary,
             size: 20,
           ),
         ),
@@ -182,9 +190,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       title: Text(
         title,
         style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-          color: isDestructive
-              ? AppTheme.lightTheme.colorScheme.error
-              : AppTheme.lightTheme.colorScheme.onSurface,
+          color: isDestructive ? AppTheme.lightTheme.colorScheme.error : AppTheme.lightTheme.colorScheme.onSurface,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -291,8 +297,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Delete Content"),
-        content: const Text(
-            "Are you sure you want to delete this content? This action cannot be undone."),
+        content: const Text("Are you sure you want to delete this content? This action cannot be undone."),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -323,7 +328,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     switch (category.toLowerCase()) {
       case 'travel':
         Fluttertoast.showToast(
-          msg: "Opening directions to ${contentData["metadata"]["address"]}",
+          msg: "Opening directions to ${contentData["metadata"][0]["address"]}",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
         );
@@ -397,8 +402,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               height: 0.5.h,
               margin: EdgeInsets.only(bottom: 3.h),
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline
-                    .withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -508,8 +512,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               time.minute,
             );
             Fluttertoast.showToast(
-              msg:
-                  "Reminder set for ${reminderDateTime.day}/${reminderDateTime.month} at ${time.format(context)}",
+              msg: "Reminder set for ${reminderDateTime.day}/${reminderDateTime.month} at ${time.format(context)}",
               toastLength: Toast.LENGTH_LONG,
               gravity: ToastGravity.BOTTOM,
             );
@@ -574,6 +577,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
             SizedBox(height: 2.h),
             EnrichedMetadataWidget(
               contentData: contentData,
+              metadata: contentData["metadata"],
               onMapPressed: () {
                 Fluttertoast.showToast(
                   msg: "Opening Google Maps",

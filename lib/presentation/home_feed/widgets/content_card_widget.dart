@@ -3,9 +3,11 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../models/media_content.dart';
 
 class ContentCardWidget extends StatelessWidget {
-  final Map<String, dynamic> content;
+  // final Map<String, dynamic> content;
+  final MediaContent content;
   final VoidCallback? onTap;
   final VoidCallback? onShare;
   final VoidCallback? onArchive;
@@ -24,15 +26,17 @@ class ContentCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final category = content['category'] as String? ?? 'Miscellaneous';
-    final title = content['title'] as String? ?? 'Untitled';
-    final description = content['description'] as String? ?? '';
-    final imageUrl = content['imageUrl'] as String? ?? '';
-    final saveDate = content['saveDate'] as DateTime? ?? DateTime.now();
-    final metadata = content['metadata'] as Map<String, dynamic>? ?? {};
+    final categoryList = content.categories;
+    final category = (categoryList != null && categoryList.isNotEmpty) ? categoryList.first.toString() : 'Miscellaneous';
+
+    final title = content.title ?? 'Untitled';
+    final description = content.description ?? '';
+    final imageUrl = content.imageUrl ?? '';
+    final saveDate = content.createdAt ?? DateTime.now();
+    final metadata = content.metadata is Map<String, dynamic> ? content.metadata as Map<String, dynamic> : <String, dynamic>{};
 
     return Slidable(
-      key: ValueKey(content['id']),
+      key: ValueKey(content.id),
       startActionPane: ActionPane(
         motion: const ScrollMotion(),
         children: [
@@ -230,9 +234,10 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildTravelMetadata(Map<String, dynamic> metadata) {
-    final location = metadata['location'] as String? ?? '';
-    final weather = metadata['weather'] as String? ?? '';
-    final rating = metadata['rating'] as double? ?? 0.0;
+    // Safely read all values as strings.
+    final location = metadata['location']?.toString() ?? '';
+    final weather = metadata['weather']?.toString() ?? '';
+    final rating = metadata['rating']?.toString() ?? ''; // Read as String
 
     return Row(
       children: [
@@ -245,7 +250,7 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              location,
+              location, // Already a string
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -261,11 +266,12 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            weather,
+            weather, // Already a string
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
-        if (rating > 0) ...[
+        if (rating.isNotEmpty && rating != "0.0" && rating != "0") ...[
+          // Check string value
           SizedBox(width: 2.w),
           CustomIconWidget(
             iconName: 'star',
@@ -274,7 +280,7 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            rating.toStringAsFixed(1),
+            rating, // Display the string directly
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
@@ -283,9 +289,10 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildFoodMetadata(Map<String, dynamic> metadata) {
-    final restaurant = metadata['restaurant'] as String? ?? '';
-    final rating = metadata['rating'] as double? ?? 0.0;
-    final priceRange = metadata['priceRange'] as String? ?? '';
+    // Safely read all values as strings.
+    final restaurant = metadata['restaurant']?.toString() ?? '';
+    final rating = metadata['rating']?.toString() ?? '';
+    final priceRange = metadata['priceRange']?.toString() ?? '';
 
     return Row(
       children: [
@@ -298,14 +305,14 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              restaurant,
+              restaurant, // Already a string
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
-        if (rating > 0) ...[
+        if (rating.isNotEmpty && rating != "0.0" && rating != "0") ...[
           SizedBox(width: 2.w),
           CustomIconWidget(
             iconName: 'star',
@@ -314,14 +321,14 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            rating.toStringAsFixed(1),
+            rating, // Already a string
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
         if (priceRange.isNotEmpty) ...[
           SizedBox(width: 2.w),
           Text(
-            priceRange,
+            priceRange, // Already a string
             style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: AppTheme.getSuccessColor(true),
@@ -333,8 +340,12 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildEventMetadata(Map<String, dynamic> metadata) {
-    final eventDate = metadata['eventDate'] as DateTime?;
-    final venue = metadata['venue'] as String? ?? '';
+    // Safely parse the date from a string
+    final eventDateString = metadata['eventDate'] as String?;
+    final eventDate = eventDateString != null ? DateTime.tryParse(eventDateString) : null;
+
+    // Safely read venue as a string
+    final venue = metadata['venue']?.toString() ?? '';
 
     return Row(
       children: [
@@ -362,7 +373,7 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              venue,
+              venue, // Already a string
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

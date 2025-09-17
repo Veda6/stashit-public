@@ -11,39 +11,32 @@ const List<Map<String, dynamic>> onboardingData = [
   },
   {
     "title": "Smart Auto-Categorization",
-    "description":
-        "Our AI automatically sorts your content into Travel, Food, Events, Education, and more. Spend less time organizing, more time discovering.",
-    "imageUrl":
-        "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+    "description": "Our AI automatically sorts your content into Travel, Food, Events, Education, and more. Spend less time organizing, more time discovering.",
+    "imageUrl": "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
   },
   {
     "title": "Context-Aware Notifications",
-    "description":
-        "Get reminded about saved restaurants when you're nearby, travel spots when planning trips, and events at the perfect time.",
-    "imageUrl":
-        "https://images.pixabay.com/photo/2020/06/24/19/12/cabbage-5337431_1280.jpg",
+    "description": "Get reminded about saved restaurants when you're nearby, travel spots when planning trips, and events at the perfect time.",
+    "imageUrl": "https://images.pixabay.com/photo/2020/06/24/19/12/cabbage-5337431_1280.jpg",
   },
 ];
 
 const List<Map<String, dynamic>> permissionData = [
   {
     "title": "Smart Notifications",
-    "description":
-        "Get timely reminders about your saved content based on location and context",
+    "description": "Get timely reminders about your saved content based on location and context",
     "iconName": "notifications",
     "key": "notification",
   },
   {
     "title": "Location Services",
-    "description":
-        "Receive location-based suggestions and geo-fenced reminders",
+    "description": "Receive location-based suggestions and geo-fenced reminders",
     "iconName": "location_on",
     "key": "location",
   },
   {
     "title": "Share Extension",
-    "description":
-        "Save content directly from any app using the system share menu",
+    "description": "Save content directly from any app using the system share menu",
     "iconName": "share",
     "key": "share",
   },
@@ -52,15 +45,12 @@ const List<Map<String, dynamic>> permissionData = [
 List<Map<String, dynamic>> getEventVlogExpectedOutput() => [
       {
         "title": "Tech Conference 2024",
-        "description":
-            "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
-        "imageUrl":
-            "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+        "description": "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
+        "imageUrl": "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
         "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "categories": ["Events", "Education", "Technology"],
         "tags": ["tech", "conference", "flutter", "development", "2024"],
-        "mapUrl":
-            "https://maps.google.com/?q=Google%20Campus%20Mountain%20View",
+        "mapUrl": "https://maps.google.com/?q=Google%20Campus%20Mountain%20View",
         "metadata": {
           "eventDate": DateTime(2024, 10, 15),
           "timings": "9:00 AM - 5:00 PM",
@@ -69,10 +59,7 @@ List<Map<String, dynamic>> getEventVlogExpectedOutput() => [
           "attendees": "2000+",
           "registrationLink": "https://example.com/register",
           "Petfriendly": "true",
-          "speakers": [
-            "John Doe - Google Engineer",
-            "Jane Smith - Flutter Community Lead"
-          ],
+          "speakers": ["John Doe - Google Engineer", "Jane Smith - Flutter Community Lead"],
           "schedule": [
             {"time": "9:00 AM", "activity": "Opening Keynote"},
             {"time": "10:00 AM", "activity": "Flutter Basics Workshop"},
@@ -82,19 +69,11 @@ List<Map<String, dynamic>> getEventVlogExpectedOutput() => [
             {"time": "2:00 PM", "activity": "Building for Web with Flutter"},
             {"time": "3:30 PM", "activity": "Closing Remarks"}
           ],
-          "parkingInfo":
-              "Parking available at Google Campus parking lot. \$10 flat rate.",
-          "publicTransport":
-              "Accessible via Caltrain (Mountain View Station) and VTA buses.",
-          "accommodation":
-              "Partner hotels offering discounts for attendees. See website for details."
+          "parkingInfo": "Parking available at Google Campus parking lot. \$10 flat rate.",
+          "publicTransport": "Accessible via Caltrain (Mountain View Station) and VTA buses.",
+          "accommodation": "Partner hotels offering discounts for attendees. See website for details."
         },
-        "highlights": [
-          "Keynote by Google engineers",
-          "Hands-on Flutter workshops",
-          "Networking with industry professionals",
-          "Exclusive swag for attendees"
-        ],
+        "highlights": ["Keynote by Google engineers", "Hands-on Flutter workshops", "Networking with industry professionals", "Exclusive swag for attendees"],
         "tips": [
           "Register early to secure"
               " your spot as seats are limited"
@@ -107,31 +86,15 @@ List<Map<String, dynamic>> getEventVlogExpectedOutput() => [
           "Group discounts available for teams of 5 or more",
           "Student discounts with valid ID"
         ],
-        "packingList": [
-          "Laptop and charger",
-          "Notebook and pen",
-          "Business cards for networking",
-          "Comfortable clothing and shoes",
-          "Reusable water bottle"
-        ],
-        "freebies": [
-          "Exclusive conference swag bag",
-          "Access to recorded sessions post-event",
-          "Discount codes for Flutter courses"
-        ],
+        "packingList": ["Laptop and charger", "Notebook and pen", "Business cards for networking", "Comfortable clothing and shoes", "Reusable water bottle"],
+        "freebies": ["Exclusive conference swag bag", "Access to recorded sessions post-event", "Discount codes for Flutter courses"],
         "foodArangements": [
           "Lunch provided with vegetarian and vegan options",
           "Coffee and snacks available throughout the day",
           "Nearby restaurants for dinner plans"
         ],
-        "toilets": [
-          "Restrooms available on each floor of the venue",
-          "Accessible restrooms for individuals with disabilities"
-        ],
-        "PlayArea": [
-          "Designated play area for children with supervision",
-          "Family-friendly activities during breaks"
-        ],
+        "toilets": ["Restrooms available on each floor of the venue", "Accessible restrooms for individuals with disabilities"],
+        "PlayArea": ["Designated play area for children with supervision", "Family-friendly activities during breaks"],
         "DressCode": [
           "Casual",
           "Smart casual",
@@ -145,17 +108,10 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
         "title": "Sydney Opera House",
         "description":
             "An iconic architectural masterpiece and a must-visit landmark in Sydney, Australia. Explore its unique design and vibrant cultural scene.",
-        "imageUrl":
-            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "imageUrl": "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
         "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "categories": ["Travel", "Culture"],
-        "tags": [
-          "sydney",
-          "opera house",
-          "landmark",
-          "architecture",
-          "australia"
-        ],
+        "tags": ["sydney", "opera house", "landmark", "architecture", "australia"],
         "mapUrl": "https://maps.google.com/?q=Sydney%20Opera%20House",
         "metadata": {
           "address": "Bennelong Point, Sydney NSW 2000, Australia",
@@ -180,11 +136,7 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
           "petFriendly": false,
           "kidsActivities": true
         },
-        "kidsAttractions": [
-          "Interactive exhibits",
-          "Family-friendly tours",
-          "Outdoor play areas"
-        ],
+        "kidsAttractions": ["Interactive exhibits", "Family-friendly tours", "Outdoor play areas"],
         "Activities": {
           "guidedTours": true,
           "livePerformances": true,
@@ -197,12 +149,7 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
           "familyActivities": true,
           "culturalExperiences": true,
         },
-        "highlights": [
-          "Stunning harbor views",
-          "World-class performances",
-          "Guided tours available",
-          "Iconic architecture"
-        ],
+        "highlights": ["Stunning harbor views", "World-class performances", "Guided tours available", "Iconic architecture"],
         "tips": [
           "Book tickets in advance for popular shows",
           "Visit during sunset for beautiful photos",
@@ -210,37 +157,14 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
           "Check the schedule for free events",
           "Wear comfortable shoes for walking"
         ],
-        "bestTimeToVisit":
-            "September to November and March to May for mild weather and fewer crowds",
-        "localCuisine": [
-          "Try local seafood dishes at nearby restaurants",
-          "Experience a traditional Aussie BBQ",
-          "Visit the Opera Bar for drinks with a view"
-        ],
-        "events": [
-          "Sydney Festival in January",
-          "Vivid Sydney light festival in May-June",
-          "New Year's Eve fireworks display"
-        ],
-        "transportation": [
-          "Accessible via train, bus, and ferry",
-          "Parking available at nearby facilities",
-          "Consider walking or cycling to explore the area"
-        ],
+        "bestTimeToVisit": "September to November and March to May for mild weather and fewer crowds",
+        "localCuisine": ["Try local seafood dishes at nearby restaurants", "Experience a traditional Aussie BBQ", "Visit the Opera Bar for drinks with a view"],
+        "events": ["Sydney Festival in January", "Vivid Sydney light festival in May-June", "New Year's Eve fireworks display"],
+        "transportation": ["Accessible via train, bus, and ferry", "Parking available at nearby facilities", "Consider walking or cycling to explore the area"],
         "localAttractions": [
-          {
-            "name": "Sydney Harbour",
-            "mapUrl": "https://maps.google.com/?q=Sydney%20Harbour"
-          },
-          {
-            "name": "Royal Botanic Garden",
-            "mapUrl":
-                "https://maps.google.com/?q=Royal%20Botanic%20Garden%20Sydney"
-          },
-          {
-            "name": "The Rocks Historic Area",
-            "mapUrl": "https://maps.google.com/?q=The%20Rocks%20Sydney"
-          }
+          {"name": "Sydney Harbour", "mapUrl": "https://maps.google.com/?q=Sydney%20Harbour"},
+          {"name": "Royal Botanic Garden", "mapUrl": "https://maps.google.com/?q=Royal%20Botanic%20Garden%20Sydney"},
+          {"name": "The Rocks Historic Area", "mapUrl": "https://maps.google.com/?q=The%20Rocks%20Sydney"}
         ],
         "packingList": [
           "Comfortable walking shoes",
@@ -249,11 +173,7 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
           "Rain jacket for unpredictable weather",
           "Camera for capturing memories"
         ],
-        "localEvents": [
-          "Sydney Mardi Gras in February-March",
-          "Sydney Film Festival in June",
-          "Sculpture by the Sea exhibition in October-November"
-        ],
+        "localEvents": ["Sydney Mardi Gras in February-March", "Sydney Film Festival in June", "Sculpture by the Sea exhibition in October-November"],
         "offersAndDiscounts": [
           "Check the Opera House website for special offers",
           "Look for combo tickets with other local attractions",
@@ -265,10 +185,8 @@ List<Map<String, dynamic>> getTravelVlogExpectedOutput() => [
 List<Map<String, dynamic>> getFoodVlogExepctedOutput() => [
       {
         "title": "Kirribilli Cafe, Kirribilli",
-        "description":
-            "A charming cafe with stunning views of the Sydney Opera House and Harbour Bridge. Perfect for breakfast or brunch.",
-        "imageUrl":
-            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "description": "A charming cafe with stunning views of the Sydney Opera House and Harbour Bridge. Perfect for breakfast or brunch.",
+        "imageUrl": "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
         "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "categories": ["Food", "Travel"],
         "tags": ["cafe", "breakfast", "brunch", "views", "sydney"],
@@ -288,61 +206,37 @@ List<Map<String, dynamic>> getFoodVlogExepctedOutput() => [
           "reservations": false,
           "familyFriendly": true,
           "wheelchairAccessible": true,
+          "typeOfFood": {"breakfast": true, "lunch": true, "dinner": false, "dessert": false, "drinks": true},
+          "offers": {"happyHour": false, "lunchSpecials": true, "weekendBrunch": true, "liveMusic": false},
+          "ambience": {"casual": true, "romantic": false, "familyFriendly": true, "quiet": false, "trendy": true},
+          "tasteReviews": [
+            "Amazing avocado smash and flat white",
+            "Best eggs benedict in Sydney",
+            "Fresh, flavorful ingredients",
+            "Generous portions and great value"
+          ],
+          "highlights": ["Stunning harbour views", "Fresh, locally sourced ingredients", "Friendly, attentive service", "Cozy indoor and outdoor seating"],
+          "tips": [
+            "Arrive early on weekends to avoid wait times",
+            "Try the avocado smash or eggs benedict",
+            "Ask for a table by the window for the best views",
+            "Check their website for seasonal specials"
+          ],
+          "culturalNotes": [
+            "Tipping is not customary in Australia, but appreciated for exceptional service",
+            "Casual dress code, but smart casual is recommended",
+            "Reservations are not accepted, so plan accordingly",
+            "Public transport options available nearby"
+          ]
         },
-        "typeOfFood": {
-          "breakfast": true,
-          "lunch": true,
-          "dinner": false,
-          "dessert": false,
-          "drinks": true
-        },
-        "offers": {
-          "happyHour": false,
-          "lunchSpecials": true,
-          "weekendBrunch": true,
-          "liveMusic": false
-        },
-        "ambience": {
-          "casual": true,
-          "romantic": false,
-          "familyFriendly": true,
-          "quiet": false,
-          "trendy": true
-        },
-        "tasteReviews": [
-          "Amazing avocado smash and flat white",
-          "Best eggs benedict in Sydney",
-          "Fresh, flavorful ingredients",
-          "Generous portions and great value"
-        ],
-        "highlights": [
-          "Stunning harbour views",
-          "Fresh, locally sourced ingredients",
-          "Friendly, attentive service",
-          "Cozy indoor and outdoor seating"
-        ],
-        "tips": [
-          "Arrive early on weekends to avoid wait times",
-          "Try the avocado smash or eggs benedict",
-          "Ask for a table by the window for the best views",
-          "Check their website for seasonal specials"
-        ],
-        "culturalNotes": [
-          "Tipping is not customary in Australia, but appreciated for exceptional service",
-          "Casual dress code, but smart casual is recommended",
-          "Reservations are not accepted, so plan accordingly",
-          "Public transport options available nearby"
-        ]
       },
     ];
 
 List<Map<String, dynamic>> getRecipeVideoExpectedOutput() => [
       {
         "title": "Classic Spaghetti Carbonara",
-        "description":
-            "Learn how to make authentic Italian spaghetti carbonara with this easy-to-follow recipe. Perfect for a quick and delicious meal.",
-        "imageUrl":
-            "https://images.unsplash.com/photo-1603133872871-3a1f4b8f5f3e?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "description": "Learn how to make authentic Italian spaghetti carbonara with this easy-to-follow recipe. Perfect for a quick and delicious meal.",
+        "imageUrl": "https://images.unsplash.com/photo-1603133872871-3a1f4b8f5f3e?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
         "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "categories": ["Food", "Recipes"],
         "tags": ["spaghetti", "carbonara", "italian", "pasta", "recipe"],
@@ -372,29 +266,14 @@ List<Map<String, dynamic>> getRecipeVideoExpectedOutput() => [
             "Drain the pasta and return to the pot. Quickly mix in the pancetta and egg mixture.",
             "Toss everything together until creamy. Serve immediately with extra cheese and parsley."
           ],
-          "nutrition": {
-            "calories": "400",
-            "protein": "20g",
-            "carbohydrates": "50g",
-            "fat": "15g"
-          },
-          "highlights": [
-            "Authentic Italian recipe",
-            "Quick and easy to prepare",
-            "Creamy and flavorful sauce"
-          ],
+          "nutrition": {"calories": "400", "protein": "20g", "carbohydrates": "50g", "fat": "15g"},
+          "highlights": ["Authentic Italian recipe", "Quick and easy to prepare", "Creamy and flavorful sauce"],
           "tips": [
             "Use fresh eggs for the best flavor",
             "Pecorino cheese adds a sharp, tangy flavor",
           ],
-          "variations": [
-            "Add peas or mushrooms for extra texture",
-            "Use guanciale instead of pancetta for a traditional touch"
-          ],
-          "servingSuggestions": [
-            "Serve with a simple green salad",
-            "Pair with a glass of white wine"
-          ]
+          "variations": ["Add peas or mushrooms for extra texture", "Use guanciale instead of pancetta for a traditional touch"],
+          "servingSuggestions": ["Serve with a simple green salad", "Pair with a glass of white wine"]
         }
       }
     ];
@@ -402,10 +281,8 @@ List<Map<String, dynamic>> getRecipeVideoExpectedOutput() => [
 List<Map<String, dynamic>> getCommonVlogExpectedOutput() => [
       {
         "title": "Exploring the City",
-        "description":
-            "Join me as I explore the vibrant city life, from bustling markets to serene parks. Discover hidden gems and local favorites.",
-        "imageUrl":
-            "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+        "description": "Join me as I explore the vibrant city life, from bustling markets to serene parks. Discover hidden gems and local favorites.",
+        "imageUrl": "https://images.unsplash.com/photo-1506744038136a-61c3a476d9a5?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
         "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "categories": ["Travel", "Lifestyle"],
         "tags": ["city", "exploration", "travel", "adventure", "vlog"],
@@ -414,46 +291,17 @@ List<Map<String, dynamic>> getCommonVlogExpectedOutput() => [
           "date": DateTime(2024, 5, 20),
           "duration": "15 mins",
           "equipment": ["Camera", "Tripod", "Microphone"],
-          "highlights": [
-            "Visiting Central Park",
-            "Exploring local markets",
-            "Trying street food"
-          ],
-          "tips": [
-            "Wear comfortable shoes for walking",
-            "Bring a map or use a navigation app",
-            "Stay hydrated and take breaks"
-          ],
-          "bestTimeToVisit":
-              "Spring and Fall for pleasant weather and fewer crowds",
-          "localCuisine": [
-            "Try iconic dishes like New York-style pizza and bagels",
-            "Explore diverse food options in different neighborhoods"
-          ],
-          "transportation": [
-            "Use the subway for quick and affordable travel",
-            "Consider walking to explore hidden gems"
-          ],
+          "highlights": ["Visiting Central Park", "Exploring local markets", "Trying street food"],
+          "tips": ["Wear comfortable shoes for walking", "Bring a map or use a navigation app", "Stay hydrated and take breaks"],
+          "bestTimeToVisit": "Spring and Fall for pleasant weather and fewer crowds",
+          "localCuisine": ["Try iconic dishes like New York-style pizza and bagels", "Explore diverse food options in different neighborhoods"],
+          "transportation": ["Use the subway for quick and affordable travel", "Consider walking to explore hidden gems"],
           "localAttractions": [
-            {
-              "name": "Statue of Liberty",
-              "mapUrl": "https://maps.google.com/?q=Statue%20of%20Liberty"
-            },
-            {
-              "name": "Times Square",
-              "mapUrl": "https://maps.google.com/?q=Times%20Square"
-            },
-            {
-              "name": "Brooklyn Bridge",
-              "mapUrl": "https://maps.google.com/?q=Brooklyn%20Bridge"
-            }
+            {"name": "Statue of Liberty", "mapUrl": "https://maps.google.com/?q=Statue%20of%20Liberty"},
+            {"name": "Times Square", "mapUrl": "https://maps.google.com/?q=Times%20Square"},
+            {"name": "Brooklyn Bridge", "mapUrl": "https://maps.google.com/?q=Brooklyn%20Bridge"}
           ],
-          "packingList": [
-            "Comfortable walking shoes",
-            "Camera for capturing memories",
-            "Sunscreen and hat",
-            "Reusable water bottle"
-          ]
+          "packingList": ["Comfortable walking shoes", "Camera for capturing memories", "Sunscreen and hat", "Reusable water bottle"]
         }
       },
     ];
@@ -466,8 +314,7 @@ List<Map<String, dynamic>> getAllContent() => [
         "description":
             "Discover authentic Italian cuisine in the heart of Rome. From traditional trattorias to modern bistros, explore the culinary gems that locals love.",
         "category": "Food",
-        "image":
-            "https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg",
+        "image": "https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(days: 2)),
         "dateCreated": DateTime.now().subtract(Duration(days: 5)),
         "location": "Rome, Italy",
@@ -480,8 +327,7 @@ List<Map<String, dynamic>> getAllContent() => [
         "description":
             "Join us for an amazing weekend of live music featuring local and international artists. Food trucks, art installations, and family-friendly activities.",
         "category": "Events",
-        "image":
-            "https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg",
+        "image": "https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(hours: 6)),
         "dateCreated": DateTime.now().add(Duration(days: 3)),
         "location": "New York, NY",
@@ -494,8 +340,7 @@ List<Map<String, dynamic>> getAllContent() => [
         "description":
             "Learn Flutter from scratch with this comprehensive course. Build real-world apps, understand state management, and master cross-platform development.",
         "category": "Education",
-        "image":
-            "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg",
+        "image": "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(days: 1)),
         "dateCreated": DateTime.now().subtract(Duration(days: 10)),
         "location": null,
@@ -508,8 +353,7 @@ List<Map<String, dynamic>> getAllContent() => [
         "description":
             "Escape the crowds and discover Bali's secret beaches. Crystal clear waters, pristine sand, and breathtaking sunsets await at these hidden gems.",
         "category": "Travel",
-        "image":
-            "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg",
+        "image": "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(days: 7)),
         "dateCreated": DateTime.now().subtract(Duration(days: 15)),
         "location": "Bali, Indonesia",
@@ -519,11 +363,9 @@ List<Map<String, dynamic>> getAllContent() => [
       {
         "id": 5,
         "title": "Healthy Meal Prep Ideas for Busy Professionals",
-        "description":
-            "Save time and eat healthy with these meal prep strategies. Quick recipes, storage tips, and weekly planning guides for busy schedules.",
+        "description": "Save time and eat healthy with these meal prep strategies. Quick recipes, storage tips, and weekly planning guides for busy schedules.",
         "category": "Food",
-        "image":
-            "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg",
+        "image": "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(hours: 12)),
         "dateCreated": DateTime.now().subtract(Duration(days: 3)),
         "location": null,
@@ -533,11 +375,9 @@ List<Map<String, dynamic>> getAllContent() => [
       {
         "id": 6,
         "title": "Art Gallery Opening Downtown",
-        "description":
-            "Contemporary art exhibition featuring emerging local artists. Wine reception, artist talks, and exclusive previews of new collections.",
+        "description": "Contemporary art exhibition featuring emerging local artists. Wine reception, artist talks, and exclusive previews of new collections.",
         "category": "Events",
-        "image":
-            "https://images.pexels.com/photos/1839919/pexels-photo-1839919.jpeg",
+        "image": "https://images.pexels.com/photos/1839919/pexels-photo-1839919.jpeg",
         "dateAdded": DateTime.now().subtract(Duration(days: 3)),
         "dateCreated": DateTime.now().add(Duration(days: 1)),
         "location": "San Francisco, CA",
@@ -550,12 +390,10 @@ List<Map<String, dynamic>> getAllContent() => [
 const Map<String, dynamic> sharedContent = {
   "url": "https://www.timeout.com/tokyo/restaurants/best-ramen-shops-tokyo",
   "title": "The 15 best ramen shops in Tokyo you need to try",
-  "thumbnail":
-      "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=300&fit=crop",
+  "thumbnail": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=300&fit=crop",
   "source": "timeout.com",
   "type": "article",
-  "description":
-      "From traditional tonkotsu to innovative fusion bowls, discover Tokyo's finest ramen destinations.",
+  "description": "From traditional tonkotsu to innovative fusion bowls, discover Tokyo's finest ramen destinations.",
 };
 
 const List<String> availableCategories = [
@@ -597,19 +435,9 @@ const List<String> availableCategories = [
   "Miscellaneous"
 ];
 
-const List<String> recentTags = [
-  "must-try",
-  "tokyo",
-  "foodie",
-  "weekend-plans"
-];
+const List<String> recentTags = ["must-try", "tokyo", "foodie", "weekend-plans"];
 
-const List<String> suggestedTags = [
-  "ramen",
-  "japanese-cuisine",
-  "restaurant-guide",
-  "local-favorites"
-];
+const List<String> suggestedTags = ["ramen", "japanese-cuisine", "restaurant-guide", "local-favorites"];
 
 // Categories for filter chips, etc.
 const List<String> categories = [
@@ -696,98 +524,57 @@ List<Map<String, dynamic>> getContentList() {
     {
       "id": 1,
       "title": "Best Rooftop Restaurants in Tokyo",
-      "description":
-          "Discover amazing dining experiences with stunning city views. Perfect for romantic dinners and special occasions.",
+      "description": "Discover amazing dining experiences with stunning city views. Perfect for romantic dinners and special occasions.",
       "category": "Food",
-      "imageUrl":
-          "https://images.pexels.com/photos/1581384/pexels-photo-1581384.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "imageUrl": "https://images.pexels.com/photos/1581384/pexels-photo-1581384.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(hours: 2)),
-      "metadata": {
-        "restaurant": "Sky Lounge Tokyo",
-        "rating": 4.8,
-        "priceRange": "\$\$\$",
-        "cuisine": "Japanese Fusion"
-      }
+      "metadata": {"restaurant": "Sky Lounge Tokyo", "rating": 4.8, "priceRange": "\$\$\$", "cuisine": "Japanese Fusion"}
     },
     {
       "id": 2,
       "title": "Hidden Temples of Kyoto Walking Tour",
-      "description":
-          "Explore ancient temples away from tourist crowds. A spiritual journey through Japan's cultural heritage.",
+      "description": "Explore ancient temples away from tourist crowds. A spiritual journey through Japan's cultural heritage.",
       "category": "Travel",
       "imageUrl":
           "https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(hours: 5)),
-      "metadata": {
-        "location": "Kyoto, Japan",
-        "weather": "22°C",
-        "rating": 4.9,
-        "duration": "4 hours"
-      }
+      "metadata": {"location": "Kyoto, Japan", "weather": "22°C", "rating": 4.9, "duration": "4 hours"}
     },
     {
       "id": 3,
       "title": "Flutter Developer Conference 2024",
-      "description":
-          "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
+      "description": "Join the biggest Flutter community event of the year. Learn from Google engineers and community experts.",
       "category": "Events",
-      "imageUrl":
-          "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "imageUrl": "https://images.pexels.com/photos/1181406/pexels-photo-1181406.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 1)),
-      "metadata": {
-        "eventDate": DateTime(2024, 10, 15),
-        "venue": "Google Campus, Mountain View",
-        "price": "\$299",
-        "attendees": "2000+"
-      }
+      "metadata": {"eventDate": DateTime(2024, 10, 15), "venue": "Google Campus, Mountain View", "price": "\$299", "attendees": "2000+"}
     },
     {
       "id": 4,
       "title": "Machine Learning Fundamentals Course",
-      "description":
-          "Complete beginner-friendly course covering neural networks, deep learning, and practical applications.",
+      "description": "Complete beginner-friendly course covering neural networks, deep learning, and practical applications.",
       "category": "Education",
-      "imageUrl":
-          "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "imageUrl": "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 2)),
-      "metadata": {
-        "platform": "Coursera",
-        "duration": "6 weeks",
-        "level": "Beginner",
-        "certificate": "Yes"
-      }
+      "metadata": {"platform": "Coursera", "duration": "6 weeks", "level": "Beginner", "certificate": "Yes"}
     },
     {
       "id": 5,
       "title": "Authentic Ramen Recipe Collection",
-      "description":
-          "Master the art of making traditional Japanese ramen at home. Includes tonkotsu, miso, and shoyu varieties.",
+      "description": "Master the art of making traditional Japanese ramen at home. Includes tonkotsu, miso, and shoyu varieties.",
       "category": "Food",
-      "imageUrl":
-          "https://images.pexels.com/photos/1907228/pexels-photo-1907228.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "imageUrl": "https://images.pexels.com/photos/1907228/pexels-photo-1907228.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 3)),
-      "metadata": {
-        "restaurant": "Ramen Master Class",
-        "rating": 4.7,
-        "difficulty": "Intermediate",
-        "cookTime": "3 hours"
-      }
+      "metadata": {"restaurant": "Ramen Master Class", "rating": 4.7, "difficulty": "Intermediate", "cookTime": "3 hours"}
     },
     {
       "id": 6,
       "title": "Sustainable Travel Guide for Southeast Asia",
-      "description":
-          "Eco-friendly travel tips and destinations that support local communities while preserving natural beauty.",
+      "description": "Eco-friendly travel tips and destinations that support local communities while preserving natural beauty.",
       "category": "Travel",
-      "imageUrl":
-          "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "imageUrl": "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 4)),
-      "metadata": {
-        "location": "Southeast Asia",
-        "weather": "28°C",
-        "rating": 4.6,
-        "budget": "\$50/day"
-      }
+      "metadata": {"location": "Southeast Asia", "weather": "28°C", "rating": 4.6, "budget": "\$50/day"}
     },
   ];
 }
@@ -800,13 +587,8 @@ List<Map<String, dynamic>> getCategoryList() {
       "name": "Travel",
       "itemCount": 24,
       "color": const Color(0xFF3B82F6),
-      "thumbnail":
-          "https://images.unsplash.com/photo-1488646953014-85cb44e25828?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
-      "recentItems": [
-        "Paris City Guide",
-        "Best Cafes in Tokyo",
-        "Mountain Hiking Tips"
-      ],
+      "thumbnail": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+      "recentItems": ["Paris City Guide", "Best Cafes in Tokyo", "Mountain Hiking Tips"],
       "hasNotifications": true,
     },
     {
@@ -814,13 +596,8 @@ List<Map<String, dynamic>> getCategoryList() {
       "name": "Food",
       "itemCount": 18,
       "color": const Color(0xFF059669),
-      "thumbnail":
-          "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "recentItems": [
-        "Homemade Pizza Recipe",
-        "Best Restaurants NYC",
-        "Healthy Meal Prep"
-      ],
+      "thumbnail": "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "recentItems": ["Homemade Pizza Recipe", "Best Restaurants NYC", "Healthy Meal Prep"],
       "hasNotifications": false,
     },
     {
@@ -828,13 +605,8 @@ List<Map<String, dynamic>> getCategoryList() {
       "name": "Events",
       "itemCount": 12,
       "color": const Color(0xFFD97706),
-      "thumbnail":
-          "https://images.pixabay.com/photo/2016/11/23/15/48/audience-1853662_1280.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-      "recentItems": [
-        "Tech Conference 2024",
-        "Music Festival Tickets",
-        "Art Gallery Opening"
-      ],
+      "thumbnail": "https://images.pixabay.com/photo/2016/11/23/15/48/audience-1853662_1280.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "recentItems": ["Tech Conference 2024", "Music Festival Tickets", "Art Gallery Opening"],
       "hasNotifications": true,
     },
     {
@@ -842,13 +614,8 @@ List<Map<String, dynamic>> getCategoryList() {
       "name": "Education",
       "itemCount": 31,
       "color": const Color(0xFF8B5CF6),
-      "thumbnail":
-          "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
-      "recentItems": [
-        "Flutter Tutorial",
-        "Machine Learning Course",
-        "Design Principles"
-      ],
+      "thumbnail": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3",
+      "recentItems": ["Flutter Tutorial", "Machine Learning Course", "Design Principles"],
       "hasNotifications": false,
     },
     {
@@ -856,8 +623,7 @@ List<Map<String, dynamic>> getCategoryList() {
       "name": "Miscellaneous",
       "itemCount": 7,
       "color": const Color(0xFF64748B),
-      "thumbnail":
-          "https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "thumbnail": "https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "recentItems": ["Funny Memes", "Life Hacks", "Random Articles"],
       "hasNotifications": false,
     },
@@ -903,12 +669,10 @@ Map<String, dynamic> getContentDetailData() {
         "Discover the untouched beauty of Santorini beyond the crowded tourist spots. From secluded beaches to authentic Greek tavernas, explore the island like a local.",
     "category": "Travel",
     "type": "image",
-    "thumbnail":
-        "https://images.pexels.com/photos/1285625/pexels-photo-1285625.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+    "thumbnail": "https://images.pexels.com/photos/1285625/pexels-photo-1285625.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
     "saveDate": DateTime.now().subtract(const Duration(days: 3)),
     "tags": ["Greece", "Travel", "Beach", "Hidden Gems"],
-    "notes":
-        "Perfect for our summer vacation! Remember to check the weather before visiting the beaches.",
+    "notes": "Perfect for our summer vacation! Remember to check the weather before visiting the beaches.",
     "metadata": {
       "address": "Santorini, Cyclades, Greece",
       "weather": "Sunny, 28°C",
@@ -926,24 +690,21 @@ List<Map<String, dynamic>> getRelatedContent() {
       "id": 2,
       "title": "Best Greek Islands for First-Time Visitors",
       "category": "Travel",
-      "thumbnail":
-          "https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "thumbnail": "https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 7)),
     },
     {
       "id": 3,
       "title": "Traditional Greek Cuisine: Must-Try Dishes",
       "category": "Food",
-      "thumbnail":
-          "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "thumbnail": "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 5)),
     },
     {
       "id": 4,
       "title": "Mediterranean Photography Workshop",
       "category": "Events",
-      "thumbnail":
-          "https://images.pexels.com/photos/1264210/pexels-photo-1264210.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+      "thumbnail": "https://images.pexels.com/photos/1264210/pexels-photo-1264210.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
       "saveDate": DateTime.now().subtract(const Duration(days: 2)),
     },
   ];

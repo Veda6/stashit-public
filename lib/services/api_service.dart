@@ -5,6 +5,9 @@ import 'package:smartsave/models/content-processing-request.dart';
 import 'package:smartsave/models/url_accessibility_response.dart';
 import 'package:smartsave/services/http_client.dart';
 
+
+import '../models/profile_stats_response.dart';
+
 import '../models/category_stats_response.dart';
 
 import '../models/gcp-signed-url-response.dart';
@@ -202,6 +205,14 @@ class ApiService {
       return jsonDecode(response.body);
     } else {
       throw Exception('Failed to fetch metadata: ${response.body}');
+    }
+  }
+  Future<ProfileStatsResponse> getProfileStats() async {
+    final response = await _apiClient.get('/user/profile/stats', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      return ProfileStatsResponse.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to fetch profile stats: ${response.body}');
     }
   }
 }

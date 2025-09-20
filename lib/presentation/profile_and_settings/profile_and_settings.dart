@@ -12,6 +12,7 @@ import './widgets/user_header_widget.dart';
 import '../../models/user_profile.dart';
 import '../../services/api_service.dart';
 import 'package:smartsave/services/auth_service.dart';
+import '../../models/profile_stats_response.dart'; // Add this import
 
 class ProfileAndSettings extends StatefulWidget {
   const ProfileAndSettings({super.key});
@@ -22,6 +23,7 @@ class ProfileAndSettings extends StatefulWidget {
 
 class _ProfileAndSettingsState extends State<ProfileAndSettings> {
   UserProfile? _userProfile;
+  ProfileStatsResponse? _profileStats;
   bool _loading = true;
 
   @override
@@ -34,6 +36,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       }
     });
     _fetchUserProfile();
+    _fetchProfileStats();
   }
 
   Future<void> _fetchUserProfile() async {
@@ -48,6 +51,19 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       setState(() {
         _userProfile = null;
         _loading = false;
+      });
+    }
+  }
+  Future<void> _fetchProfileStats() async {
+    final apiService = ApiService();
+    try {
+      final stats = await apiService.getProfileStats();
+      setState(() {
+        _profileStats = stats;
+      });
+    } catch (e) {
+      setState(() {
+        _profileStats = null;
       });
     }
   }
@@ -98,7 +114,8 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UserHeaderWidget(userProfile: _userProfile!),
+              UserHeaderWidget(userProfile: _userProfile!, savedItemCount: _profileStats?.savedItemCount?.toString() ?? 'N/A',
+                categoryCount: _profileStats?.categoryCount?.toString() ?? 'N/A'),
               SizedBox(height: 1.h),
               AccountSectionWidget(userProfile: _userProfile!),
               // ContentManagementSectionWidget(userProfile: _userProfile!),

@@ -4,10 +4,15 @@ import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 import '../../../models/user_profile.dart';
 
+
+
 class UserHeaderWidget extends StatelessWidget {
   final UserProfile userProfile;
+  final String savedItemCount;
+  final String categoryCount;
 
-  const UserHeaderWidget({Key? key, required this.userProfile}) : super(key: key);
+  const UserHeaderWidget({Key? key, required this.userProfile, required this.savedItemCount,
+    required this.categoryCount,}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +91,7 @@ class UserHeaderWidget extends StatelessWidget {
                 child: _buildStatCard(
                   context,
                   'Saved Items',
-                  '-', // Replace with actual value if available in userProfile
+                  savedItemCount, // Replace with actual value if available in userProfile
                   'bookmark',
                 ),
               ),
@@ -95,19 +100,19 @@ class UserHeaderWidget extends StatelessWidget {
                 child: _buildStatCard(
                   context,
                   'Categories',
-                  '-', // Replace with actual value if available in userProfile
+                  categoryCount, // Replace with actual value if available in userProfile
                   'category',
                 ),
               ),
-              SizedBox(width: 3.w),
-              Expanded(
-                child: _buildStatCard(
-                  context,
-                  'Days Active',
-                  '-', // Replace with actual value if available in userProfile
-                  'calendar_today',
-                ),
-              ),
+              // SizedBox(width: 3.w),
+              // Expanded(
+              //   child: _buildStatCard(
+              //     context,
+              //     'Days Active',
+              //     '-', // Replace with actual value if available in userProfile
+              //     'calendar_today',
+               // ),
+              //),
             ],
           ),
         ],

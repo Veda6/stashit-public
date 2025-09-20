@@ -41,8 +41,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       "thumbnail": content.imageUrl ?? '', // Use "thumbnail" key
       "type": isVideo ? "video" : "image", // Add "type" key
       "imageUrl": content.imageUrl ?? '',
+      "mapUrl": content.mapUrl ?? '',
       "videoUrl": content.videoUrl ?? '',
-      "category": content.contentType ?? 'Miscellaneous',
+      "contentType": content.contentType ?? 'Other',
       "categories": content.categories ?? [], // The full list
       "tags": content.tags ?? [],
       "sourceUrl": content.sourceUrl,
@@ -324,8 +325,8 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   }
 
   void _handlePrimaryAction() {
-    final category = contentData["category"] as String;
-    switch (category.toLowerCase()) {
+    final contentType = contentData["contentType"] as String;
+    switch (contentType.toLowerCase()) {
       case 'travel':
         Fluttertoast.showToast(
           msg: "Opening directions to ${contentData["metadata"][0]["address"]}",
@@ -574,7 +575,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
             ),
             SizedBox(height: 2.h),
             ContentInfoWidget(contentData: contentData),
-            SizedBox(height: 2.h),
+            SizedBox(height: 1.h),
             EnrichedMetadataWidget(
               contentData: contentData,
               metadata: contentData["metadata"],
@@ -607,7 +608,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                 );
               },
             ),
-            SizedBox(height: 2.h),
+            SizedBox(height: 1.h),
             ActionButtonsWidget(
               contentData: contentData,
               onPrimaryAction: _handlePrimaryAction,

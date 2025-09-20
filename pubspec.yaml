@@ -24,6 +24,7 @@ dependencies:
 
   # Feature dependencies - safe to modify
   google_sign_in: ^6.2.1
+  url_launcher: ^6.0.0
   share_plus: ^11.1.0
   cached_network_image: ^3.3.1
   connectivity_plus: ^6.1.4

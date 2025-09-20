@@ -1,10 +1,4 @@
-enum ContentType {
-  food,
-  travel,
-  events,
-  recipes,
-  other,
-}
+enum ContentType { FOOD, EVENTS, TRAVEL, RECIPE, OTHER }
 
 class GeoJsonPoint {
   final double latitude;
@@ -77,7 +71,7 @@ class MediaContent {
       contentType: json['contentType'] != null
           ? ContentType.values.firstWhere(
               (e) => e.toString().split('.').last == json['contentType'],
-              orElse: () => ContentType.other,
+              orElse: () => ContentType.OTHER,
             )
           : null,
       metadata: json['metadata'],

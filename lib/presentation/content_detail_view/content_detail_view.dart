@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sizer/sizer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
@@ -15,7 +16,9 @@ import './widgets/tags_section_widget.dart';
 
 class ContentDetailView extends StatefulWidget {
   final MediaContent content;
+
   const ContentDetailView({super.key, required this.content});
+
   @override
   State<ContentDetailView> createState() => _ContentDetailViewState();
 }
@@ -43,7 +46,8 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       "imageUrl": content.imageUrl ?? '',
       "mapUrl": content.mapUrl ?? '',
       "videoUrl": content.videoUrl ?? '',
-      "contentType": content.contentType ?? 'Other',
+      // Correctly handle the ContentType enum by converting it to a string name
+      "contentType": content.contentType?.name ?? 'OTHER',
       "categories": content.categories ?? [], // The full list
       "tags": content.tags ?? [],
       "sourceUrl": content.sourceUrl,
@@ -324,15 +328,19 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     );
   }
 
-  void _handlePrimaryAction() {
-    final contentType = contentData["contentType"] as String;
-    switch (contentType.toLowerCase()) {
+  void _handlePrimaryAction() async {
+    final contentType = contentData["contentType"]?.toString().split('.').last.toLowerCase() ?? '';
+    switch (contentType) {
       case 'travel':
-        Fluttertoast.showToast(
-          msg: "Opening directions to ${contentData["metadata"][0]["address"]}",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
+        final mapUrl = contentData["mapUrl"] as String?;
+        if (mapUrl != null && mapUrl.isNotEmpty) {
+          final uri = Uri.parse(mapUrl);
+          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            Fluttertoast.showToast(msg: "Could not open map URL");
+          }
+        } else {
+          Fluttertoast.showToast(msg: "No map URL available for this content");
+        }
         break;
       case 'food':
         Fluttertoast.showToast(
@@ -349,11 +357,17 @@ class _ContentDetailViewState extends State<ContentDetailView> {
         );
         break;
       default:
-        Fluttertoast.showToast(
-          msg: "Opening content link",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
+        final sourceUrl = contentData['sourceUrl'] as String?;
+        if (sourceUrl != null && sourceUrl.isNotEmpty) {
+          final uri = Uri.parse(sourceUrl);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } else {
+            Fluttertoast.showToast(msg: "Could not open link");
+          }
+        } else {
+          Fluttertoast.showToast(msg: "No link available for this content");
+        }
     }
   }
 

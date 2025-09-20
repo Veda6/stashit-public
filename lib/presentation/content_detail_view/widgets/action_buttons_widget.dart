@@ -109,7 +109,7 @@ class ActionButtonsWidget extends StatelessWidget {
         return {
           "primary": {
             "icon": "directions",
-            "label": "Get Directions",
+            "label": "Open Maps",
           },
           "secondary": {
             "icon": "bookmark",

@@ -17,6 +17,7 @@ class ContentInfoWidget extends StatelessWidget {
     final dynamic rawContentType = contentData["contentType"];
     final String createdAtString = contentData["createdAt"] as String? ?? '';
     final DateTime saveDate = DateTime.tryParse(createdAtString) ?? DateTime.now();
+    final List<String>? highlights = (contentData["highlights"] is List) ? List<String>.from(contentData["highlights"]) : null;
 
     return Container(
       width: double.infinity,
@@ -57,6 +58,17 @@ class ContentInfoWidget extends StatelessWidget {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
+          ],
+          if (highlights != null && highlights.isNotEmpty) ...[
+            SizedBox(height: 1.h),
+            Text(
+              "Highlights",
+              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 0.5.h),
+            _buildHighlights(highlights),
           ],
         ],
       ),
@@ -149,6 +161,21 @@ class ContentInfoWidget extends StatelessWidget {
     } else {
       return "${date.day}/${date.month}/${date.year}";
     }
+  }
+
+  Widget _buildHighlights(List<String> highlights) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: highlights
+          .map((highlight) => Padding(
+                padding: const EdgeInsets.only(bottom: 4.0),
+                child: Text(
+                  highlight.replaceFirst(RegExp(r'^•\s*'), ''),
+                  style: AppTheme.lightTheme.textTheme.bodyMedium,
+                ),
+              ))
+          .toList(),
+    );
   }
 }
 

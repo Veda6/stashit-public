@@ -94,7 +94,9 @@ class EnrichedMetadataWidget extends StatelessWidget {
                     final String iconName = getIconForKey(key);
                     final String title = formatKey(key);
                     return Padding(
-                      padding: EdgeInsets.only(bottom: 1.2.h),
+                      padding: EdgeInsets.only(
+                        bottom: index == validEntries.length - 1 ? 0 : 1.2.h,
+                      ),
                       child: _buildInfoRow(
                         icon: iconName,
                         title: title,
@@ -132,15 +134,20 @@ class EnrichedMetadataWidget extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 ...highlights.where((item) => item != null && item.toString().isNotEmpty).map<Widget>((item) => Padding(
-                      padding: EdgeInsets.only(bottom: 0.5.h, left: 2.w),
+                      padding: EdgeInsets.only(bottom: 1.2.h),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("• ", style: TextStyle(fontSize: 16)),
+                          Icon(Icons.auto_awesome, color: AppTheme.lightTheme.colorScheme.primary, size: 24),
+                          SizedBox(width: 3.w),
                           Expanded(
                             child: Text(
-                              item.toString(),
-                              style: AppTheme.lightTheme.textTheme.bodyMedium,
+                              item.toString().replaceFirst(RegExp(r'^•\s*'), ''),
+                              style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -174,27 +181,14 @@ class EnrichedMetadataWidget extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Wrap(
-                  spacing: 1.w,
+                  spacing: 2.w,
                   runSpacing: 1.h,
                   children: activities.entries
                       .where((entry) => entry.value == true)
-                      .map<Widget>((entry) => Theme(
-                            data: Theme.of(context).copyWith(
-                              chipTheme: Theme.of(context).chipTheme.copyWith(
-                                    backgroundColor: _getActivityColor(entry.key),
-                                    labelStyle: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                  ),
-                            ),
-                            child: Chip(
-                              label: Text(formatKey(entry.key)),
-                              backgroundColor: _getActivityColor(entry.key),
-                            ),
+                      .map<Widget>((entry) => Icon(
+                            _getActivityIcon(entry.key),
+                            color: _getActivityColor(entry.key),
+                            size: 32,
                           ))
                       .toList(),
                 )
@@ -297,16 +291,189 @@ class EnrichedMetadataWidget extends StatelessWidget {
     String? keyName,
   }) {
     String displayValue = fallback;
-
     if (value == null) {
       return const SizedBox.shrink();
-    } else if (value is bool) {
+    }
+
+    // Special handling for rating
+    if ((keyName ?? '').toLowerCase() == 'rating') {
+      final double ratingValue = (value is num) ? value.toDouble() : 0.0;
+      final int fullStars = ratingValue.floor();
+      final bool hasHalfStar = (ratingValue - fullStars) >= 0.5;
+      final int emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+      return Padding(
+        padding: EdgeInsets.only(left: indentLevel * 16.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CustomIconWidget(
+              iconName: icon,
+              color: AppTheme.lightTheme.colorScheme.primary,
+              size: 24,
+            ),
+            SizedBox(width: 3.w),
+            Text(
+              title,
+              style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF1A1A1A),
+                fontWeight: FontWeight.bold,
+                fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...List.generate(
+                  5,
+                  (i) {
+                    if (ratingValue == 0) {
+                      return Icon(Icons.star_border, color: Colors.grey, size: 20);
+                    } else if (i < fullStars) {
+                      return Icon(Icons.star, color: Colors.amber, size: 20);
+                    } else if (i == fullStars && hasHalfStar) {
+                      return Icon(Icons.star_half, color: Colors.amber, size: 20);
+                    } else {
+                      return Icon(Icons.star_border, color: Colors.grey, size: 20);
+                    }
+                  },
+                ),
+              ],
+            ),
+            SizedBox(width: 1.w),
+            Text(
+              ratingValue == 0 ? '(No Ratings)' : '(${ratingValue.toStringAsFixed(1)})',
+              style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (value is bool) {
       if (!value) return const SizedBox.shrink();
-      displayValue = "Yes";
-    } else if (value is List) {
+      // Only show the key (title) and icon, no value
+      return Padding(
+        padding: EdgeInsets.only(left: indentLevel * 16.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CustomIconWidget(
+              iconName: icon,
+              color: AppTheme.lightTheme.colorScheme.primary,
+              size: 24,
+            ),
+            SizedBox(width: 3.w),
+            Text(
+              title,
+              style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF1A1A1A),
+                fontWeight: FontWeight.bold,
+                fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Special handling for schedule
+    if ((keyName ?? '').toLowerCase() == 'schedule' && value is List) {
+      final scheduleList = value.whereType<Map>().toList();
+      if (scheduleList.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: EdgeInsets.only(left: indentLevel * 16.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomIconWidget(
+              iconName: icon,
+              color: AppTheme.lightTheme.colorScheme.primary,
+              size: 24,
+            ),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF1A1A1A),
+                      fontWeight: FontWeight.bold,
+                      fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+                    ),
+                  ),
+                  SizedBox(height: 0.5.h),
+                  ...scheduleList.map((item) {
+                    final time = item['time'] ?? '';
+                    final activity = item['activity'] ?? '';
+                    return Text(
+                      '$time : $activity',
+                      style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (value is List) {
       if (value.isEmpty) return const SizedBox.shrink();
       displayValue = value.join(", ");
     } else if (value is Map) {
+      // Special handling for typeoffood
+      if ((keyName ?? '').toLowerCase() == 'typeoffood') {
+        final trueKeys = value.entries.where((e) => e.value == true).map((e) => formatKey(e.key)).toList();
+        if (trueKeys.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.only(left: indentLevel * 16.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CustomIconWidget(
+                iconName: icon,
+                color: AppTheme.lightTheme.colorScheme.primary,
+                size: 24,
+              ),
+              SizedBox(width: 3.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF1A1A1A),
+                        fontWeight: FontWeight.bold,
+                        fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+                      ),
+                    ),
+                    SizedBox(height: 0.5.h),
+                    Text(
+                      trueKeys.join(', '),
+                      style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
       final filteredEntries = value.entries.where((e) {
         final v = e.value;
         if (v == null) return false;
@@ -328,13 +495,15 @@ class EnrichedMetadataWidget extends StatelessWidget {
                 CustomIconWidget(
                   iconName: icon,
                   color: AppTheme.lightTheme.colorScheme.primary,
-                  size: 20,
+                  size: 24,
                 ),
                 SizedBox(width: 3.w),
                 Text(
                   title,
                   style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    color: const Color(0xFF1A1A1A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
                   ),
                 ),
               ],
@@ -360,8 +529,10 @@ class EnrichedMetadataWidget extends StatelessWidget {
       valueWidget = GestureDetector(
         onTap: () async {
           final url = Uri.parse(displayValue.startsWith('http') ? displayValue : 'https://$displayValue');
-          if (await canLaunchUrl(url)) {
-            await launchUrl(url, mode: LaunchMode.externalApplication);
+          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+            // ScaffoldMessenger.of(context).showSnackBar(
+            //   const SnackBar(content: Text('Could not open the link')),
+            // );
           }
         },
         child: Text(
@@ -394,7 +565,7 @@ class EnrichedMetadataWidget extends StatelessWidget {
           CustomIconWidget(
             iconName: icon,
             color: AppTheme.lightTheme.colorScheme.primary,
-            size: 20,
+            size: 24,
           ),
           SizedBox(width: 3.w),
           Expanded(
@@ -404,7 +575,9 @@ class EnrichedMetadataWidget extends StatelessWidget {
                 Text(
                   title,
                   style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    color: const Color(0xFF1A1A1A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
                   ),
                 ),
                 SizedBox(height: 0.5.h),
@@ -420,27 +593,54 @@ class EnrichedMetadataWidget extends StatelessWidget {
   Color _getActivityColor(String key) {
     switch (key) {
       case 'guidedTours':
-        return Colors.deepPurple; // Guided tours
+        return Colors.deepPurple;
       case 'livePerformances':
-        return Colors.redAccent; // Concerts, shows, or live performances
+        return Colors.redAccent;
       case 'exhibitions':
-        return Colors.indigo; // Exhibitions
+        return Colors.indigo;
       case 'workshops':
-        return Colors.teal; // Workshops
+        return Colors.teal;
       case 'dining':
-        return Colors.orange; // On-site dining
+        return Colors.orange;
       case 'shopping':
-        return Colors.pinkAccent; // Shopping
+        return Colors.pinkAccent;
       case 'photography':
-        return Colors.lightGreen; // Photography
+        return Colors.blueAccent;
       case 'specialEvents':
-        return Colors.amber; // Special events
+        return Colors.amber;
       case 'familyActivities':
-        return Colors.green; // Family activities
+        return Colors.green;
       case 'culturalExperiences':
-        return Colors.cyan; // Cultural experiences
+        return Colors.cyan;
       default:
         return Colors.grey;
+    }
+  }
+
+  IconData _getActivityIcon(String key) {
+    switch (key) {
+      case 'guidedTours':
+        return Icons.tour;
+      case 'livePerformances':
+        return Icons.music_note;
+      case 'exhibitions':
+        return Icons.museum;
+      case 'workshops':
+        return Icons.handyman;
+      case 'dining':
+        return Icons.restaurant;
+      case 'shopping':
+        return Icons.shopping_bag;
+      case 'photography':
+        return Icons.camera_alt;
+      case 'specialEvents':
+        return Icons.celebration;
+      case 'familyActivities':
+        return Icons.family_restroom;
+      case 'culturalExperiences':
+        return Icons.public;
+      default:
+        return Icons.local_activity;
     }
   }
 }

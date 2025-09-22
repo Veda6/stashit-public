@@ -1,3 +1,4 @@
+// lib/presentation/content_detail_view/widgets/content_info_widget.dart
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -85,7 +86,7 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
           if (mediaList.isNotEmpty) ...[
             SizedBox(
               height: 25.h,
-              width: double.infinity, // Ensure full width
+              width: double.infinity,
               child: PageView.builder(
                 controller: _pageController,
                 itemCount: mediaList.length,
@@ -212,14 +213,13 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
           ),
           if (widget.contentData["description"] != null) ...[
             SizedBox(height: 1.h),
-            Text(
-              widget.contentData["description"] as String,
+            // --- ExpandableDescription replaces the plain Text widget for description ---
+            ExpandableDescription(
+              description: widget.contentData["description"] as String,
               style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                 color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
           if (highlights != null && highlights.isNotEmpty) ...[
@@ -351,4 +351,70 @@ class _BadgeStyle {
     required this.color,
     required this.icon,
   });
+}
+
+///
+/// ExpandableDescription widget: shows up to 3 lines with ellipsis,
+/// and expands/collapses on "Read more"/"Show less" tap.
+///
+class ExpandableDescription extends StatefulWidget {
+  final String description;
+  final TextStyle? style;
+
+  const ExpandableDescription({
+    Key? key,
+    required this.description,
+    this.style,
+  }) : super(key: key);
+
+  @override
+  State<ExpandableDescription> createState() => _ExpandableDescriptionState();
+}
+
+class _ExpandableDescriptionState extends State<ExpandableDescription> {
+  bool expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = widget.description;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Use TextPainter to check if text exceeds 3 lines
+        final span = TextSpan(text: text, style: widget.style ?? DefaultTextStyle.of(context).style);
+        final tp = TextPainter(
+          text: span,
+          maxLines: 3,
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: constraints.maxWidth);
+
+        final isOverflow = tp.didExceedMaxLines;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              text,
+              style: widget.style,
+              maxLines: expanded ? null : 3,
+              overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+            ),
+            if (isOverflow)
+              GestureDetector(
+                onTap: () => setState(() => expanded = !expanded),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text(
+                    expanded ? 'Show less' : 'Read more',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

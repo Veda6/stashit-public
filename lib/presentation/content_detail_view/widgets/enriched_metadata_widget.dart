@@ -39,7 +39,8 @@ class EnrichedMetadataWidget extends StatelessWidget {
     final activities = metadata['activities'];
 
     final validEntries = metadata.entries.where((entry) {
-      if (entry.key == 'highlights' || entry.key == 'activities') return false;
+      final keyLower = entry.key.toString().toLowerCase();
+      if (keyLower == 'highlights' || keyLower == 'activities' || keyLower == 'ingredients' || keyLower == 'instructions') return false;
       if (entry.value == null) return false;
       if (entry.value is String && (entry.value as String).isEmpty) return false;
       if (entry.value is List && (entry.value as List).isEmpty) return false;
@@ -198,7 +199,7 @@ class EnrichedMetadataWidget extends StatelessWidget {
 
         // Category-specific buttons
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.h),
           child: _buildCategorySpecificButtons(category),
         ),
       ],

@@ -22,7 +22,6 @@ class ApiService {
       body: {"fileName": fileName, "contentType": mimeType},
       isAuthenticated: true,
     );
-
     if (response.statusCode == 200) {
       return GcpSignedUrlResponse.fromJson(jsonDecode(response.body));
     } else {

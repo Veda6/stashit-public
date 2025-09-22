@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sizer/sizer.dart';
+import 'package:smartsave/presentation/content_detail_view/widgets/recipe_metadata_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_export.dart';
@@ -616,6 +617,12 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     final String imageUrl = contentData['imageUrl'] ?? '';
     final String? youtubeUrl = (contentData['sourceUrl'] != null && _isYouTubeUrl(contentData['sourceUrl'])) ? contentData['sourceUrl'] : null;
 
+    // Extract recipe metadata if contentType is RECIPE
+    final isRecipe = contentData['contentType']?.toString().toUpperCase() == 'RECIPE';
+    final metadata = contentData['metadata'] as Map<String, dynamic>? ?? {};
+    final ingredients = List<Map<String, dynamic>>.from(metadata['ingredients'] ?? []);
+    final instructions = List<Map<String, dynamic>>.from(metadata['instructions'] ?? []);
+
     return Stack(
       children: [
         Scaffold(
@@ -705,14 +712,23 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                     );
                   },
                 ),
+                if (isRecipe && (ingredients.isNotEmpty || instructions.isNotEmpty)) ...[
+                  RecipeMetadataWidget(
+                    ingredients: ingredients,
+                    instructions: instructions,
+                  ),
+                ],
                 SizedBox(height: 1.h),
                 ActionButtonsWidget(
                   contentData: contentData,
                   onPrimaryAction: _handlePrimaryAction,
                   onSecondaryAction: _handleSecondaryAction,
                 ),
-                SizedBox(height: 2.h),
-                TagsSectionWidget(tags: (contentData["tags"] as List).cast<String>(), onTagsChanged: _handleTagsChanged, contentId: contentData["id"]),
+                TagsSectionWidget(
+                  tags: (contentData["tags"] as List).cast<String>(),
+                  onTagsChanged: _handleTagsChanged,
+                  contentId: contentData["id"],
+                ),
                 SizedBox(height: 2.h),
                 NotesSectionWidget(
                   initialNote: contentData["notes"] as String?,
@@ -739,7 +755,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
             label: const Text("Remind Me"),
           ),
         ),
-        if (_isDeleting) // CHANGE: Show loading overlay while deleting
+        if (_isDeleting)
           Container(
             color: Colors.black.withOpacity(0.3),
             child: const Center(

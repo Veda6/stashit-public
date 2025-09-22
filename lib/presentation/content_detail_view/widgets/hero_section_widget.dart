@@ -1,88 +1,115 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import '../../../core/app_export.dart';
 
-class HeroSectionWidget extends StatelessWidget {
-  final Map<String, dynamic> contentData;
+class HeroSectionWidget extends StatefulWidget {
+  final String imageUrl;
+  final String? youtubeUrl;
 
   const HeroSectionWidget({
     super.key,
-    required this.contentData,
+    required this.imageUrl,
+    this.youtubeUrl,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final bool isVideo = (contentData["type"] as String? ?? 'image') == "video";
-    final String imageUrl = (contentData["thumbnail"] as String? ?? contentData["imageUrl"] as String? ?? '');
+  State<HeroSectionWidget> createState() => _HeroSectionWidgetState();
+}
 
-    return Container(
-      width: double.infinity,
-      height: 30.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
-            offset: const Offset(0, 4),
-            blurRadius: 12,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          alignment: Alignment.center,
-          fit: StackFit.expand,
-          children: [
-            CustomImageWidget(
-              imageUrl: imageUrl,
-              width: double.infinity,
-              height: 30.h,
-              fit: BoxFit.cover,
-            ),
-            if (isVideo)
-              Container(
-                color: Colors.black.withValues(alpha: 0.3),
-                child: Center(
-                  child: Container(
-                    width: 15.w,
-                    height: 8.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: CustomIconWidget(
-                        iconName: 'play_arrow',
-                        color: AppTheme.lightTheme.colorScheme.primary,
-                        size: 32,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Positioned(
-              bottom: 16,
-              right: 16,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  isVideo ? "Video" : "Image",
-                  style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ),
-          ],
+class _HeroSectionWidgetState extends State<HeroSectionWidget> {
+  late final PageController _pageController;
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: 0);
+  }
+
+  List<Widget> _buildCarouselItems() {
+    final items = <Widget>[
+      ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: CustomImageWidget(
+          imageUrl: widget.imageUrl,
+          width: double.infinity,
+          height: 25.h,
+          fit: BoxFit.cover,
         ),
       ),
+    ];
+    if (widget.youtubeUrl != null && widget.youtubeUrl!.isNotEmpty) {
+      final videoId = YoutubePlayer.convertUrlToId(widget.youtubeUrl!);
+      if (videoId != null) {
+        items.add(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: YoutubePlayer(
+              controller: YoutubePlayerController(
+                initialVideoId: videoId,
+                flags: const YoutubePlayerFlags(autoPlay: false, isLive: false, disableDragSeek: true, hideThumbnail: true),
+              ),
+              showVideoProgressIndicator: true,
+              width: double.infinity,
+              aspectRatio: 16 / 9,
+            ),
+          ),
+        );
+      } else {
+        items.add(Center(child: Text('Invalid YouTube URL')));
+      }
+    }
+    return items;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final carouselItems = _buildCarouselItems();
+    return Column(
+      children: [
+        SizedBox(
+          height: 25.h,
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: carouselItems.length,
+            onPageChanged: (index) {
+              setState(() => _currentPage = index);
+            },
+            itemBuilder: (context, index) => carouselItems[index],
+          ),
+        ),
+        if (carouselItems.length > 1)
+          Padding(
+            padding: EdgeInsets.only(top: 1.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                carouselItems.length,
+                (index) => GestureDetector(
+                  onTap: () {
+                    _pageController.animateToPage(
+                      index,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: _currentPage == index ? 16 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: _currentPage == index ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.primary.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+      ],
     );
   }
 }

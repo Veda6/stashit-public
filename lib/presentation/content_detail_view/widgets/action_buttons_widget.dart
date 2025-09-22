@@ -110,19 +110,19 @@ class ActionButtonsWidget extends StatelessWidget {
           "primary": {
             "icon": "directions",
             "label": "Open Maps",
-          },
-          "secondary": {
-            "icon": "bookmark",
-            "label": "Save for Later",
-          },
+          }
+          // "secondary": {
+          //   "icon": "bookmark",
+          //   "label": "Save for Later",
+          // },
         };
       case 'food':
         return {
-          "primary": {
-            "icon": "restaurant",
-            "label": "Make Reservation",
-          },
           "secondary": {
+            "icon": "directions",
+            "label": "Open Maps",
+          },
+          "primary": {
             "icon": "call",
             "label": "Call Restaurant",
           },
@@ -130,8 +130,8 @@ class ActionButtonsWidget extends StatelessWidget {
       case 'events':
         return {
           "primary": {
-            "icon": "confirmation_number",
-            "label": "Buy Tickets",
+            "icon": "directions",
+            "label": "Open Maps",
           },
           "secondary": {
             "icon": "share",

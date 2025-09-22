@@ -18,13 +18,21 @@ class NotesSectionWidget extends StatefulWidget {
 }
 
 class _NotesSectionWidgetState extends State<NotesSectionWidget> {
-  late TextEditingController _noteController;
+  late final TextEditingController _noteController;
   bool _isEditing = false;
 
   @override
   void initState() {
     super.initState();
     _noteController = TextEditingController(text: widget.initialNote ?? "");
+  }
+
+  @override
+  void didUpdateWidget(covariant NotesSectionWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialNote != oldWidget.initialNote) {
+      _noteController.text = widget.initialNote ?? "";
+    }
   }
 
   @override
@@ -38,6 +46,7 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
       _isEditing = !_isEditing;
     });
     if (!_isEditing) {
+      // Always call onNoteChanged, whether creating or updating
       widget.onNoteChanged(_noteController.text);
     }
   }
@@ -80,13 +89,9 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
               GestureDetector(
                 onTap: _toggleEditing,
                 child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
                   decoration: BoxDecoration(
-                    color: _isEditing
-                        ? AppTheme.getSuccessColor(true).withValues(alpha: 0.1)
-                        : AppTheme.lightTheme.colorScheme.primary
-                            .withValues(alpha: 0.1),
+                    color: _isEditing ? AppTheme.getSuccessColor(true).withValues(alpha: 0.1) : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -94,19 +99,14 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
                     children: [
                       CustomIconWidget(
                         iconName: _isEditing ? 'check' : 'edit',
-                        color: _isEditing
-                            ? AppTheme.getSuccessColor(true)
-                            : AppTheme.lightTheme.colorScheme.primary,
+                        color: _isEditing ? AppTheme.getSuccessColor(true) : AppTheme.lightTheme.colorScheme.primary,
                         size: 14,
                       ),
                       SizedBox(width: 1.w),
                       Text(
                         _isEditing ? "Save" : "Edit",
-                        style:
-                            AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                          color: _isEditing
-                              ? AppTheme.getSuccessColor(true)
-                              : AppTheme.lightTheme.colorScheme.primary,
+                        style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                          color: _isEditing ? AppTheme.getSuccessColor(true) : AppTheme.lightTheme.colorScheme.primary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -132,8 +132,7 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(
-            color:
-                AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+            color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -146,6 +145,9 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
         contentPadding: EdgeInsets.all(3.w),
       ),
       style: AppTheme.lightTheme.textTheme.bodyMedium,
+      onSubmitted: (_) {
+        if (_isEditing) _toggleEditing();
+      },
     );
   }
 
@@ -156,9 +158,7 @@ class _NotesSectionWidgetState extends State<NotesSectionWidget> {
       width: double.infinity,
       padding: EdgeInsets.all(3.w),
       decoration: BoxDecoration(
-        color: hasNote
-            ? AppTheme.lightTheme.colorScheme.surface
-            : AppTheme.lightTheme.colorScheme.surface.withValues(alpha: 0.5),
+        color: hasNote ? AppTheme.lightTheme.colorScheme.surface : AppTheme.lightTheme.colorScheme.surface.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.2),

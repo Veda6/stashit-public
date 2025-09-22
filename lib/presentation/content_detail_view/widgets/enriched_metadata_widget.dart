@@ -529,11 +529,7 @@ class EnrichedMetadataWidget extends StatelessWidget {
       valueWidget = GestureDetector(
         onTap: () async {
           final url = Uri.parse(displayValue.startsWith('http') ? displayValue : 'https://$displayValue');
-          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-            // ScaffoldMessenger.of(context).showSnackBar(
-            //   const SnackBar(content: Text('Could not open the link')),
-            // );
-          }
+          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {}
         },
         child: Text(
           displayValue,

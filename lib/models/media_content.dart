@@ -22,6 +22,7 @@ class GeoJsonPoint {
 class MediaContent {
   final String id;
   final String? sourceUrl;
+  final String? personalMessage;
   final String? schemaVersion;
   final String? title;
   final String? description;
@@ -42,6 +43,7 @@ class MediaContent {
     this.sourceUrl,
     this.schemaVersion,
     this.title,
+    this.personalMessage,
     this.description,
     this.imageUrl,
     this.videoUrl,
@@ -58,27 +60,28 @@ class MediaContent {
 
   factory MediaContent.fromJson(Map<String, dynamic> json) {
     return MediaContent(
-      id: json['id'] as String,
-      sourceUrl: json['sourceUrl'] as String?,
-      schemaVersion: json['schemaVersion'] as String?,
-      title: json['title'] as String?,
-      description: json['description'] as String?,
-      imageUrl: json['imageUrl'] as String?,
-      videoUrl: json['videoUrl'] as String?,
-      categories: json['categories'] != null ? List<String>.from(json['categories']) : null,
-      tags: json['tags'] != null ? List<String>.from(json['tags']) : null,
-      mapUrl: json['mapUrl'] as String?,
+      id: json['id']?.toString() ?? '',
+      sourceUrl: json['sourceUrl']?.toString(),
+      schemaVersion: json['schemaVersion']?.toString(),
+      title: json['title']?.toString(),
+      personalMessage: json['personalMessage']?.toString(),
+      description: json['description']?.toString(),
+      imageUrl: json['imageUrl']?.toString(),
+      videoUrl: json['videoUrl']?.toString(),
+      categories: json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
+      tags: json['tags'] != null ? List<String>.from((json['tags'] as List).map((e) => e.toString())) : null,
+      mapUrl: json['mapUrl']?.toString(),
       contentType: json['contentType'] != null
           ? ContentType.values.firstWhere(
-              (e) => e.toString().split('.').last == json['contentType'],
+              (e) => e.toString().split('.').last == json['contentType'].toString(),
               orElse: () => ContentType.OTHER,
             )
           : null,
       metadata: json['metadata'],
-      createdBy: json['createdBy'] as String?,
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
-      metaDataText: json['metaDataText'] as String?,
-      location: json['location'] != null ? GeoJsonPoint.fromJson(json['location']) : null,
+      createdBy: json['createdBy']?.toString(),
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt'].toString()) : null,
+      metaDataText: json['metaDataText']?.toString(),
+      location: (json['location'] is Map<String, dynamic>) ? GeoJsonPoint.fromJson(json['location'] as Map<String, dynamic>) : null,
     );
   }
 
@@ -86,6 +89,7 @@ class MediaContent {
         'id': id,
         'sourceUrl': sourceUrl,
         'schemaVersion': schemaVersion,
+        'personalMessage': personalMessage,
         'title': title,
         'description': description,
         'imageUrl': imageUrl,

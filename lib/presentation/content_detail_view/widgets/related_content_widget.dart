@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../models/media_content.dart';
 
 class RelatedContentWidget extends StatelessWidget {
-  final List<Map<String, dynamic>> relatedContent;
-  final Function(Map<String, dynamic>) onContentTap;
+  final List<MediaContent> relatedContent;
+  final Function(MediaContent) onContentTap;
 
   const RelatedContentWidget({
-    super.key,
+    Key? key,
     required this.relatedContent,
     required this.onContentTap,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -57,17 +58,22 @@ class RelatedContentWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildRelatedContentCard(Map<String, dynamic> content) {
+  Widget _buildRelatedContentCard(MediaContent content) {
+    final category = (content.categories != null && content.categories!.isNotEmpty) ? content.categories!.first : 'Other';
+    final imageUrl = content.imageUrl ?? '';
+    final title = content.title ?? '';
+    final date = content.createdAt ?? DateTime.now();
+
     return GestureDetector(
       onTap: () => onContentTap(content),
       child: Container(
         width: 60.w,
         decoration: BoxDecoration(
           color: AppTheme.lightTheme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
+              color: AppTheme.lightTheme.colorScheme.shadow.withOpacity(0.08),
               offset: const Offset(0, 2),
               blurRadius: 8,
             ),
@@ -77,9 +83,9 @@ class RelatedContentWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
               child: CustomImageWidget(
-                imageUrl: content["thumbnail"] as String,
+                imageUrl: imageUrl,
                 width: 60.w,
                 height: 15.h,
                 fit: BoxFit.cover,
@@ -94,13 +100,13 @@ class RelatedContentWidget extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
                       decoration: BoxDecoration(
-                        color: _getCategoryColor(content["category"] as String).withValues(alpha: 0.1),
+                        color: _getCategoryColor(category).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        content["category"] as String,
+                        category,
                         style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                          color: _getCategoryColor(content["category"] as String),
+                          color: _getCategoryColor(category),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -108,7 +114,7 @@ class RelatedContentWidget extends StatelessWidget {
                     SizedBox(height: 1.h),
                     Expanded(
                       child: Text(
-                        content["title"] as String,
+                        title,
                         style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           height: 1.3,
@@ -119,7 +125,7 @@ class RelatedContentWidget extends StatelessWidget {
                     ),
                     SizedBox(height: 0.5.h),
                     Text(
-                      _formatDate(content["saveDate"] as DateTime),
+                      _formatDate(date),
                       style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
                         color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                       ),

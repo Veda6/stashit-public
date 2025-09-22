@@ -3,15 +3,17 @@ import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 
+// ==== change start ====
+import '../../../services/api_service.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+// ==== change end ====
+
 class TagsSectionWidget extends StatefulWidget {
   final List<String> tags;
   final Function(List<String>) onTagsChanged;
+  final String contentId;
 
-  const TagsSectionWidget({
-    super.key,
-    required this.tags,
-    required this.onTagsChanged,
-  });
+  const TagsSectionWidget({super.key, required this.tags, required this.onTagsChanged, required this.contentId});
 
   @override
   State<TagsSectionWidget> createState() => _TagsSectionWidgetState();
@@ -20,6 +22,36 @@ class TagsSectionWidget extends StatefulWidget {
 class _TagsSectionWidgetState extends State<TagsSectionWidget> {
   late List<String> _currentTags;
   final TextEditingController _tagController = TextEditingController();
+  final ApiService _apiService = ApiService();
+  bool _isUpdating = false;
+
+  @override
+  void didUpdateWidget(covariant TagsSectionWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tags.join(',') != oldWidget.tags.join(',')) {
+      _currentTags = List.from(widget.tags);
+    }
+  }
+
+  Future<void> _updateTags(List<String> tags) async {
+    setState(() {
+      _isUpdating = true;
+    });
+    try {
+      await _apiService.updateMediaContent(widget.contentId, {"tags": tags});
+      Fluttertoast.showToast(msg: "Tags updated successfully");
+      if (tags.join(',') != widget.tags.join(',')) {
+        widget.onTagsChanged(tags);
+      }
+    } catch (e) {
+      Fluttertoast.showToast(msg: "Failed to update tags");
+    } finally {
+      setState(() {
+        _isUpdating = false;
+      });
+    }
+  }
+  // ==== change end ====
 
   @override
   void initState() {
@@ -33,21 +65,23 @@ class _TagsSectionWidgetState extends State<TagsSectionWidget> {
     super.dispose();
   }
 
-  void _addTag(String tag) {
+  void _addTag(String tag) async {
     if (tag.isNotEmpty && !_currentTags.contains(tag)) {
       setState(() {
         _currentTags.add(tag);
       });
-      widget.onTagsChanged(_currentTags);
       _tagController.clear();
+      await _updateTags(_currentTags); // Only call onTagsChanged inside _updateTags
+    } else {
+      Fluttertoast.showToast(msg: "Tag is empty or already exists");
     }
   }
 
-  void _removeTag(String tag) {
+  void _removeTag(String tag) async {
     setState(() {
       _currentTags.remove(tag);
     });
-    widget.onTagsChanged(_currentTags);
+    await _updateTags(_currentTags); // Only call onTagsChanged inside _updateTags
   }
 
   @override
@@ -80,6 +114,15 @@ class _TagsSectionWidgetState extends State<TagsSectionWidget> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              if (_isUpdating)
+                Padding(
+                  padding: EdgeInsets.only(left: 2.w),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
             ],
           ),
           SizedBox(height: 2.h),
@@ -101,8 +144,7 @@ class _TagsSectionWidgetState extends State<TagsSectionWidget> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: AppTheme.lightTheme.colorScheme.outline
-                            .withValues(alpha: 0.3),
+                        color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
                       ),
                     ),
                     contentPadding: EdgeInsets.symmetric(

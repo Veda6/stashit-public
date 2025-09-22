@@ -1,23 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import '../../../core/app_export.dart';
 import '../../../theme/app_theme.dart';
 
-class ContentInfoWidget extends StatelessWidget {
+class ContentInfoWidget extends StatefulWidget {
   final Map<String, dynamic> contentData;
+  final List<Widget> extraDetails;
 
   const ContentInfoWidget({
-    super.key,
+    Key? key,
     required this.contentData,
-  });
+    this.extraDetails = const [],
+  }) : super(key: key);
+
+  @override
+  State<ContentInfoWidget> createState() => _ContentInfoWidgetState();
+}
+
+class _ContentInfoWidgetState extends State<ContentInfoWidget> {
+  late final List<dynamic> mediaList;
+  int _currentPage = 0;
+  late final PageController _pageController;
+  final Map<int, YoutubePlayerController> _youtubeControllers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    mediaList = widget.contentData['mediaList'] as List<dynamic>? ?? [];
+    _pageController = PageController(initialPage: _currentPage);
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _youtubeControllers.values) {
+      controller.dispose();
+    }
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  YoutubePlayerController _getYoutubeController(int index, String url) {
+    if (_youtubeControllers.containsKey(index)) {
+      return _youtubeControllers[index]!;
+    }
+    final videoId = YoutubePlayer.convertUrlToId(url) ?? '';
+    final controller = YoutubePlayerController(
+      initialVideoId: videoId,
+      flags: const YoutubePlayerFlags(
+        autoPlay: false,
+        mute: false,
+        disableDragSeek: false,
+        loop: false,
+        isLive: false,
+        forceHD: false,
+        enableCaption: true,
+        controlsVisibleAtStart: true,
+        hideControls: false,
+        hideThumbnail: false,
+        showLiveFullscreenButton: false,
+        useHybridComposition: true,
+      ),
+    );
+    _youtubeControllers[index] = controller;
+    return controller;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final dynamic rawContentType = contentData["contentType"];
-    final String createdAtString = contentData["createdAt"] as String? ?? '';
+    final dynamic rawContentType = widget.contentData["contentType"];
+    final String createdAtString = widget.contentData["createdAt"] as String? ?? '';
     final DateTime saveDate = DateTime.tryParse(createdAtString) ?? DateTime.now();
-    final List<String>? highlights = (contentData["highlights"] is List) ? List<String>.from(contentData["highlights"]) : null;
+    final List<String>? highlights = (widget.contentData["highlights"] is List) ? List<String>.from(widget.contentData["highlights"]) : null;
+    final String? sourceUrl = widget.contentData['sourceUrl'] as String?;
 
     return Container(
       width: double.infinity,
@@ -25,9 +82,115 @@ class ContentInfoWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (mediaList.isNotEmpty) ...[
+            SizedBox(
+              height: 25.h,
+              width: double.infinity, // Ensure full width
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: mediaList.length,
+                onPageChanged: (index) {
+                  setState(() => _currentPage = index);
+                },
+                itemBuilder: (context, index) {
+                  final item = mediaList[index];
+                  if (item['type'] == 'youtube') {
+                    final url = item['url'] ?? '';
+                    final videoId = YoutubePlayer.convertUrlToId(url);
+                    if (videoId != null) {
+                      return YoutubePlayer(
+                        controller: _getYoutubeController(index, url),
+                        showVideoProgressIndicator: true,
+                        progressIndicatorColor: AppTheme.lightTheme.colorScheme.primary,
+                        bottomActions: [
+                          CurrentPosition(),
+                          ProgressBar(isExpanded: true),
+                          RemainingDuration(),
+                        ],
+                        onReady: () {},
+                      );
+                    } else {
+                      return Center(child: Text('Invalid YouTube URL'));
+                    }
+                  } else if (item['type'] == 'image') {
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(
+                        item['url'],
+                        width: double.infinity,
+                        height: 25.h,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Center(child: Icon(Icons.broken_image)),
+                      ),
+                    );
+                  } else {
+                    return SizedBox.shrink();
+                  }
+                },
+              ),
+            ),
+            SizedBox(height: 1.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                mediaList.length,
+                (index) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _currentPage == index ? Colors.black : Colors.grey[400],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 2.h),
+          ],
           Row(
             children: [
               _buildCategoryBadge(rawContentType),
+              if (sourceUrl != null && sourceUrl.isNotEmpty) ...[
+                SizedBox(width: 2.w),
+                GestureDetector(
+                  onTap: () async {
+                    if (!await launchUrl(Uri.parse(sourceUrl), mode: LaunchMode.externalApplication)) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Could not launch URL')),
+                      );
+                    }
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+                    decoration: BoxDecoration(
+                      color: AppTheme.lightTheme.colorScheme.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: AppTheme.lightTheme.colorScheme.primary,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.link,
+                          color: AppTheme.lightTheme.colorScheme.primary,
+                          size: 16,
+                        ),
+                        SizedBox(width: 1.w),
+                        Text(
+                          "Source",
+                          style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                            color: AppTheme.lightTheme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const Spacer(),
               Text(
                 _formatDate(saveDate),
@@ -39,7 +202,7 @@ class ContentInfoWidget extends StatelessWidget {
           ),
           SizedBox(height: 2.h),
           Text(
-            contentData["title"] as String,
+            widget.contentData["title"] as String,
             style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
               height: 1.2,
@@ -47,10 +210,10 @@ class ContentInfoWidget extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          if (contentData["description"] != null) ...[
+          if (widget.contentData["description"] != null) ...[
             SizedBox(height: 1.h),
             Text(
-              contentData["description"] as String,
+              widget.contentData["description"] as String,
               style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                 color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -70,6 +233,7 @@ class ContentInfoWidget extends StatelessWidget {
             SizedBox(height: 0.5.h),
             _buildHighlights(highlights),
           ],
+          if (widget.extraDetails.isNotEmpty) ...widget.extraDetails,
         ],
       ),
     );

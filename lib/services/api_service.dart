@@ -93,6 +93,17 @@ class ApiService {
     }
   }
 
+  // ==== change: fetch related content from backend ====
+  Future<List<MediaContent>> getRelatedContent(String id, {int limit = 5}) async {
+    final response = await _apiClient.get('/content/$id/related?limit=$limit', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+      return data.map((e) => MediaContent.fromJson(e as Map<String, dynamic>)).toList();
+    } else {
+      throw Exception('Failed to load related content: ${response.body}');
+    }
+  }
+
   Future<MediaContent> updateMediaContent(String id, Map<String, dynamic> mediaContentRequest) async {
     final response = await _apiClient.put(
       '/content/$id',

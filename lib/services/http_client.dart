@@ -42,8 +42,16 @@ class ApiClient {
     if (isAuthenticated) {
       final token = await _storage.read(key: 'auth_token');
       if (token == null) {
-        GlobalAuthHandler.handleAuthFailure();
-        throw Exception('Attempted to make an authenticated request without a token.');
+        try {
+          await _authService.attemptRefresh();
+          final newToken = await _storage.read(key: 'auth_token');
+          if (newToken == null) {
+            throw Exception('Session expired. Please log in again.');
+          }
+        } catch (e) {
+          GlobalAuthHandler.handleAuthFailure();
+          throw Exception('Session expired. Please log in again.');
+        }
       }
       headers['Authorization'] = 'Bearer $token';
     }
@@ -79,7 +87,6 @@ class ApiClient {
       final query = Uri(queryParameters: params).query;
       url += '?$query';
     }
-
     final requestBody = body is String ? body : (body != null ? jsonEncode(body) : null);
     Future<http.Response> makeRequest() async {
       final headers = await _getHeaders(isAuthenticated: isAuthenticated);

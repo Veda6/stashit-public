@@ -1,4 +1,4 @@
-import 'dart:async'; // Import async for StreamSubscription
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +8,7 @@ import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/services/api_service.dart';
 
 import '../../core/app_export.dart';
-import '../../data/mock_data.dart'; // We still use this for category chip names
+import '../../data/mock_data.dart';
 import './widgets/content_card_widget.dart';
 import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
@@ -27,22 +27,20 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   late TabController _tabController;
   late StreamSubscription _intentDataStreamSubscription;
 
-  // --- API & State Management ---
   final ApiService _apiService = ApiService();
-  final List<MediaContent> _contentList = []; // Holds our live data
+  final List<MediaContent> _contentList = [];
 
-  bool _isLoading = false; // For initial page load
-  bool _isLoadingMore = false; // For pagination
-  bool _hasNextPage = true; // To know when to stop fetching
+  bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _hasNextPage = true;
   int _currentPage = 0;
-  String _selectedCategory = 'All'; // Single-select for API
-  String? _errorMessage; // To display API errors
+  String _selectedCategory = 'All';
+  String? _errorMessage;
   int _currentTabIndex = 0;
 
-  // --- Mock Data (For UI Elements) ---
   bool _showNotificationBanner = true;
-  final List<String> _categories = categories; // From mock_data.dart
-  final Map<String, int> _categoryCounts = categoryCounts; // From mock_data.dart
+  final List<String> _categories = categories;
+  final Map<String, int> _categoryCounts = categoryCounts;
 
   @override
   void initState() {
@@ -50,18 +48,14 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     _tabController = TabController(length: 4, vsync: this);
     _scrollController.addListener(_onScroll);
 
-    // --- Load initial content from API ---
     _fetchContent(isRefresh: true);
 
-    // --- Sharing Intent Handler ---
-    // Handle incoming media data when the app is first launched (from cold state)
     ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
       if (value.isNotEmpty) {
         _handleSharedMedia(value);
       }
     });
 
-    // Listen for incoming media data when the app is already running (hot state)
     _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
       if (value.isNotEmpty) {
         _handleSharedMedia(value);
@@ -75,11 +69,10 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   void dispose() {
     _scrollController.dispose();
     _tabController.dispose();
-    _intentDataStreamSubscription.cancel(); // Don't forget to cancel the stream
+    _intentDataStreamSubscription.cancel();
     super.dispose();
   }
 
-  // --- Sharing Logic (Unchanged) ---
   void _handleSharedMedia(List<SharedMediaFile> sharedFiles) {
     if (sharedFiles.isEmpty) return;
 
@@ -107,14 +100,9 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     }
   }
 
-  // --- Data Fetching Logic ---
-
-  /// Core function to fetch content from the API, managing refresh and pagination.
   Future<void> _fetchContent({bool isRefresh = false}) async {
-    // Prevent duplicate fetches if one is already in progress
     if (_isLoading || _isLoadingMore) return;
 
-    // Set state for refresh (page 0) or pagination (page + 1)
     if (isRefresh) {
       setState(() {
         _isLoading = true;
@@ -124,8 +112,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
         _errorMessage = null;
       });
     } else {
-      // This is a "load more" call
-      if (!_hasNextPage) return; // No more pages to load
+      if (!_hasNextPage) return;
       setState(() {
         _isLoadingMore = true;
         _errorMessage = null;
@@ -133,10 +120,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     }
 
     try {
-      // Determine which page to fetch
       final int pageToFetch = isRefresh ? 0 : _currentPage + 1;
 
-      // Fetch data from the API
       final newItems = await _apiService.listMediaByCategory(
         _selectedCategory,
         page: pageToFetch,
@@ -144,14 +129,12 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       );
 
       setState(() {
-        // If this was a refresh, replace the list. Otherwise, add to it.
         if (isRefresh) {
           _contentList.clear();
         }
         _contentList.addAll(newItems);
         _currentPage = pageToFetch;
 
-        // If we received fewer than 10 items, we've reached the end
         if (newItems.length < 10) {
           _hasNextPage = false;
         }
@@ -160,12 +143,10 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       setState(() {
         _errorMessage = e.toString();
       });
-      // Optionally: show a SnackBar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load content: $e'), backgroundColor: Colors.red),
       );
     } finally {
-      // Always stop loading indicators
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
@@ -174,36 +155,27 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   void _onScroll() {
-    // If user is near the bottom of the list, fetch more content
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      // Schedule the fetch to run *after* the current build/layout frame is complete.
-      // This prevents the "setState() called during build" layout error.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _fetchContent();
       });
     }
   }
 
-  /// Triggered by pull-to-refresh
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
     await _fetchContent(isRefresh: true);
   }
 
-  /// Handles category chip selection (now single-select)
   void _onCategoryToggle(String category) {
-    // If the same category is tapped, do nothing
     if (_selectedCategory == category) return;
 
     setState(() {
       _selectedCategory = category;
     });
 
-    // Fetch new content for this category from page 0
     _fetchContent(isRefresh: true);
   }
-
-  // --- Navigation & Other Actions ---
 
   void _showShareMenu() {
     Navigator.pushNamed(context, AppRoutes.shareExtensionInterface);
@@ -233,12 +205,12 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     Navigator.pushNamed(context, AppRoutes.contentCategories);
   }
 
-  void _deleteContent(Map<String, dynamic> content) {
+  void _deleteContent(MediaContent content) {
     HapticFeedback.lightImpact();
     _showDeleteConfirmation(content);
   }
 
-  void _showDeleteConfirmation(Map<String, dynamic> content) {
+  void _showDeleteConfirmation(MediaContent content) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -250,7 +222,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             ),
           ),
           content: Text(
-            'Are you sure you want to delete "${content['title']}"? This action cannot be undone.',
+            'Are you sure you want to delete "${content.title ?? ''}"? This action cannot be undone.',
             style: AppTheme.lightTheme.textTheme.bodyMedium,
           ),
           actions: [
@@ -264,9 +236,24 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
               ),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop();
-                // TODO: Implement actual API delete logic here
+                setState(() {
+                  _contentList.removeWhere((item) => item.id == content.id);
+                });
+                try {
+                  await _apiService.deleteMediaContent(content.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Content deleted'), backgroundColor: Colors.green),
+                  );
+                } catch (e) {
+                  setState(() {
+                    _errorMessage = e.toString();
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to delete: $e'), backgroundColor: Colors.red),
+                  );
+                }
               },
               child: Text(
                 'Delete',
@@ -284,8 +271,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       },
     );
   }
-
-  // --- Build Methods ---
 
   @override
   Widget build(BuildContext context) {
@@ -406,13 +391,12 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     return FilterChipsWidget(
       categories: _categories,
       categoryCounts: _categoryCounts,
-      selectedCategories: [_selectedCategory], // Pass the single string in a list
+      selectedCategories: [_selectedCategory],
       onCategoryToggle: _onCategoryToggle,
     );
   }
 
   Widget _buildContent() {
-    // Show skeleton loaders for the initial fetch
     if (_isLoading) {
       return ListView.builder(
         itemCount: 3,
@@ -420,7 +404,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       );
     }
 
-    // Show error message if API call failed
     if (_errorMessage != null && _contentList.isEmpty) {
       return Center(
         child: Padding(
@@ -444,7 +427,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       );
     }
 
-    // Show Empty State widget if list is empty (after loading)
     if (_contentList.isEmpty) {
       return EmptyStateWidget(
         onStartSaving: _showShareMenu,
@@ -454,14 +436,12 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       );
     }
 
-    // Show the list of content
     return RefreshIndicator(
       onRefresh: _onRefresh,
       color: AppTheme.lightTheme.colorScheme.primary,
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
-          // Notification banner (can be removed if not needed)
           if (_showNotificationBanner)
             SliverToBoxAdapter(
               child: NotificationBannerWidget(
@@ -476,38 +456,25 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                 },
               ),
             ),
-
-          // Content list
           SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) {
-                // Check if this index is the "load more" spinner
                 if (index == _contentList.length) {
-                  // We already checked _hasNextPage in _onScroll,
-                  // but this ensures we don't build if we hit the end.
                   return _hasNextPage ? const SkeletonCardWidget() : const SizedBox.shrink();
                 }
-
-                // This is a regular content item
                 final contentModel = _contentList[index];
-                // Convert the API model to the Map the widget expects
-                final contentMap = contentModel.toJson();
-
                 return ContentCardWidget(
                   content: contentModel,
                   onTap: () => _navigateToContentDetail(contentModel),
-                  onShare: () => _shareContent(contentMap),
-                  onArchive: () => _archiveContent(contentMap),
-                  onRecategorize: () => _recategorizeContent(contentMap),
-                  onDelete: () => _deleteContent(contentMap),
+                  onShare: () => _shareContent(contentModel.toJson()),
+                  onArchive: () => _archiveContent(contentModel.toJson()),
+                  onRecategorize: () => _recategorizeContent(contentModel.toJson()),
+                  onDelete: () => _deleteContent(contentModel),
                 );
               },
-              // Build list + 1 item for the loader if there is a next page
               childCount: _contentList.length + (_isLoadingMore && _hasNextPage ? 1 : 0),
             ),
           ),
-
-          // Bottom padding
           SliverToBoxAdapter(
             child: SizedBox(height: 10.h),
           ),
@@ -517,79 +484,80 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   }
 
   Widget _buildBottomNavigation() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.lightTheme.scaffoldBackgroundColor,
-        border: Border(
-          top: BorderSide(
-            color: AppTheme.getBorderColor(true),
-            width: 1,
+    return SafeArea(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.lightTheme.scaffoldBackgroundColor,
+          border: Border(
+            top: BorderSide(
+              color: AppTheme.getBorderColor(true),
+              width: 1,
+            ),
           ),
         ),
-      ),
-      child: TabBar(
-        controller: _tabController,
-        onTap: (index) {
-          if (_currentTabIndex == index && index == 0) {
-            _scrollController.animateTo(
-              0,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-            );
-            return;
-          }
-          setState(() => _currentTabIndex = index);
-          if (index == 0) {
-            // Already on home, do nothing or refresh
-          } else if (index == 1) {
-            Navigator.pushReplacementNamed(context, AppRoutes.contentCategories);
-          } else if (index == 2) {
-            Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
-          } else if (index == 3) {
-            Navigator.pushReplacementNamed(context, AppRoutes.profileAndSettings);
-          }
-        },
-        tabs: [
-          Tab(
-            icon: CustomIconWidget(
-              iconName: 'home',
-              color: _currentTabIndex == 0 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-              size: 24,
+        child: TabBar(
+          controller: _tabController,
+          onTap: (index) {
+            if (_currentTabIndex == index && index == 0) {
+              _scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              );
+              return;
+            }
+            setState(() => _currentTabIndex = index);
+            if (index == 0) {
+            } else if (index == 1) {
+              Navigator.pushReplacementNamed(context, AppRoutes.contentCategories);
+            } else if (index == 2) {
+              Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
+            } else if (index == 3) {
+              Navigator.pushReplacementNamed(context, AppRoutes.profileAndSettings);
+            }
+          },
+          tabs: [
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'home',
+                color: _currentTabIndex == 0 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Home',
             ),
-            text: 'Home',
-          ),
-          Tab(
-            icon: CustomIconWidget(
-              iconName: 'category',
-              color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-              size: 24,
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'category',
+                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Categories',
             ),
-            text: 'Categories',
-          ),
-          Tab(
-            icon: CustomIconWidget(
-              iconName: 'search',
-              color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-              size: 24,
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'search',
+                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Search',
             ),
-            text: 'Search',
-          ),
-          Tab(
-            icon: CustomIconWidget(
-              iconName: 'person',
-              color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-              size: 24,
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'person',
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Profile',
             ),
-            text: 'Profile',
+          ],
+          labelColor: AppTheme.lightTheme.colorScheme.primary,
+          unselectedLabelColor: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+          indicatorColor: AppTheme.lightTheme.colorScheme.primary,
+          labelStyle: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w600,
           ),
-        ],
-        labelColor: AppTheme.lightTheme.colorScheme.primary,
-        unselectedLabelColor: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-        indicatorColor: AppTheme.lightTheme.colorScheme.primary,
-        labelStyle: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w600,
+          unselectedLabelStyle: AppTheme.lightTheme.textTheme.labelSmall,
         ),
-        unselectedLabelStyle: AppTheme.lightTheme.textTheme.labelSmall,
       ),
     );
   }

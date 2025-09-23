@@ -38,38 +38,29 @@ class FilterChipsWidget extends StatelessWidget {
                 children: [
                   CustomIconWidget(
                     iconName: _getCategoryIcon(category),
-                    color: isSelected
-                        ? Colors.white
-                        : AppTheme.lightTheme.colorScheme.primary,
+                    color: isSelected ? Colors.white : AppTheme.lightTheme.colorScheme.primary,
                     size: 16,
                   ),
                   SizedBox(width: 1.w),
                   Text(category),
-                  if (count > 0) ...[
-                    SizedBox(width: 1.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 1.5.w, vertical: 0.2.h),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.white.withValues(alpha: 0.3)
-                            : AppTheme.lightTheme.colorScheme.primary
-                                .withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        count.toString(),
-                        style:
-                            AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-                          color: isSelected
-                              ? Colors.white
-                              : AppTheme.lightTheme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10.sp,
-                        ),
-                      ),
-                    ),
-                  ],
+                  // if (count > 0) ...[
+                  //   SizedBox(width: 1.w),
+                  //   Container(
+                  //     padding: EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 0.8.h),
+                  //     decoration: BoxDecoration(
+                  //       color: isSelected ? Colors.white.withValues(alpha: 0.3) : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+                  //       borderRadius: BorderRadius.circular(10),
+                  //     ),
+                  //     child: Text(
+                  //       count.toString(),
+                  //       style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                  //         color: isSelected ? Colors.white : AppTheme.lightTheme.colorScheme.primary,
+                  //         fontWeight: FontWeight.w600,
+                  //         fontSize: 10.sp,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ],
                 ],
               ),
               selected: isSelected,
@@ -78,15 +69,12 @@ class FilterChipsWidget extends StatelessWidget {
               selectedColor: AppTheme.lightTheme.colorScheme.primary,
               checkmarkColor: Colors.white,
               labelStyle: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                color: isSelected
-                    ? Colors.white
-                    : AppTheme.lightTheme.colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.white : AppTheme.lightTheme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                fontSize: 14.5.sp,
               ),
               side: BorderSide(
-                color: isSelected
-                    ? AppTheme.lightTheme.colorScheme.primary
-                    : AppTheme.getBorderColor(true),
+                color: isSelected ? AppTheme.lightTheme.colorScheme.primary : AppTheme.getBorderColor(true),
                 width: 1,
               ),
               shape: RoundedRectangleBorder(

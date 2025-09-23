@@ -71,7 +71,6 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
     // Add more theme colors as needed
   ];
 
-
   String getThumbnailForCategory(String name) {
     // Handle special cases where file names don’t follow simple TitleCase
     const specialCases = {
@@ -87,11 +86,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
 
     // Generic: convert to TitleCase and remove spaces/hyphens
     String toTitleCase(String text) {
-      return text
-          .split(RegExp(r'[\s-]+'))
-          .map((word) =>
-      word.isEmpty ? '' : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
-          .join();
+      return text.split(RegExp(r'[\s-]+')).map((word) => word.isEmpty ? '' : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}').join();
     }
 
     final fileName = toTitleCase(name);
@@ -124,7 +119,6 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
       });
     }
   }
-
 
   @override
   void dispose() {
@@ -580,7 +574,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                             return CategoryCardWidget(
                               title: categoryName,
                               itemCount: stat.count,
-                              thumbnailUrl: 'assets/images/${categoryName}.png',
+                              thumbnailUrl: 'assets/categories/${categoryName}.png',
                               categoryColor: stat.categoryColor,
                               recentItems: stat.recentTitles,
                               onTap: () => _onCategoryTap(categoryName),
@@ -601,7 +595,7 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                               child: CategoryCardWidget(
                                 title: categoryName,
                                 itemCount: stat.count,
-                            thumbnailUrl: stat.thumbnailUrl ?? '',
+                                thumbnailUrl: stat.thumbnailUrl ?? '',
                                 categoryColor: stat.categoryColor,
                                 recentItems: stat.recentTitles,
                                 onTap: () => _onCategoryTap(categoryName),

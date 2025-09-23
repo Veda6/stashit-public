@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sizer/sizer.dart';
+import 'package:smartsave/presentation/content_detail_view/widgets/recipe_metadata_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_export.dart';
-import '../../data/mock_data.dart';
 import '../../models/media_content.dart';
+import '../../services/api_service.dart';
 import './widgets/action_buttons_widget.dart';
 import './widgets/content_info_widget.dart';
 import './widgets/enriched_metadata_widget.dart';
@@ -15,21 +17,41 @@ import './widgets/tags_section_widget.dart';
 
 class ContentDetailView extends StatefulWidget {
   final MediaContent content;
+
   const ContentDetailView({super.key, required this.content});
+
   @override
   State<ContentDetailView> createState() => _ContentDetailViewState();
 }
 
 class _ContentDetailViewState extends State<ContentDetailView> {
   late Map<String, dynamic> contentData;
-  late List<Map<String, dynamic>> relatedContent;
+  late List<MediaContent> relatedContent;
   bool _showRecategorizeModal = false;
+  bool _isDeleting = false; // CHANGE: Track deletion state
+
+  final ApiService _apiService = ApiService();
 
   @override
   void initState() {
     super.initState();
     contentData = _convertMediaContentToUiMap(widget.content);
-    relatedContent = getRelatedContent();
+    relatedContent = [];
+    _fetchRelatedContent();
+  }
+
+  Future<void> _fetchRelatedContent() async {
+    try {
+      final result = await _apiService.getRelatedContent(widget.content.id, limit: 5);
+      setState(() {
+        relatedContent = result;
+      });
+    } catch (e) {
+      setState(() {
+        relatedContent = [];
+      });
+      Fluttertoast.showToast(msg: "Failed to load related content");
+    }
   }
 
   Map<String, dynamic> _convertMediaContentToUiMap(MediaContent content) {
@@ -38,17 +60,18 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       "id": content.id,
       "title": content.title ?? 'Untitled',
       "description": content.description ?? '',
-      "thumbnail": content.imageUrl ?? '', // Use "thumbnail" key
-      "type": isVideo ? "video" : "image", // Add "type" key
+      "thumbnail": content.imageUrl ?? '',
+      "type": isVideo ? "video" : "image",
       "imageUrl": content.imageUrl ?? '',
+      "mapUrl": content.mapUrl ?? '',
       "videoUrl": content.videoUrl ?? '',
-      "category": content.contentType ?? 'Miscellaneous',
-      "categories": content.categories ?? [], // The full list
+      "contentType": content.contentType?.name ?? 'OTHER',
+      "categories": content.categories ?? [],
       "tags": content.tags ?? [],
       "sourceUrl": content.sourceUrl,
       "createdAt": content.createdAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
       "metadata": content.metadata ?? <String, dynamic>{},
-      "notes": '', // Map metaDataText to 'notes'
+      "notes": content.personalMessage ?? '',
     };
   }
 
@@ -84,30 +107,30 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               width: 12.w,
               height: 0.5.h,
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             SizedBox(height: 3.h),
-            _buildBottomSheetOption(
-              icon: 'category',
-              title: 'Recategorize',
-              subtitle: 'Change content category',
-              onTap: () {
-                Navigator.pop(context);
-                _showRecategorizeModal = true;
-                _showRecategorizeBottomSheet();
-              },
-            ),
-            _buildBottomSheetOption(
-              icon: 'archive',
-              title: 'Archive',
-              subtitle: 'Move to archived items',
-              onTap: () {
-                Navigator.pop(context);
-                _handleArchive();
-              },
-            ),
+            // _buildBottomSheetOption(
+            //   icon: 'category',
+            //   title: 'Recategorize',
+            //   subtitle: 'Change content category',
+            //   onTap: () {
+            //     Navigator.pop(context);
+            //     _showRecategorizeModal = true;
+            //     _showRecategorizeBottomSheet();
+            //   },
+            // ),
+            // _buildBottomSheetOption(
+            //   icon: 'archive',
+            //   title: 'Archive',
+            //   subtitle: 'Move to archived items',
+            //   onTap: () {
+            //     Navigator.pop(context);
+            //     _handleArchive();
+            //   },
+            // ),
             _buildBottomSheetOption(
               icon: 'delete',
               title: 'Delete',
@@ -145,7 +168,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               height: 0.5.h,
               margin: EdgeInsets.only(bottom: 3.h),
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -176,7 +199,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
         width: 10.w,
         height: 5.h,
         decoration: BoxDecoration(
-          color: isDestructive ? AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.1) : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+          color: isDestructive ? AppTheme.lightTheme.colorScheme.error.withOpacity(0.1) : AppTheme.lightTheme.colorScheme.primary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
@@ -212,7 +235,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
         width: 10.w,
         height: 5.h,
         decoration: BoxDecoration(
-          color: _getCategoryColor(category).withValues(alpha: 0.1),
+          color: _getCategoryColor(category).withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
@@ -292,6 +315,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     );
   }
 
+  // CHANGE: Update _handleDelete to call API and show loading
   void _handleDelete() {
     showDialog(
       context: context,
@@ -304,14 +328,34 @@ class _ContentDetailViewState extends State<ContentDetailView> {
             child: const Text("Cancel"),
           ),
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-              Fluttertoast.showToast(
-                msg: "Content deleted successfully",
-                toastLength: Toast.LENGTH_SHORT,
-                gravity: ToastGravity.BOTTOM,
-              );
+            onPressed: () async {
+              Navigator.pop(context); // Close dialog
+              setState(() {
+                _isDeleting = true; // Show loading
+              });
+              try {
+                await _apiService.deleteMediaContent(contentData["id"]); // CHANGE: Call delete API
+                setState(() {
+                  _isDeleting = false;
+                });
+                if (mounted) {
+                  Navigator.pop(context); // Pop detail view
+                  Fluttertoast.showToast(
+                    msg: "Content deleted successfully",
+                    toastLength: Toast.LENGTH_SHORT,
+                    gravity: ToastGravity.BOTTOM,
+                  );
+                }
+              } catch (e) {
+                setState(() {
+                  _isDeleting = false;
+                });
+                Fluttertoast.showToast(
+                  msg: "Failed to delete content",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              }
             },
             style: TextButton.styleFrom(
               foregroundColor: AppTheme.lightTheme.colorScheme.error,
@@ -323,65 +367,107 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     );
   }
 
-  void _handlePrimaryAction() {
-    final category = contentData["category"] as String;
-    switch (category.toLowerCase()) {
+  void _handlePrimaryAction() async {
+    final contentType = contentData["contentType"]?.toString().split('.').last.toLowerCase() ?? '';
+    switch (contentType) {
       case 'travel':
-        Fluttertoast.showToast(
-          msg: "Opening directions to ${contentData["metadata"][0]["address"]}",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
+      case 'events':
+        final mapUrl = contentData["mapUrl"] as String?;
+        if (mapUrl != null && mapUrl.isNotEmpty) {
+          final uri = Uri.parse(mapUrl);
+          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            Fluttertoast.showToast(msg: "Could not open map URL");
+          }
+        } else {
+          Fluttertoast.showToast(msg: "No map URL available for this content");
+        }
         break;
       case 'food':
-        Fluttertoast.showToast(
-          msg: "Opening reservation system",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-        break;
-      case 'events':
-        Fluttertoast.showToast(
-          msg: "Redirecting to ticket purchase",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
+        final metadata = contentData['metadata'] as Map<String, dynamic>?;
+        final phone = metadata?['phone']?.toString();
+        if (phone != null && phone.isNotEmpty) {
+          final uri = Uri.parse('tel:$phone');
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri);
+          } else {
+            Fluttertoast.showToast(msg: "Could not initiate call");
+          }
+        } else {
+          Fluttertoast.showToast(msg: "No phone number available for this restaurant");
+        }
         break;
       default:
-        Fluttertoast.showToast(
-          msg: "Opening content link",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
+        final sourceUrl = contentData['sourceUrl'] as String?;
+        if (sourceUrl != null && sourceUrl.isNotEmpty) {
+          final uri = Uri.parse(sourceUrl);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } else {
+            Fluttertoast.showToast(msg: "Could not open link");
+          }
+        } else {
+          Fluttertoast.showToast(msg: "No link available for this content");
+        }
     }
   }
 
-  void _handleSecondaryAction() {
-    Fluttertoast.showToast(
-      msg: "Secondary action performed",
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
-    );
+  void _handleSecondaryAction() async {
+    final contentType = contentData["contentType"]?.toString().split('.').last.toLowerCase() ?? '';
+    if (contentType == 'food') {
+      final mapUrl = contentData["mapUrl"] as String?;
+      if (mapUrl != null && mapUrl.isNotEmpty) {
+        final uri = Uri.parse(mapUrl);
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          Fluttertoast.showToast(msg: "Could not open Google Maps");
+        }
+      } else {
+        Fluttertoast.showToast(msg: "No map URL available for this content");
+      }
+    } else {
+      Fluttertoast.showToast(
+        msg: "Secondary action performed",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+      );
+    }
   }
 
-  void _handleTagsChanged(List<String> newTags) {
+  void _handleTagsChanged(List<String> newTags) async {
     setState(() {
       contentData["tags"] = newTags;
     });
+    try {
+      await _apiService.updateMediaContent(contentData["id"], {"tags": newTags});
+      Fluttertoast.showToast(msg: "Tags updated successfully");
+    } catch (e) {
+      Fluttertoast.showToast(msg: "Failed to update tags");
+    }
   }
 
-  void _handleNoteChanged(String newNote) {
+  void _handleNoteChanged(String newNote) async {
     setState(() {
       contentData["notes"] = newNote;
     });
+    try {
+      await _apiService.updateMediaContent(contentData["id"], {"personalMessage": newNote});
+      Fluttertoast.showToast(msg: "Personal message updated");
+    } catch (e) {
+      Fluttertoast.showToast(msg: "Failed to update personal message");
+    }
   }
 
-  void _handleRelatedContentTap(Map<String, dynamic> content) {
-    Fluttertoast.showToast(
-      msg: "Opening: ${content["title"]}",
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
+  void _handleRelatedContentTap(MediaContent content) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ContentDetailView(content: content),
+      ),
     );
+    // Fluttertoast.showToast(
+    //   msg: "Opening: ${content.title ?? 'Untitled'}",
+    //   toastLength: Toast.LENGTH_SHORT,
+    //   gravity: ToastGravity.BOTTOM,
+    // );
   }
 
   void _showRemindMeOptions() {
@@ -402,7 +488,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               height: 0.5.h,
               margin: EdgeInsets.only(bottom: 3.h),
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+                color: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -429,14 +515,14 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                 _scheduleReminder("tomorrow");
               },
             ),
-            _buildRemindOption(
-              icon: 'location_on',
-              title: 'When I\'m near this location',
-              onTap: () {
-                Navigator.pop(context);
-                _scheduleReminder("location-based");
-              },
-            ),
+            // _buildRemindOption(
+            //   icon: 'location_on',
+            //   title: 'When I\'m near this location',
+            //   onTap: () {
+            //     Navigator.pop(context);
+            //     _scheduleReminder("location-based");
+            //   },
+            // ),
             _buildRemindOption(
               icon: 'date_range',
               title: 'Custom date & time',
@@ -462,7 +548,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
         width: 10.w,
         height: 5.h,
         decoration: BoxDecoration(
-          color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+          color: AppTheme.lightTheme.colorScheme.primary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
@@ -522,127 +608,161 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     });
   }
 
+  bool _isYouTubeUrl(String url) {
+    return url.contains('youtube.com') || url.contains('youtu.be');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppTheme.lightTheme.colorScheme.surface,
-        elevation: 4,
-        leading: IconButton(
-          icon: CustomIconWidget(
-            iconName: 'arrow_back',
-            color: AppTheme.lightTheme.colorScheme.onSurface,
-            size: 24,
+    final String imageUrl = contentData['imageUrl'] ?? '';
+    final String? youtubeUrl = (contentData['sourceUrl'] != null && _isYouTubeUrl(contentData['sourceUrl'])) ? contentData['sourceUrl'] : null;
+
+    // Extract recipe metadata if contentType is RECIPE
+    final isRecipe = contentData['contentType']?.toString().toUpperCase() == 'RECIPE';
+    final metadata = contentData['metadata'] as Map<String, dynamic>? ?? {};
+    final ingredients = List<Map<String, dynamic>>.from(metadata['ingredients'] ?? []);
+    final instructions = List<Map<String, dynamic>>.from(metadata['instructions'] ?? []);
+
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
+          appBar: AppBar(
+            backgroundColor: AppTheme.lightTheme.colorScheme.surface,
+            elevation: 4,
+            leading: IconButton(
+              icon: CustomIconWidget(
+                iconName: 'arrow_back',
+                color: AppTheme.lightTheme.colorScheme.onSurface,
+                size: 24,
+              ),
+              onPressed: _handleBackPressed,
+            ),
+            title: Text(
+              contentData["title"],
+              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                color: AppTheme.lightTheme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            actions: [
+              IconButton(
+                icon: CustomIconWidget(
+                  iconName: 'share',
+                  color: AppTheme.lightTheme.colorScheme.onSurface,
+                  size: 24,
+                ),
+                onPressed: _handleSharePressed,
+              ),
+              IconButton(
+                icon: CustomIconWidget(
+                  iconName: 'more_vert',
+                  color: AppTheme.lightTheme.colorScheme.onSurface,
+                  size: 24,
+                ),
+                onPressed: _handleMenuPressed,
+              ),
+            ],
           ),
-          onPressed: _handleBackPressed,
-        ),
-        title: Text(
-          contentData["title"],
-          style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-            color: AppTheme.lightTheme.colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 2.0.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w),
+                  child: HeroSectionWidget(
+                    imageUrl: imageUrl,
+                    youtubeUrl: youtubeUrl,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                ContentInfoWidget(
+                  contentData: contentData,
+                ),
+                EnrichedMetadataWidget(
+                  contentData: contentData,
+                  metadata: contentData["metadata"],
+                  onMapPressed: () {
+                    Fluttertoast.showToast(
+                      msg: "Opening Google Maps",
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                    );
+                  },
+                  onMenuPressed: () {
+                    Fluttertoast.showToast(
+                      msg: "Opening menu link",
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                    );
+                  },
+                  onTicketPressed: () {
+                    Fluttertoast.showToast(
+                      msg: "Opening ticket purchase",
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                    );
+                  },
+                  onCalendarPressed: () {
+                    Fluttertoast.showToast(
+                      msg: "Adding to calendar",
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                    );
+                  },
+                ),
+                if (isRecipe && (ingredients.isNotEmpty || instructions.isNotEmpty)) ...[
+                  RecipeMetadataWidget(
+                    ingredients: ingredients,
+                    instructions: instructions,
+                  ),
+                ],
+                SizedBox(height: 1.h),
+                ActionButtonsWidget(
+                  contentData: contentData,
+                  onPrimaryAction: _handlePrimaryAction,
+                  onSecondaryAction: _handleSecondaryAction,
+                ),
+                TagsSectionWidget(
+                  tags: (contentData["tags"] as List).cast<String>(),
+                  onTagsChanged: _handleTagsChanged,
+                  contentId: contentData["id"],
+                ),
+                SizedBox(height: 2.h),
+                NotesSectionWidget(
+                  initialNote: contentData["notes"] as String?,
+                  onNoteChanged: _handleNoteChanged,
+                ),
+                SizedBox(height: 3.h),
+                RelatedContentWidget(
+                  relatedContent: relatedContent,
+                  onContentTap: _handleRelatedContentTap,
+                ),
+                SizedBox(height: 10.h),
+              ],
+            ),
           ),
-        ),
-        actions: [
-          IconButton(
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _showRemindMeOptions,
+            backgroundColor: AppTheme.lightTheme.colorScheme.primary,
+            foregroundColor: Colors.white,
             icon: CustomIconWidget(
-              iconName: 'share',
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-              size: 24,
+              iconName: 'notifications',
+              color: Colors.white,
+              size: 20,
             ),
-            onPressed: _handleSharePressed,
+            label: const Text("Remind Me"),
           ),
-          IconButton(
-            icon: CustomIconWidget(
-              iconName: 'more_vert',
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-              size: 24,
+        ),
+        if (_isDeleting)
+          Container(
+            color: Colors.black.withOpacity(0.3),
+            child: const Center(
+              child: CircularProgressIndicator(),
             ),
-            onPressed: _handleMenuPressed,
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 2.0.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4.w),
-              child: HeroSectionWidget(contentData: contentData),
-            ),
-            SizedBox(height: 2.h),
-            ContentInfoWidget(contentData: contentData),
-            SizedBox(height: 2.h),
-            EnrichedMetadataWidget(
-              contentData: contentData,
-              metadata: contentData["metadata"],
-              onMapPressed: () {
-                Fluttertoast.showToast(
-                  msg: "Opening Google Maps",
-                  toastLength: Toast.LENGTH_SHORT,
-                  gravity: ToastGravity.BOTTOM,
-                );
-              },
-              onMenuPressed: () {
-                Fluttertoast.showToast(
-                  msg: "Opening menu link",
-                  toastLength: Toast.LENGTH_SHORT,
-                  gravity: ToastGravity.BOTTOM,
-                );
-              },
-              onTicketPressed: () {
-                Fluttertoast.showToast(
-                  msg: "Opening ticket purchase",
-                  toastLength: Toast.LENGTH_SHORT,
-                  gravity: ToastGravity.BOTTOM,
-                );
-              },
-              onCalendarPressed: () {
-                Fluttertoast.showToast(
-                  msg: "Adding to calendar",
-                  toastLength: Toast.LENGTH_SHORT,
-                  gravity: ToastGravity.BOTTOM,
-                );
-              },
-            ),
-            SizedBox(height: 2.h),
-            ActionButtonsWidget(
-              contentData: contentData,
-              onPrimaryAction: _handlePrimaryAction,
-              onSecondaryAction: _handleSecondaryAction,
-            ),
-            SizedBox(height: 2.h),
-            TagsSectionWidget(
-              tags: (contentData["tags"] as List).cast<String>(),
-              onTagsChanged: _handleTagsChanged,
-            ),
-            SizedBox(height: 2.h),
-            NotesSectionWidget(
-              initialNote: contentData["notes"] as String?,
-              onNoteChanged: _handleNoteChanged,
-            ),
-            SizedBox(height: 3.h),
-            RelatedContentWidget(
-              relatedContent: relatedContent,
-              onContentTap: _handleRelatedContentTap,
-            ),
-            SizedBox(height: 10.h),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showRemindMeOptions,
-        backgroundColor: AppTheme.lightTheme.colorScheme.primary,
-        foregroundColor: Colors.white,
-        icon: CustomIconWidget(
-          iconName: 'notifications',
-          color: Colors.white,
-          size: 20,
-        ),
-        label: const Text("Remind Me"),
-      ),
+      ],
     );
   }
 }

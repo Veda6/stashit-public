@@ -15,30 +15,26 @@ class ActionButtonsWidget extends StatelessWidget {
     this.onSecondaryAction,
   });
 
-  String _getCategoryString(dynamic rawCategory) {
-    if (rawCategory == null) {
-      return 'Miscellaneous';
-    }
-    // If it's already a string, just return it
+  String _getContentTypeString(dynamic rawCategory) {
+    if (rawCategory == null) return 'Miscellaneous';
+
+    // If it's already a string, just return it (capitalized)
     if (rawCategory is String) {
-      return rawCategory.isNotEmpty ? rawCategory : 'Miscellaneous';
+      final str = rawCategory.trim();
+      if (str.isEmpty) return 'Miscellaneous';
+      return str[0].toUpperCase() + str.substring(1).toLowerCase();
     }
 
-    // Handle enums (e.g., ContentType.food) by getting the last part
-    String categoryStr = rawCategory.toString().split('.').last;
-
-    if (categoryStr.isEmpty) {
-      return 'Miscellaneous';
-    }
-
-    // Capitalize the first letter (e.g., "food" -> "Food")
-    return categoryStr[0].toUpperCase() + categoryStr.substring(1);
+    // If it's an enum (like ContentType.food), get the last part
+    final String categoryStr = rawCategory.toString().split('.').last;
+    if (categoryStr.isEmpty) return 'Miscellaneous';
+    return categoryStr[0].toUpperCase() + categoryStr.substring(1).toLowerCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    final String category = _getCategoryString(contentData["category"]);
-    final actionButtons = _getActionButtons(category);
+    final String contentType = _getContentTypeString(contentData["contentType"]);
+    final actionButtons = _getActionButtons(contentType);
 
     return Container(
       width: double.infinity,
@@ -107,26 +103,26 @@ class ActionButtonsWidget extends StatelessWidget {
     );
   }
 
-  Map<String, Map<String, String>?> _getActionButtons(String category) {
-    switch (category.toLowerCase()) {
+  Map<String, Map<String, String>?> _getActionButtons(String contentType) {
+    switch (contentType.toLowerCase()) {
       case 'travel':
         return {
           "primary": {
             "icon": "directions",
-            "label": "Get Directions",
-          },
-          "secondary": {
-            "icon": "bookmark",
-            "label": "Save for Later",
-          },
+            "label": "Open Maps",
+          }
+          // "secondary": {
+          //   "icon": "bookmark",
+          //   "label": "Save for Later",
+          // },
         };
       case 'food':
         return {
-          "primary": {
-            "icon": "restaurant",
-            "label": "Make Reservation",
-          },
           "secondary": {
+            "icon": "directions",
+            "label": "Open Maps",
+          },
+          "primary": {
             "icon": "call",
             "label": "Call Restaurant",
           },
@@ -134,8 +130,8 @@ class ActionButtonsWidget extends StatelessWidget {
       case 'events':
         return {
           "primary": {
-            "icon": "confirmation_number",
-            "label": "Buy Tickets",
+            "icon": "directions",
+            "label": "Open Maps",
           },
           "secondary": {
             "icon": "share",

@@ -25,7 +25,6 @@ class ApiService {
       body: {"fileName": fileName, "contentType": mimeType},
       isAuthenticated: true,
     );
-
     if (response.statusCode == 200) {
       return GcpSignedUrlResponse.fromJson(jsonDecode(response.body));
     } else {
@@ -93,6 +92,17 @@ class ApiService {
       return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
     } else {
       throw Exception('Failed to list media by category: ${response.body}');
+    }
+  }
+
+  // ==== change: fetch related content from backend ====
+  Future<List<MediaContent>> getRelatedContent(String id, {int limit = 5}) async {
+    final response = await _apiClient.get('/content/$id/related?limit=$limit', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+      return data.map((e) => MediaContent.fromJson(e as Map<String, dynamic>)).toList();
+    } else {
+      throw Exception('Failed to load related content: ${response.body}');
     }
   }
 

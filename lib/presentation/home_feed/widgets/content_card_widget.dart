@@ -6,7 +6,6 @@ import '../../../core/app_export.dart';
 import '../../../models/media_content.dart';
 
 class ContentCardWidget extends StatelessWidget {
-  // final Map<String, dynamic> content;
   final MediaContent content;
   final VoidCallback? onTap;
   final VoidCallback? onShare;
@@ -48,22 +47,7 @@ class ContentCardWidget extends StatelessWidget {
             label: 'Share',
             borderRadius: BorderRadius.circular(12),
           ),
-          SlidableAction(
-            onPressed: (_) => onArchive?.call(),
-            backgroundColor: AppTheme.getWarningColor(true),
-            foregroundColor: Colors.white,
-            icon: Icons.archive,
-            label: 'Archive',
-            borderRadius: BorderRadius.circular(12),
-          ),
-          SlidableAction(
-            onPressed: (_) => onRecategorize?.call(),
-            backgroundColor: AppTheme.getSuccessColor(true),
-            foregroundColor: Colors.white,
-            icon: Icons.category,
-            label: 'Recategorize',
-            borderRadius: BorderRadius.circular(12),
-          ),
+          // Archive and Recategorize actions are intentionally disabled
         ],
       ),
       endActionPane: ActionPane(
@@ -88,7 +72,7 @@ class ContentCardWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: Colors.black.withOpacity(0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -165,9 +149,9 @@ class ContentCardWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
       decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.1),
+        color: badgeColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
+        border: Border.all(color: badgeColor.withOpacity(0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -202,7 +186,8 @@ class ContentCardWidget extends StatelessWidget {
     return Text(
       title,
       style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        fontSize: 17.sp,
       ),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
@@ -214,6 +199,7 @@ class ContentCardWidget extends StatelessWidget {
       description,
       style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
         color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+        fontSize: 13.sp,
       ),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
@@ -234,10 +220,9 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildTravelMetadata(Map<String, dynamic> metadata) {
-    // Safely read all values as strings.
     final location = metadata['location']?.toString() ?? '';
     final weather = metadata['weather']?.toString() ?? '';
-    final rating = metadata['rating']?.toString() ?? ''; // Read as String
+    final rating = metadata['rating']?.toString() ?? '';
 
     return Row(
       children: [
@@ -250,7 +235,7 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              location, // Already a string
+              location,
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -266,12 +251,11 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            weather, // Already a string
+            weather,
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
         if (rating.isNotEmpty && rating != "0.0" && rating != "0") ...[
-          // Check string value
           SizedBox(width: 2.w),
           CustomIconWidget(
             iconName: 'star',
@@ -280,7 +264,7 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            rating, // Display the string directly
+            rating,
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
@@ -289,7 +273,6 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildFoodMetadata(Map<String, dynamic> metadata) {
-    // Safely read all values as strings.
     final restaurant = metadata['restaurant']?.toString() ?? '';
     final rating = metadata['rating']?.toString() ?? '';
     final priceRange = metadata['priceRange']?.toString() ?? '';
@@ -305,7 +288,7 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              restaurant, // Already a string
+              restaurant,
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -321,14 +304,14 @@ class ContentCardWidget extends StatelessWidget {
           ),
           SizedBox(width: 1.w),
           Text(
-            rating, // Already a string
+            rating,
             style: AppTheme.lightTheme.textTheme.bodySmall,
           ),
         ],
         if (priceRange.isNotEmpty) ...[
           SizedBox(width: 2.w),
           Text(
-            priceRange, // Already a string
+            priceRange,
             style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: AppTheme.getSuccessColor(true),
@@ -340,11 +323,8 @@ class ContentCardWidget extends StatelessWidget {
   }
 
   Widget _buildEventMetadata(Map<String, dynamic> metadata) {
-    // Safely parse the date from a string
     final eventDateString = metadata['eventDate'] as String?;
     final eventDate = eventDateString != null ? DateTime.tryParse(eventDateString) : null;
-
-    // Safely read venue as a string
     final venue = metadata['venue']?.toString() ?? '';
 
     return Row(
@@ -373,7 +353,7 @@ class ContentCardWidget extends StatelessWidget {
           SizedBox(width: 1.w),
           Expanded(
             child: Text(
-              venue, // Already a string
+              venue,
               style: AppTheme.lightTheme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

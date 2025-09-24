@@ -30,11 +30,28 @@ class CustomImageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine the container decoration for shapes
     BoxDecoration decoration = BoxDecoration(
       shape: shape,
       borderRadius: shape == BoxShape.rectangle ? borderRadius : null,
     );
+
+    // Check for empty imageUrl and show fallback
+    if (imageUrl.isEmpty) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: decoration.copyWith(
+          color: AppTheme.lightTheme.colorScheme.surfaceVariant.withOpacity(0.5),
+        ),
+        child: Center(
+          child: CustomIconWidget(
+            iconName: 'broken_image',
+            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+            size: 24.sp,
+          ),
+        ),
+      );
+    }
 
     return CachedNetworkImage(
       imageUrl: imageUrl,
@@ -42,8 +59,6 @@ class CustomImageWidget extends StatelessWidget {
       height: height,
       fit: fit,
       alignment: alignment,
-
-      // --- Loading Placeholder ---
       placeholder: (context, url) => Container(
         width: width,
         height: height,
@@ -57,8 +72,6 @@ class CustomImageWidget extends StatelessWidget {
           ),
         ),
       ),
-
-      // --- Error Widget (This fixes your 404 crash) ---
       errorWidget: (context, url, error) => Container(
         width: width,
         height: height,
@@ -67,14 +80,12 @@ class CustomImageWidget extends StatelessWidget {
         ),
         child: Center(
           child: CustomIconWidget(
-            iconName: 'broken_image', // Make sure this icon exists
+            iconName: 'broken_image',
             color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
             size: 24.sp,
           ),
         ),
       ),
-
-      // --- Image Builder (applies shape/border) ---
       imageBuilder: (context, imageProvider) => Container(
         width: width,
         height: height,

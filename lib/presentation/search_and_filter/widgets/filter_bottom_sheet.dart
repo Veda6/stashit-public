@@ -313,7 +313,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
               onTap: () {
                 widget.onLocationChanged('Current Location', 10.0);
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
               },
             ),
             ListTile(
@@ -325,7 +327,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
               onTap: () {
                 widget.onLocationChanged('New York, NY', 25.0);
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
               },
             ),
             ListTile(
@@ -337,7 +341,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
               onTap: () {
                 widget.onLocationChanged('San Francisco, CA', 15.0);
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
               },
             ),
           ],

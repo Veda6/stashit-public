@@ -12,6 +12,8 @@ import './widgets/location_alerts_section.dart';
 import './widgets/notification_preview_section.dart';
 import './widgets/permission_status_section.dart';
 import './widgets/time_based_section.dart';
+import '../../models/update_user_request.dart';
+
 
 class SmartNotificationsSettings extends StatefulWidget {
   const SmartNotificationsSettings({super.key});
@@ -235,32 +237,32 @@ class _SmartNotificationsSettingsState
             },
           ),
 
-          AdvancedOptionsSection(
-            groupNotifications: prefs.groupNotifications,
-            selectedSound: prefs.sound,
-            vibrationEnabled: prefs.vibration,
-            onGroupingToggle: (value) {
-              setState(() {
-                prefs.groupNotifications = value;
-                _hasUnsavedChanges = true;
-              });
-            },
-            onSoundChange: (sound) {
-              setState(() {
-                prefs.sound = sound;
-                _hasUnsavedChanges = true;
-              });
-            },
-            onVibrationToggle: (value) {
-              setState(() {
-                prefs.vibration = value;
-                _hasUnsavedChanges = true;
-              });
-            },
-            onResetToDefaults: _resetToDefaults,
-          ),
+          // AdvancedOptionsSection(
+          //   groupNotifications: prefs.groupNotifications,
+          //   selectedSound: prefs.sound,
+          //   vibrationEnabled: prefs.vibration,
+          //   onGroupingToggle: (value) {
+          //     setState(() {
+          //       prefs.groupNotifications = value;
+          //       _hasUnsavedChanges = true;
+          //     });
+          //   },
+          //   onSoundChange: (sound) {
+          //     setState(() {
+          //       prefs.sound = sound;
+          //       _hasUnsavedChanges = true;
+          //     });
+          //   },
+          //   onVibrationToggle: (value) {
+          //     setState(() {
+          //       prefs.vibration = value;
+          //       _hasUnsavedChanges = true;
+          //     });
+          //   },
+          //   onResetToDefaults: _resetToDefaults,
+          // ),
 
-          SizedBox(height: 4.h),
+          // SizedBox(height: 4.h),
         ],
       ),
     );
@@ -345,39 +347,67 @@ class _SmartNotificationsSettingsState
     );
   }
 
-  void _saveSettings() {
+  void _saveSettings() async {
+    if (_notificationPrefs == null) return;
+
     setState(() {
       _hasUnsavedChanges = false;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            CustomIconWidget(
-              iconName: 'check_circle',
-              color: AppTheme.getSuccessColor(
-                  Theme.of(context).brightness == Brightness.light),
-              size: 20,
-            ),
-            SizedBox(width: 2.w),
-            Text(
-              'Settings saved successfully',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
+    try {
+      // You must get the current user fields to fill the UpdateUserRequest
+      final userJson = await _apiService.getCurrentUser();
+
+      final request = UpdateUserRequest(
+        profilePictureUrl: userJson['profilePictureUrl'] ?? '',
+        phone: userJson['phone'] ?? '',
+        locationAccess: userJson['locationAccess'] ?? false,
+        notificationsEnabled: userJson['notificationsEnabled'] ?? true,
+        cameraAccess: userJson['cameraAccess'] ?? false,
+        firstName: userJson['firstName'] ?? '',
+        lastName: userJson['lastName'] ?? '',
+        country: userJson['country'] ?? '',
+        pincode: userJson['pincode'] ?? '',
+        notificationPreferences: _notificationPrefs,
+      );
+
+      await _apiService.updateUser(request);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              CustomIconWidget(
+                iconName: 'check_circle',
+                color: AppTheme.getSuccessColor(
+                    Theme.of(context).brightness == Brightness.light),
+                size: 20,
               ),
-            ),
-          ],
+              SizedBox(width: 2.w),
+              Text(
+                'Settings saved successfully',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onInverseSurface,
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: Theme.of(context).colorScheme.inverseSurface,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.all(4.w),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
-        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(4.w),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-    );
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save preferences: $e')),
+      );
+    }
   }
+
+
   void _resetToDefaults() {
     setState(() {
       // Reset all preferences to default values

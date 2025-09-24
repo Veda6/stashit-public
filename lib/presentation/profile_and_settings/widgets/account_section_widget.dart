@@ -3,11 +3,18 @@ import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
 import '../../../models/user_profile.dart';
+import '../../../services/api_service.dart';
+import './edit_profile_page.dart';
 
 class AccountSectionWidget extends StatelessWidget {
   final UserProfile userProfile;
+  final ValueChanged<UserProfile> onProfileUpdated;
 
-  const AccountSectionWidget({Key? key, required this.userProfile}) : super(key: key);
+  const AccountSectionWidget({
+    Key? key,
+    required this.userProfile,
+    required this.onProfileUpdated,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -41,20 +48,6 @@ class AccountSectionWidget extends StatelessWidget {
             'Edit Profile',
             'person',
                 () => _handleEditProfile(context),
-          ),
-          _buildDivider(),
-          _buildAccountItem(
-            context,
-            'Email Preferences',
-            'email',
-                () => _handleEmailPreferences(context),
-          ),
-          _buildDivider(),
-          _buildAccountItem(
-            context,
-            'Export Data',
-            'download',
-                () => _handleExportData(context),
           ),
         ],
       ),
@@ -97,28 +90,24 @@ class AccountSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4.w),
-      child: const Divider(height: 1),
-    );
-  }
 
-  void _handleEditProfile(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Edit Profile feature coming soon')),
-    );
-  }
 
-  void _handleEmailPreferences(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Email Preferences feature coming soon')),
-    );
-  }
+  void _handleEditProfile(BuildContext context) async {
+    // Fetch latest profile before editing
+    final apiService = ApiService();
+    final userJson = await apiService.getCurrentUser();
+    final latestProfile = UserProfile.fromJson(userJson);
 
-  void _handleExportData(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Data export initiated')),
+    final updatedProfile = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => EditProfilePage(userProfile: latestProfile),
+      ),
     );
+    if (updatedProfile != null && context.mounted) {
+      onProfileUpdated(updatedProfile);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully')),
+      );
+    }
   }
 }

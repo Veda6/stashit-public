@@ -1,9 +1,16 @@
+import 'dart:io';
 import 'dart:convert';
 import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/models/notification_preferences.dart';
 import 'package:smartsave/models/content-processing-request.dart';
 import 'package:smartsave/models/url_accessibility_response.dart';
 import 'package:smartsave/services/http_client.dart';
+import 'package:smartsave/models/update_user_request.dart';
+import 'package:http/http.dart' as http;
+import 'package:smartsave/models/user_profile.dart';
+
+
+import '../models/profile_stats_response.dart';
 
 import '../models/category_stats_response.dart';
 
@@ -26,6 +33,19 @@ class ApiService {
       return GcpSignedUrlResponse.fromJson(jsonDecode(response.body));
     } else {
       throw Exception('Failed to check URL: ${response.body}');
+    }
+  }
+
+  Future<void> uploadProfilePicture(File imageFile) async {
+    final uri = Uri.parse('${_apiClient.baseUrl}/api/user/profile-picture');
+    final request = http.MultipartRequest('POST', uri)
+      ..headers.addAll(await _apiClient.getAuthHeaders()) // Ensure this method exists in ApiClient
+      ..files.add(await http.MultipartFile.fromPath('profilePicture', imageFile.path));
+
+    final response = await request.send();
+    if (response.statusCode != 200) {
+      final respStr = await response.stream.bytesToString();
+      throw Exception('Failed to upload profile picture: $respStr');
     }
   }
 
@@ -154,14 +174,14 @@ class ApiService {
     }
   }
 
-  Future<Map<String, dynamic>> updateUser(Map<String, dynamic> updateUserRequest) async {
+  Future<UserProfile> updateUser(UpdateUserRequest request) async {
     final response = await _apiClient.put(
-      '/user/me',
-      body: updateUserRequest,
+      '/user',
+      body: request.toJson(),
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      return UserProfile.fromJson(jsonDecode(response.body));
     } else {
       throw Exception('Failed to update user: ${response.body}');
     }
@@ -189,8 +209,10 @@ class ApiService {
 
   Future<void> updateNotificationPreferences(NotificationPreferences preferences) async {
     final response = await _apiClient.put(
-      '/user/notification-preferences',
-      body: preferences.toJson(),
+      '/user',
+      body: {
+        'notificationPreferences': preferences.toJson(),
+      },
       isAuthenticated: true,
     );
     if (response.statusCode != 200) {
@@ -212,6 +234,14 @@ class ApiService {
       return jsonDecode(response.body);
     } else {
       throw Exception('Failed to fetch metadata: ${response.body}');
+    }
+  }
+  Future<ProfileStatsResponse> getProfileStats() async {
+    final response = await _apiClient.get('/user/profile/stats', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      return ProfileStatsResponse.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to fetch profile stats: ${response.body}');
     }
   }
 }

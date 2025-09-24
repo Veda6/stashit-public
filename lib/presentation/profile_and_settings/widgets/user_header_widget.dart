@@ -10,9 +10,10 @@ class UserHeaderWidget extends StatelessWidget {
   final UserProfile userProfile;
   final String savedItemCount;
   final String categoryCount;
+  final VoidCallback? onEditProfile;
 
   const UserHeaderWidget({Key? key, required this.userProfile, required this.savedItemCount,
-    required this.categoryCount,}) : super(key: key);
+    required this.categoryCount,this.onEditProfile,}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +76,7 @@ class UserHeaderWidget extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () => _handleEditProfile(context),
+                onPressed: onEditProfile,
                 icon: CustomIconWidget(
                   iconName: 'edit',
                   color: Theme.of(context).colorScheme.primary,
@@ -84,37 +85,37 @@ class UserHeaderWidget extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 3.h),
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatCard(
-                  context,
-                  'Saved Items',
-                  savedItemCount, // Replace with actual value if available in userProfile
-                  'bookmark',
-                ),
-              ),
-              SizedBox(width: 3.w),
-              Expanded(
-                child: _buildStatCard(
-                  context,
-                  'Categories',
-                  categoryCount, // Replace with actual value if available in userProfile
-                  'category',
-                ),
-              ),
-              // SizedBox(width: 3.w),
-              // Expanded(
-              //   child: _buildStatCard(
-              //     context,
-              //     'Days Active',
-              //     '-', // Replace with actual value if available in userProfile
-              //     'calendar_today',
-               // ),
-              //),
-            ],
-          ),
+          // SizedBox(height: 3.h),
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildStatCard(
+          //         context,
+          //         'Saved Items',
+          //         savedItemCount, // Replace with actual value if available in userProfile
+          //         'bookmark',
+          //       ),
+          //     ),
+          //     SizedBox(width: 3.w),
+          //     Expanded(
+          //       child: _buildStatCard(
+          //         context,
+          //         'Categories',
+          //         categoryCount, // Replace with actual value if available in userProfile
+          //         'category',
+          //       ),
+          //     ),
+          //     // SizedBox(width: 3.w),
+          //     // Expanded(
+          //     //   child: _buildStatCard(
+          //     //     context,
+          //     //     'Days Active',
+          //     //     '-', // Replace with actual value if available in userProfile
+          //     //     'calendar_today',
+          //      // ),
+          //     //),
+          //   ],
+          // ),
         ],
       ),
     );

@@ -76,7 +76,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   }
 
   void _handleBackPressed() {
-    Navigator.pop(context);
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
   }
 
   void _handleSharePressed() {
@@ -136,7 +138,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               title: 'Delete',
               subtitle: 'Remove from saved content',
               onTap: () {
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
                 _handleDelete();
               },
               isDestructive: true,
@@ -260,7 +264,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
             )
           : null,
       onTap: () {
-        Navigator.pop(context);
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
         _handleRecategorize(category);
       },
     );
@@ -329,7 +335,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
           ),
           TextButton(
             onPressed: () async {
-              Navigator.pop(context); // Close dialog
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              } // Close dialog
               setState(() {
                 _isDeleting = true; // Show loading
               });
@@ -339,7 +347,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                   _isDeleting = false;
                 });
                 if (mounted) {
-                  Navigator.pop(context); // Pop detail view
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  } // Pop detail view
                   Fluttertoast.showToast(
                     msg: "Content deleted successfully",
                     toastLength: Toast.LENGTH_SHORT,
@@ -503,7 +513,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               icon: 'schedule',
               title: 'In 1 hour',
               onTap: () {
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
                 _scheduleReminder("1 hour");
               },
             ),
@@ -511,7 +523,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               icon: 'today',
               title: 'Tomorrow',
               onTap: () {
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
                 _scheduleReminder("tomorrow");
               },
             ),
@@ -527,7 +541,9 @@ class _ContentDetailViewState extends State<ContentDetailView> {
               icon: 'date_range',
               title: 'Custom date & time',
               onTap: () {
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
                 _showCustomReminderPicker();
               },
             ),

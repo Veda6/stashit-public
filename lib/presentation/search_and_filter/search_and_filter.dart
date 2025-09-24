@@ -4,13 +4,14 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import '../../core/app_export.dart';
-import '../../data/mock_data.dart';
 import '../../models/media_content.dart';
 import './widgets/filter_bottom_sheet.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/search_bar_widget.dart';
 import './widgets/search_results_widget.dart';
 import './widgets/sort_options_widget.dart';
+
+import 'package:smartsave/services/api_service.dart';
 
 class SearchAndFilter extends StatefulWidget {
   const SearchAndFilter({Key? key}) : super(key: key);
@@ -22,10 +23,14 @@ class SearchAndFilter extends StatefulWidget {
 class _SearchAndFilterState extends State<SearchAndFilter> {
   final TextEditingController _searchController = TextEditingController();
   final AudioRecorder _audioRecorder = AudioRecorder();
+  final ApiService _apiService = ApiService();
+
+  List<MediaContent> _results = [];
+  bool _isLoading = false;
+  String? _errorMessage;
 
   // Search state
   String _searchQuery = '';
-  bool _isSearching = false;
   bool _isRecording = false;
   List<String> _recentSearches = [
     'Italian restaurants near me',
@@ -46,18 +51,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   // Sort state
   String _selectedSort = 'relevance';
 
-  // Results state
-  List<MediaContent> _searchResults = [];
-  List<MediaContent> _allContent = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _allContent = getAllContent().map((data) => MediaContent.fromJson(data)).toList();
-    _searchResults = List.from(_allContent);
-    _searchController.addListener(_onSearchChanged);
-  }
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -65,50 +58,38 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    final query = _searchController.text;
+  void _onSearch(String query) async {
     setState(() {
+      _isLoading = true;
+      _errorMessage = null;
       _searchQuery = query;
-      _isSearching = query.isNotEmpty;
     });
 
-    if (query.isNotEmpty) {
-      _performSearch(query);
-    } else {
-      _resetSearch();
-    }
-  }
-
-  void _performSearch(String query) {
-    final filteredResults = _allContent.where((content) {
-      final titleMatch = (content.title ?? '').toLowerCase().contains(query.toLowerCase());
-      final descriptionMatch = (content.description ?? '').toLowerCase().contains(query.toLowerCase());
-      final categoryMatch = (content.categories?.join(' ') ?? '').toLowerCase().contains(query.toLowerCase());
-      final tagsMatch = (content.tags ?? []).any((tag) => (tag).toLowerCase().contains(query.toLowerCase()));
-
-      return titleMatch || descriptionMatch || categoryMatch || tagsMatch;
-    }).toList();
-
-    setState(() {
-      _searchResults = _applyFiltersAndSort(filteredResults);
-    });
-
-    // Add to recent searches if not already present
-    if (!_recentSearches.contains(query)) {
+    try {
+      final results = await _apiService.search(query);
       setState(() {
-        _recentSearches.insert(0, query);
-        if (_recentSearches.length > 10) {
-          _recentSearches.removeLast();
-        }
+        _results = _applyFiltersAndSort(results);
+      });
+
+      // Add to recent searches if not already present
+      if (!_recentSearches.contains(query)) {
+        setState(() {
+          _recentSearches.insert(0, query);
+          if (_recentSearches.length > 10) {
+            _recentSearches.removeLast();
+          }
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Search failed: $e';
+        _results = [];
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
       });
     }
-  }
-
-  void _resetSearch() {
-    setState(() {
-      _searchResults = _applyFiltersAndSort(_allContent);
-      _isSearching = false;
-    });
   }
 
   List<MediaContent> _applyFiltersAndSort(List<MediaContent> results) {
@@ -122,8 +103,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     // Apply date range filter
     if (_selectedDateRange != null) {
       filteredResults = filteredResults.where((content) {
-        final dateAdded = content.createdAt; // Use createdAt from model
-        if (dateAdded == null) return false; // Don't include items with no date
+        final dateAdded = content.createdAt;
+        if (dateAdded == null) return false;
         return dateAdded.isAfter(_selectedDateRange!.start) && dateAdded.isBefore(_selectedDateRange!.end.add(Duration(days: 1)));
       }).toList();
     }
@@ -151,7 +132,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     switch (_selectedSort) {
       case 'date_saved':
         filteredResults.sort((a, b) {
-          // Handle null dates by pushing them to the end
           final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
           final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
           return bDate.compareTo(aDate);
@@ -166,7 +146,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
         break;
       case 'relevance':
       default:
-        // Keep original order for relevance
         break;
     }
     return filteredResults;
@@ -193,18 +172,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
     setState(() {
       _activeFilters = filters;
-      // Re-run the filter and sort logic
-      final baseList = _isSearching
-          ? _allContent.where(/* re-run search */ (content) {
-              final query = _searchController.text.toLowerCase();
-              return (content.title ?? '').toLowerCase().contains(query) ||
-                  (content.description ?? '').toLowerCase().contains(query) ||
-                  (content.categories?.join(' ') ?? '').toLowerCase().contains(query) ||
-                  (content.tags ?? []).any((tag) => tag.toLowerCase().contains(query));
-            }).toList()
-          : _allContent;
-
-      _searchResults = _applyFiltersAndSort(baseList);
+      _results = _applyFiltersAndSort(_results);
     });
   }
 
@@ -216,12 +184,10 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
     try {
       if (kIsWeb) {
-        // Web implementation - simplified
         setState(() {
           _isRecording = true;
         });
 
-        // Simulate voice search on web
         await Future.delayed(Duration(seconds: 2));
 
         setState(() {
@@ -229,7 +195,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
           _searchController.text = 'Italian restaurants';
         });
       } else {
-        // Mobile implementation
         final hasPermission = await Permission.microphone.request().isGranted;
         if (!hasPermission) return;
 
@@ -240,7 +205,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
           await _audioRecorder.start(const RecordConfig(), path: 'voice_search.m4a');
 
-          // Auto-stop after 5 seconds
           await Future.delayed(Duration(seconds: 5));
           await _stopVoiceSearch();
         }
@@ -262,7 +226,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
         _isRecording = false;
       });
 
-      // Mock voice recognition result
       final voiceResults = ['travel destinations', 'food recipes', 'weekend events'];
       final randomResult = voiceResults[DateTime.now().millisecond % voiceResults.length];
 
@@ -335,6 +298,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     setState(() {
       _searchController.text = search;
     });
+    _onSearch(search);
   }
 
   void _removeFilter(String filter) {
@@ -370,7 +334,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   void _onSortChanged(String sortValue) {
     setState(() {
       _selectedSort = sortValue;
-      _searchResults = _applyFiltersAndSort(_searchResults);
+      _results = _applyFiltersAndSort(_results);
     });
   }
 
@@ -410,11 +374,18 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
           SearchBarWidget(
             controller: _searchController,
             onChanged: (value) {},
-            // Handled by listener
             onVoiceSearch: _startVoiceSearch,
             onFilterTap: _showFilterBottomSheet,
             recentSearches: _recentSearches,
             onRecentSearchTap: _onRecentSearchTap,
+            onSearchResults: (results) {
+              setState(() {
+                _results = _applyFiltersAndSort(results);
+                _isLoading = false;
+                _errorMessage = null;
+                _searchQuery = _searchController.text;
+              });
+            },
           ),
           FilterChipsWidget(
             activeFilters: _activeFilters,
@@ -422,8 +393,20 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
             onClearAll: _clearAllFilters,
           ),
           Expanded(
-            child: SearchResultsWidget(
-              results: _searchResults,
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null
+                ? Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+            )
+                : _results.isEmpty && _searchQuery.isNotEmpty
+                ? const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Text('No results found.'),
+            )
+                : SearchResultsWidget(
+              results: _results,
               searchQuery: _searchQuery,
               onContentTap: _onContentTap,
               isLoading: false,
@@ -431,11 +414,11 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
           ),
         ],
       ),
-      floatingActionButton: _searchResults.isNotEmpty
+      floatingActionButton: _results.isNotEmpty
           ? SortOptionsWidget(
-              selectedSort: _selectedSort,
-              onSortChanged: _onSortChanged,
-            )
+        selectedSort: _selectedSort,
+        onSortChanged: _onSortChanged,
+      )
           : null,
     );
   }

@@ -9,7 +9,7 @@ import 'global_navigator.dart';
 typedef RequestCallback = Future<http.Response> Function();
 
 class ApiClient {
-  final String baseUrl = "http://192.168.0.74:8080/api";
+  final String baseUrl = "http://192.168.0.118:8080/api";
   final _storage = const FlutterSecureStorage();
   final http.Client _client;
 
@@ -35,6 +35,26 @@ class ApiClient {
       }
     }
     return response;
+  }
+
+  Future<Map<String, String>> getAuthHeaders() async {
+    final token = await _storage.read(key: 'auth_token');
+    if (token == null) {
+      try {
+        await _authService.attemptRefresh();
+      } catch (e) {
+        GlobalAuthHandler.handleAuthFailure();
+        throw Exception('Session expired. Please log in again.');
+      }
+    }
+    final authToken = await _storage.read(key: 'auth_token');
+    if (authToken == null) {
+      throw Exception('Session expired. Please log in again.');
+    }
+    return {
+      'Authorization': 'Bearer $authToken',
+      // Do NOT set Content-Type here; http.MultipartRequest sets it automatically
+    };
   }
 
   Future<Map<String, String>> _getHeaders({bool isAuthenticated = false}) async {

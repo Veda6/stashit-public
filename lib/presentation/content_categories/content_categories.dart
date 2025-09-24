@@ -199,7 +199,9 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                     setState(() {
                       _sortBy = option['value'] as String;
                     });
-                    Navigator.pop(context);
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
                   },
                 )),
             SizedBox(height: 2.h),
@@ -218,19 +220,27 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
         categoryName: categoryName,
         currentColor: stat?.categoryColor ?? Colors.grey,
         onRename: () {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           _showRenameDialog(categoryName);
         },
         onChangeColor: () {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           _showColorPicker(categoryName);
         },
         onNotificationSettings: () {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
         },
         onDelete: () {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           setState(() {
             _categoryStats.remove(categoryName);
           });
@@ -271,7 +281,9 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                           );
                         }
                       });
-                      Navigator.pop(context);
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
                     },
                     child: Container(
                       width: 32,
@@ -325,7 +337,9 @@ class _ContentCategoriesState extends State<ContentCategories> with TickerProvid
                     _categoryStats[newName] = stat;
                   }
                 });
-                Navigator.pop(context);
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
               }
             },
             child: const Text('Rename'),

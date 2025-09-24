@@ -182,7 +182,9 @@ class _CreateTagBottomSheetState extends State<CreateTagBottomSheet> {
                       : () {
                           widget.onCreateTag(
                               _tagNameController.text.trim(), _selectedColor);
-                          Navigator.pop(context);
+                          if (Navigator.canPop(context)) {
+                            Navigator.pop(context);
+                          }
                         },
                   child: const Text('Create Tag'),
                 ),

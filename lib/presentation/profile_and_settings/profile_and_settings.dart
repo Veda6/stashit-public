@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
+import 'package:smartsave/services/auth_service.dart';
+
 import '../../core/app_export.dart';
-import '../../widgets/custom_icon_widget.dart';
-import './widgets/about_section_widget.dart';
-import './widgets/account_section_widget.dart';
-import './widgets/content_management_section_widget.dart';
-import './widgets/data_storage_section_widget.dart';
-import './widgets/privacy_permissions_section_widget.dart';
-import './widgets/user_header_widget.dart';
+import '../../models/profile_stats_response.dart'; // Add this import
 import '../../models/user_profile.dart';
 import '../../services/api_service.dart';
-import 'package:smartsave/services/auth_service.dart';
-import '../../models/profile_stats_response.dart'; // Add this import
+import './widgets/about_section_widget.dart';
+import './widgets/account_section_widget.dart';
+import './widgets/privacy_permissions_section_widget.dart';
+import './widgets/user_header_widget.dart';
+import 'widgets/edit_profile_page.dart';
 
 class ProfileAndSettings extends StatefulWidget {
   const ProfileAndSettings({super.key});
@@ -67,6 +66,24 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       });
     }
   }
+  Future<void> _navigateToEditProfile() async {
+    final apiService = ApiService();
+    final userJson = await apiService.getCurrentUser();
+    final latestProfile = UserProfile.fromJson(userJson);
+
+    final updatedProfile = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfilePage(userProfile: latestProfile),
+      ),
+    );
+    if (updatedProfile != null && mounted) {
+      setState(() {
+        _userProfile = updatedProfile; // Immediately update UI with new profile
+      });
+      await _fetchProfileStats(); // Optionally refresh stats if needed
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,10 +131,17 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              UserHeaderWidget(userProfile: _userProfile!, savedItemCount: _profileStats?.savedItemCount?.toString() ?? 'N/A',
-                categoryCount: _profileStats?.categoryCount?.toString() ?? 'N/A'),
+              UserHeaderWidget(
+                userProfile: _userProfile!,
+                savedItemCount: _profileStats?.savedItemCount.toString() ?? 'N/A',
+                categoryCount: _profileStats?.categoryCount.toString() ?? 'N/A',
+                onEditProfile: _navigateToEditProfile,
+              ),
               SizedBox(height: 1.h),
-              AccountSectionWidget(userProfile: _userProfile!),
+              AccountSectionWidget(
+                userProfile: _userProfile!,
+                onProfileUpdated: _handleProfileUpdated,
+              ),
               // ContentManagementSectionWidget(userProfile: _userProfile!),
               PrivacyPermissionsSectionWidget(userProfile: _userProfile!),
               // DataStorageSectionWidget(userProfile: _userProfile!),
@@ -163,6 +187,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
     );
   }
 
+  void _handleProfileUpdated(UserProfile updatedProfile) {
+    setState(() {
+      _userProfile = updatedProfile;
+    });
+    _fetchProfileStats();
+  }
+
   void _handleNotifications(BuildContext context) {
     Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
   }
@@ -182,7 +213,9 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
               _performSignOut(context);
             },
             style: ElevatedButton.styleFrom(

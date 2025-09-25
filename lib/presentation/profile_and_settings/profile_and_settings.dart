@@ -4,7 +4,7 @@ import 'package:sizer/sizer.dart';
 import 'package:smartsave/services/auth_service.dart';
 
 import '../../core/app_export.dart';
-import '../../models/profile_stats_response.dart'; // Add this import
+import '../../models/profile_stats_response.dart';
 import '../../models/user_profile.dart';
 import '../../services/api_service.dart';
 import './widgets/about_section_widget.dart';
@@ -53,6 +53,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       });
     }
   }
+
   Future<void> _fetchProfileStats() async {
     final apiService = ApiService();
     try {
@@ -66,6 +67,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       });
     }
   }
+
   Future<void> _navigateToEditProfile() async {
     final apiService = ApiService();
     final userJson = await apiService.getCurrentUser();
@@ -79,9 +81,9 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
     );
     if (updatedProfile != null && mounted) {
       setState(() {
-        _userProfile = updatedProfile; // Immediately update UI with new profile
+        _userProfile = updatedProfile;
       });
-      await _fetchProfileStats(); // Optionally refresh stats if needed
+      await _fetchProfileStats();
     }
   }
 
@@ -107,7 +109,14 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: Theme.of(context).appBarTheme.elevation,
         leading: IconButton(
-          onPressed: () => Navigator.pop(context),
+          // CHANGED: Robust back navigation logic
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
+            }
+          },
           icon: CustomIconWidget(
             iconName: 'arrow_back',
             color: Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
@@ -142,9 +151,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
                 userProfile: _userProfile!,
                 onProfileUpdated: _handleProfileUpdated,
               ),
-              // ContentManagementSectionWidget(userProfile: _userProfile!),
               PrivacyPermissionsSectionWidget(userProfile: _userProfile!),
-              // DataStorageSectionWidget(userProfile: _userProfile!),
               AboutSectionWidget(userProfile: _userProfile!),
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
@@ -201,22 +208,23 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
   void _handleSignOut(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Sign Out'),
         content: const Text(
           'Are you sure you want to sign out? You will need to sign in again to access your saved content.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              }
-              _performSignOut(context);
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              await _performSignOut(context);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
@@ -229,21 +237,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
     );
   }
 
-  void _performSignOut(BuildContext context) async {
+  Future<void> _performSignOut(BuildContext context) async {
     await Provider.of<AuthService>(context, listen: false).logout();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Signing out...'),
-        duration: Duration(seconds: 2),
-      ),
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.login,
+          (route) => false,
     );
-    await Future.delayed(const Duration(seconds: 2));
-    if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.login,
-            (route) => false,
-      );
-    }
   }
 }

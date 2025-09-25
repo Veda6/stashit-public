@@ -29,7 +29,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  // Search state
   String _searchQuery = '';
   bool _isRecording = false;
   List<String> _recentSearches = [
@@ -40,7 +39,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
     'Learning resources Flutter'
   ];
 
-  // Filter state
   List<String> _selectedCategories = [];
   DateTimeRange? _selectedDateRange;
   String? _selectedLocation;
@@ -48,7 +46,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   List<String> _selectedTags = [];
   List<String> _activeFilters = [];
 
-  // Sort state
   String _selectedSort = 'relevance';
 
   @override
@@ -71,7 +68,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
         _results = _applyFiltersAndSort(results);
       });
 
-      // Add to recent searches if not already present
       if (!_recentSearches.contains(query)) {
         setState(() {
           _recentSearches.insert(0, query);
@@ -95,12 +91,10 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   List<MediaContent> _applyFiltersAndSort(List<MediaContent> results) {
     List<MediaContent> filteredResults = List.from(results);
 
-    // Apply category filter
     if (_selectedCategories.isNotEmpty) {
       filteredResults = filteredResults.where((content) => _selectedCategories.any((cat) => content.categories?.contains(cat) ?? false)).toList();
     }
 
-    // Apply date range filter
     if (_selectedDateRange != null) {
       filteredResults = filteredResults.where((content) {
         final dateAdded = content.createdAt;
@@ -109,7 +103,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
       }).toList();
     }
 
-    // Apply location filter
     if (_selectedLocation != null) {
       filteredResults = filteredResults.where((content) {
         if (content.metadata is Map<String, dynamic>) {
@@ -120,7 +113,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
       }).toList();
     }
 
-    // Apply tags filter
     if (_selectedTags.isNotEmpty) {
       filteredResults = filteredResults.where((content) {
         final contentTags = content.tags ?? [];
@@ -128,7 +120,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
       }).toList();
     }
 
-    // Apply sorting
     switch (_selectedSort) {
       case 'date_saved':
         filteredResults.sort((a, b) {
@@ -349,12 +340,19 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
       appBar: AppBar(
         title: Text('Search & Filter'),
         leading: IconButton(
+          // CHANGED: Robust back navigation logic
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
+            }
+          },
           icon: CustomIconWidget(
             iconName: 'arrow_back',
             color: AppTheme.lightTheme.colorScheme.onSurface,
             size: 24,
           ),
-          onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(

@@ -37,6 +37,7 @@ class MediaContent {
   final DateTime? createdAt;
   final String? metaDataText;
   final GeoJsonPoint? location;
+  bool isFavorite;
 
   MediaContent({
     required this.id,
@@ -56,6 +57,7 @@ class MediaContent {
     this.createdAt,
     this.metaDataText,
     this.location,
+    this.isFavorite = false,
   });
 
   factory MediaContent.fromJson(Map<String, dynamic> json) {
@@ -68,7 +70,8 @@ class MediaContent {
       description: json['description']?.toString(),
       imageUrl: json['imageUrl']?.toString(),
       videoUrl: json['videoUrl']?.toString(),
-      categories: json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
+      categories:
+          json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
       tags: json['tags'] != null ? List<String>.from((json['tags'] as List).map((e) => e.toString())) : null,
       mapUrl: json['mapUrl']?.toString(),
       contentType: json['contentType'] != null
@@ -81,7 +84,10 @@ class MediaContent {
       createdBy: json['createdBy']?.toString(),
       createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt'].toString()) : null,
       metaDataText: json['metaDataText']?.toString(),
-      location: (json['location'] is Map<String, dynamic>) ? GeoJsonPoint.fromJson(json['location'] as Map<String, dynamic>) : null,
+      isFavorite: json['favorite'],
+      location: (json['location'] is Map<String, dynamic>)
+          ? GeoJsonPoint.fromJson(json['location'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -103,5 +109,6 @@ class MediaContent {
         'createdAt': createdAt?.toIso8601String(),
         'metaDataText': metaDataText,
         'location': location?.toJson(),
+        'isFavorite': isFavorite ?? this.isFavorite,
       };
 }

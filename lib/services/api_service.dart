@@ -35,6 +35,19 @@ class ApiService {
       throw Exception('Failed to check URL: ${response.body}');
     }
   }
+  Future<bool> toggleFavorite(String contentId) async {
+    final response = await _apiClient.post(
+      '/content/$contentId/favorite/toggle',
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      // Expecting a JSON with the new favorite status, e.g. { "isFavorite": true }
+      final data = jsonDecode(response.body);
+      return data['favorite'] as bool;
+    } else {
+      throw Exception('Failed to toggle favorite: ${response.body}');
+    }
+  }
 
   Future<void> uploadProfilePicture(File imageFile) async {
     final uri = Uri.parse('${_apiClient.baseUrl}/api/user/profile-picture');

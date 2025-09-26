@@ -9,7 +9,6 @@ import 'package:smartsave/models/update_user_request.dart';
 import 'package:http/http.dart' as http;
 import 'package:smartsave/models/user_profile.dart';
 
-
 import '../models/profile_stats_response.dart';
 
 import '../models/category_stats_response.dart';
@@ -77,7 +76,26 @@ class ApiService {
     }
   }
 
-  Future<List<MediaContent>> createMediaContent(ContentProcessingRequest contentProcessRequest) async {
+  /**
+   * CHANGED: This method now expects a 202 Accepted response and returns Future<void>.
+   * It no longer parses a list of MediaContent.
+   */
+  // Future<void> createMediaContent(ContentProcessRequest contentProcessRequest) async {
+  //   final response = await _apiClient.post(
+  //     '/content/process',
+  //     body: jsonEncode(contentProcessRequest),
+  //     isAuthenticated: true,
+  //   );
+  //   // The backend now returns 202 Accepted for asynchronous processing.
+  //   if (response.statusCode == 202) {
+  //     return; // Success, request accepted.
+  //   } else {
+  //     print('Failed to create media content: ${response.body}');
+  //     throw Exception('Failed to create media content: ${response.body}');
+  //   }
+  // }
+
+  Future<List<MediaContent>> createMediaContent(ContentProcessRequest contentProcessRequest) async {
     final response = await _apiClient.post(
       '/content/process',
       body: jsonEncode(contentProcessRequest),
@@ -236,6 +254,7 @@ class ApiService {
       throw Exception('Failed to fetch metadata: ${response.body}');
     }
   }
+
   Future<ProfileStatsResponse> getProfileStats() async {
     final response = await _apiClient.get('/user/profile/stats', isAuthenticated: true);
     if (response.statusCode == 200) {

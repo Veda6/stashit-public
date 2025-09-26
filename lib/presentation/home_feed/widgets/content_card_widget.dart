@@ -1,17 +1,20 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 import '../../../models/media_content.dart';
+import '../../../services/api_service.dart';
 
-class ContentCardWidget extends StatelessWidget {
+class ContentCardWidget extends StatefulWidget {
   final MediaContent content;
   final VoidCallback? onTap;
   final VoidCallback? onShare;
   final VoidCallback? onArchive;
   final VoidCallback? onRecategorize;
   final VoidCallback? onDelete;
+  final ValueChanged<bool>? onFavoriteChanged;
 
   const ContentCardWidget({
     Key? key,
@@ -21,10 +24,52 @@ class ContentCardWidget extends StatelessWidget {
     this.onArchive,
     this.onRecategorize,
     this.onDelete,
+    this.onFavoriteChanged,
   }) : super(key: key);
 
   @override
+  State<ContentCardWidget> createState() => _ContentCardWidgetState();
+}
+
+class _ContentCardWidgetState extends State<ContentCardWidget> {
+  late bool _isFavorite;
+  bool _isToggling = false; // To prevent multiple rapid taps
+  final ApiService _apiService = ApiService(); // Add ApiService instance
+
+  @override
+  void initState() {
+    super.initState();
+    _isFavorite = widget.content.isFavorite;
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (_isToggling) return;
+    setState(() {
+      _isToggling = true;
+    });
+    try {
+      // Call the API to toggle favorite status
+      final newStatus = await _apiService.toggleFavorite(widget.content.id);
+      setState(() {
+        _isFavorite = newStatus;
+        widget.content.isFavorite = newStatus;
+      });
+      widget.onFavoriteChanged?.call(newStatus);
+    } catch (e) {
+      // Optionally show an error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update favorite status')),
+      );
+    } finally {
+      setState(() {
+        _isToggling = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final content = widget.content;
     final categoryList = content.categories;
     final category = (categoryList != null && categoryList.isNotEmpty) ? categoryList.first.toString() : 'Miscellaneous';
 
@@ -40,21 +85,20 @@ class ContentCardWidget extends StatelessWidget {
         motion: const ScrollMotion(),
         children: [
           SlidableAction(
-            onPressed: (_) => onShare?.call(),
+            onPressed: (_) => widget.onShare?.call(),
             backgroundColor: AppTheme.lightTheme.colorScheme.primary,
             foregroundColor: Colors.white,
             icon: Icons.share,
             label: 'Share',
             borderRadius: BorderRadius.circular(12),
           ),
-          // Archive and Recategorize actions are intentionally disabled
         ],
       ),
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
         children: [
           SlidableAction(
-            onPressed: (_) => onDelete?.call(),
+            onPressed: (_) => widget.onDelete?.call(),
             backgroundColor: AppTheme.lightTheme.colorScheme.error,
             foregroundColor: Colors.white,
             icon: Icons.delete,
@@ -64,7 +108,7 @@ class ContentCardWidget extends StatelessWidget {
         ],
       ),
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Container(
           margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
           decoration: BoxDecoration(
@@ -390,8 +434,29 @@ class ContentCardWidget extends StatelessWidget {
         ),
         Row(
           children: [
+            // --- Heart button (favorite) with API integration ---
             GestureDetector(
-              onTap: onShare,
+              onTap: _toggleFavorite,
+              child: Container(
+                padding: EdgeInsets.all(1.w),
+                child: _isToggling
+                    ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+                    : Icon(
+                  _isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: _isFavorite
+                      ? AppTheme.getWarningColor(true)
+                      : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                  size: 20,
+                ),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            GestureDetector(
+              onTap: widget.onShare,
               child: Container(
                 padding: EdgeInsets.all(1.w),
                 child: CustomIconWidget(
@@ -403,7 +468,7 @@ class ContentCardWidget extends StatelessWidget {
             ),
             SizedBox(width: 2.w),
             GestureDetector(
-              onTap: onArchive,
+              onTap: widget.onArchive,
               child: Container(
                 padding: EdgeInsets.all(1.w),
                 child: CustomIconWidget(

@@ -28,14 +28,45 @@ class GeminiInputHandler {
     });
   }
 
-  Future<List<MediaContent>?> handleAndSendToGemini(String? sourceUrl, File? sourceFile) async {
-    List<MediaContent>? mediaContentList;
+  // Future<List<MediaContent>?> handleAndSendToGemini(String? sourceUrl, File? sourceFile) async {
+  //   List<MediaContent>? mediaContentList;
+  //   if ((sourceUrl == null || sourceUrl.isEmpty) && sourceFile == null) {
+  //     throw Exception('No input provided.');
+  //   }
+  //   if (sourceUrl != null) {
+  //     mediaContentList =
+  //         await _apiService.createMediaContent(new ContentProcessRequest(sourceUrl: sourceUrl, gcsFileUri: null, gcsFileMimeType: null)); // Fire and forget
+  //   } else if (sourceFile != null) {
+  //     final tempPath = await copyToTempFile(file: sourceFile, prefix: 'temp'); // Copy to temp to ensure consistent file extension
+  //     final fileBytes = await File(tempPath).readAsBytes();
+  //     final mimeType = lookupMimeType(tempPath, headerBytes: fileBytes);
+  //     if (mimeType == null || !supportedMimeTypes.contains(mimeType)) {
+  //       throw Exception('Failed to determine MIME type.');
+  //     }
+  //     String fileName = tempPath.split(Platform.pathSeparator).last;
+  //     final gcpSignedUrlResponse = await _apiService.generateUploadUrl(fileName, mimeType);
+  //     final uploadUrl = gcpSignedUrlResponse.uploadUrl;
+  //     final success = await uploadFileToSignedUrl(uploadUrl, tempPath, mimeType);
+  //     final gsFileUri = "gs://" + gcpSignedUrlResponse.objectName;
+  //     if (success) {
+  //       mediaContentList = await _apiService
+  //           .createMediaContent(new ContentProcessRequest(sourceUrl: null, gcsFileUri: gsFileUri, gcsFileMimeType: mimeType)); // Fire and forget
+  //     } else {
+  //       throw Exception('Unsuccessful file upload.');
+  //     }
+  //   }
+  //   if (mediaContentList == null || mediaContentList.isEmpty) {
+  //     throw Exception('No media content was processed.');
+  //   }
+  //   return mediaContentList;
+  // }
+
+  Future<void> handleAndSendToGemini(String? sourceUrl, File? sourceFile) async {
     if ((sourceUrl == null || sourceUrl.isEmpty) && sourceFile == null) {
       throw Exception('No input provided.');
     }
     if (sourceUrl != null) {
-      mediaContentList =
-          await _apiService.createMediaContent(new ContentProcessRequest(sourceUrl: sourceUrl, gcsFileUri: null, gcsFileMimeType: null)); // Fire and forget
+      await _apiService.createMediaContent(new ContentProcessRequest(sourceUrl: sourceUrl, gcsFileUri: null, gcsFileMimeType: null)); // Fire and forget
     } else if (sourceFile != null) {
       final tempPath = await copyToTempFile(file: sourceFile, prefix: 'temp'); // Copy to temp to ensure consistent file extension
       final fileBytes = await File(tempPath).readAsBytes();
@@ -49,16 +80,11 @@ class GeminiInputHandler {
       final success = await uploadFileToSignedUrl(uploadUrl, tempPath, mimeType);
       final gsFileUri = "gs://" + gcpSignedUrlResponse.objectName;
       if (success) {
-        mediaContentList = await _apiService
-            .createMediaContent(new ContentProcessRequest(sourceUrl: null, gcsFileUri: gsFileUri, gcsFileMimeType: mimeType)); // Fire and forget
+        await _apiService.createMediaContent(new ContentProcessRequest(sourceUrl: null, gcsFileUri: gsFileUri, gcsFileMimeType: mimeType)); // Fire and forget
       } else {
         throw Exception('Unsuccessful file upload.');
       }
     }
-    if (mediaContentList == null || mediaContentList.isEmpty) {
-      throw Exception('No media content was processed.');
-    }
-    return mediaContentList;
   }
 
   Future<String> copyToTempFile({String? downloadUrl, File? file, String prefix = 'temp'}) async {

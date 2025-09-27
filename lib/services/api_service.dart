@@ -125,6 +125,17 @@ class ApiService {
     }
   }
 
+
+  Future<List<MediaContent>> getFavorites(String category, {int page = 0, int size = 10}) async {
+    final response = await _apiClient.get('/content/favorites/$category?page=$page&size=$size', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      Iterable list = jsonDecode(response.body);
+      return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
+    } else {
+      throw Exception('Failed to list favorites: ${response.body}');
+    }
+  }
+
   // ==== change: fetch related content from backend ====
   Future<List<MediaContent>> getRelatedContent(String id, {int limit = 5}) async {
     final response = await _apiClient.get('/content/$id/related?limit=$limit', isAuthenticated: true);

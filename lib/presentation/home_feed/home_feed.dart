@@ -509,7 +509,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             setState(() => _currentTabIndex = index);
             if (index == 0) {
             } else if (index == 1) {
-              Navigator.pushReplacementNamed(context, AppRoutes.contentCategories);
+              Navigator.pushReplacementNamed(context, AppRoutes.favorites); // <-- CHANGED: Route to favorites
             } else if (index == 2) {
               Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
             } else if (index == 3) {
@@ -527,11 +527,11 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             ),
             Tab(
               icon: CustomIconWidget(
-                iconName: 'category',
+                iconName: 'favorite',
                 color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
-              text: 'Categories',
+              text: 'Favorites',
             ),
             Tab(
               icon: CustomIconWidget(

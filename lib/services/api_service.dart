@@ -9,7 +9,6 @@ import 'package:smartsave/models/update_user_request.dart';
 import 'package:http/http.dart' as http;
 import 'package:smartsave/models/user_profile.dart';
 
-
 import '../models/profile_stats_response.dart';
 
 import '../models/category_stats_response.dart';
@@ -35,6 +34,7 @@ class ApiService {
       throw Exception('Failed to check URL: ${response.body}');
     }
   }
+
   Future<bool> toggleFavorite(String contentId) async {
     final response = await _apiClient.post(
       '/content/$contentId/favorite/toggle',
@@ -90,21 +90,36 @@ class ApiService {
     }
   }
 
-  Future<List<MediaContent>> createMediaContent(ContentProcessingRequest contentProcessRequest) async {
+  Future<void> createMediaContent(ContentProcessRequest contentProcessRequest) async {
     final response = await _apiClient.post(
       '/content/process',
       body: jsonEncode(contentProcessRequest),
       isAuthenticated: true,
     );
-
-    if (response.statusCode == 200) {
-      final List<dynamic> list = jsonDecode(response.body);
-      return list.map((item) => MediaContent.fromJson(item as Map<String, dynamic>)).toList();
+    // The backend now returns 202 Accepted for asynchronous processing.
+    if (response.statusCode == 202) {
+      return; // Success, request accepted.
     } else {
       print('Failed to create media content: ${response.body}');
       throw Exception('Failed to create media content: ${response.body}');
     }
   }
+
+  // Future<List<MediaContent>> createMediaContent(ContentProcessRequest contentProcessRequest) async {
+  //   final response = await _apiClient.post(
+  //     '/content/process',
+  //     body: jsonEncode(contentProcessRequest),
+  //     isAuthenticated: true,
+  //   );
+  //
+  //   if (response.statusCode == 200) {
+  //     final List<dynamic> list = jsonDecode(response.body);
+  //     return list.map((item) => MediaContent.fromJson(item as Map<String, dynamic>)).toList();
+  //   } else {
+  //     print('Failed to create media content: ${response.body}');
+  //     throw Exception('Failed to create media content: ${response.body}');
+  //   }
+  // }
 
   Future<MediaContent> getMediaContentById(String id) async {
     final response = await _apiClient.get('/content/$id', isAuthenticated: true);
@@ -260,6 +275,7 @@ class ApiService {
       throw Exception('Failed to fetch metadata: ${response.body}');
     }
   }
+
   Future<ProfileStatsResponse> getProfileStats() async {
     final response = await _apiClient.get('/user/profile/stats', isAuthenticated: true);
     if (response.statusCode == 200) {

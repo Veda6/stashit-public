@@ -1,18 +1,18 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart'; // Import for kDebugMode
+import 'package:smartsave/services/global_navigator.dart';
+import '../routes/app_routes.dart';
 import 'api_service.dart';
+import 'global_navigator.dart' as GlobalNavigator;
 
 class NotificationService {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   final ApiService _apiService = ApiService();
 
-  /// Initializes permissions and sets up foreground/background message listeners.
-  /// This is SAFE to call on app startup BEFORE login.
   Future<void> initNotifications() async {
-    // Request permission for iOS
     await _firebaseMessaging.requestPermission();
 
-    // Handle foreground messages
+    // Handles messages when the app is in the foreground.
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (kDebugMode) {
         print('Got a message whilst in the foreground!');
@@ -22,24 +22,45 @@ class NotificationService {
         if (kDebugMode) {
           print('Message also contained a notification: ${message.notification}');
         }
-        // You can show a local notification here if you want
       }
     });
 
-    // Handle when a notification is tapped and the app is opened
+    // CHANGE: Added logic to handle notification taps that open the app from the background.
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       if (kDebugMode) {
         print('A new onMessageOpenedApp event was published!');
       }
-      // TODO: Navigate to a specific screen based on the notification
+      _handleNotificationNavigation(message.data);
     });
 
-    // Handle background messages
+    // CHANGE: Added logic to handle the initial message that opened the app from a terminated state.
+    _firebaseMessaging.getInitialMessage().then((RemoteMessage? message) {
+      if (message != null) {
+        if (kDebugMode) {
+          print('App opened from terminated state by a notification!');
+        }
+        _handleNotificationNavigation(message.data);
+      }
+    });
+
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   }
 
-  /// Gets the FCM token and sends it to your API.
-  /// This must ONLY be called AFTER a user is successfully authenticated.
+  // CHANGE: New private method to handle navigation logic.
+  void _handleNotificationNavigation(Map<String, dynamic> data) {
+    if (data.containsKey('mediaContentId')) {
+      final mediaContentId = data['mediaContentId'];
+      if (kDebugMode) {
+        print('Navigating to content with ID: $mediaContentId');
+      }
+      // Use the global navigator key to navigate without a build context.
+      GlobalNavigator.navigatorKey.currentState?.pushNamed(
+        AppRoutes.contentDetailView,
+        arguments: mediaContentId,
+      );
+    }
+  }
+
   Future<void> registerDeviceToken() async {
     try {
       final fcmToken = await _firebaseMessaging.getToken();
@@ -47,14 +68,12 @@ class NotificationService {
         print('FCM Token: $fcmToken');
       }
       if (fcmToken != null) {
-        // This is the authenticated call that was previously failing
         await _apiService.addDeviceToken(fcmToken);
         if (kDebugMode) {
           print('Device token registered with server.');
         }
       }
     } catch (e) {
-      // We can just log this. If it fails, it will retry on next login/app start.
       if (kDebugMode) {
         print('Failed to register device token: $e');
       }
@@ -62,7 +81,6 @@ class NotificationService {
   }
 }
 
-// This function needs to be a top-level function (outside of any class)
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (kDebugMode) {

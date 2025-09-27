@@ -40,8 +40,10 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
   bool _isProcessing = false;
   String? _processingMessage;
   String? _errorMessage;
-  List<MediaContent> _processedContent = [];
+  // CHANGE: _processedContent is no longer needed here as we are not waiting for the result.
+  // List<MediaContent> _processedContent = [];
   bool _showProcessingResultIndicator = false;
+  bool _isSuccess = false; // CHANGE: Added a new state to track success
 
   @override
   void initState() {
@@ -102,6 +104,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
     }
   }
 
+  // CHANGE: This method is now much simpler. It just sends the request and shows a success message.
   void _saveContent() async {
     HapticFeedback.lightImpact();
 
@@ -114,42 +117,30 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
 
     setState(() {
       _isProcessing = true;
-      _showProcessingResultIndicator = true; // Show loading spinner
-      _processingMessage = "Processing your content...";
+      _showProcessingResultIndicator = true;
+      _processingMessage = "Saving your content...";
       _errorMessage = null;
-      _processedContent = [];
     });
 
     try {
-      final result = await _geminiInputHandler.handleAndSendToGemini(
+      await _geminiInputHandler.handleAndSendToGemini(
         _urlController.text.isNotEmpty ? _urlController.text : null,
         _selectedFile,
       );
 
       // Success Path
       setState(() {
-        _processingMessage = "You have Stashed it!"; // Updated message
-        if (result != null) {
-          _processedContent = result;
-        }
-        _isProcessing = false; // Stop loading spinner, show success state
+        _processingMessage = "You have Stashed it! You'll be notified when it's ready."; // Updated message
+        _isProcessing = false;
+        _isSuccess = true;
         _errorMessage = null;
-      });
-
-      // Start timer to hide the *indicator only* after 2 seconds
-      Timer(const Duration(seconds: 2), () {
-        if (mounted) {
-          setState(() {
-            _showProcessingResultIndicator = false; // Hide the indicator
-          });
-        }
       });
     } catch (e) {
       // Error Path
       setState(() {
-        _errorMessage = "Processing failed: ${e.toString()}";
-        _isProcessing = false; // Stop loading spinner, show error state
-        _showProcessingResultIndicator = true; // Keep indicator visible to show error
+        _errorMessage = "Failed to save: ${e.toString()}";
+        _isProcessing = false;
+        _showProcessingResultIndicator = true;
       });
     }
   }
@@ -220,19 +211,8 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
                                   message: _errorMessage ?? _processingMessage,
                                   isLoading: _isProcessing,
                                   isError: _errorMessage != null,
-                                  isSuccess: _processedContent.isNotEmpty && !_isProcessing && _errorMessage == null,
+                                  isSuccess: _isSuccess,
                                 ),
-                                if (_processedContent.isNotEmpty && !_isProcessing && _errorMessage == null)
-                                  ..._processedContent.map(
-                                    (content) => Padding(
-                                      padding: const EdgeInsets.only(top: 8.0),
-                                      child: ContentPreviewWidget(
-                                        thumbnailUrl: content.imageUrl,
-                                        title: content.title ?? 'No title',
-                                        sourceUrl: content.sourceUrl ?? 'No URL',
-                                      ),
-                                    ),
-                                  ),
                                 SizedBox(height: 2.h),
                                 NotesInputWidget(
                                   controller: _notesController,
@@ -392,14 +372,13 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
     );
   }
 
+  // CHANGE: The action buttons now handle the new success state.
   Widget _buildActionButtons() {
-    // Determine button state
-    bool canSave = (_urlController.text.isNotEmpty || _selectedFile != null) && !_isProcessing;
-    bool isSuccessState = _processedContent.isNotEmpty && !_isProcessing && _errorMessage == null;
+    bool canSave = (_urlController.text.isNotEmpty || _selectedFile != null) && !_isProcessing && !_isSuccess;
 
     Widget buttonContent;
 
-    if (isSuccessState) {
+    if (_isSuccess) {
       // After success, show a "Done" button
       buttonContent = ElevatedButton.icon(
         icon: CustomIconWidget(iconName: 'check', color: Colors.white, size: 20),
@@ -442,7 +421,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
             ),
             SizedBox(width: 3.w),
             Text(
-              'Processing...',
+              'Saving...',
               style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,

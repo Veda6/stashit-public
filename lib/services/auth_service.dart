@@ -1,13 +1,16 @@
+// lib/services/auth_service.dart
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:http/http.dart' as http; // Import the http package
+import 'package:http/http.dart' as http;
 import 'package:smartsave/models/auth_response.dart';
 import 'package:smartsave/services/http_client.dart';
-
+import '../routes/app_routes.dart';
 import 'api_service.dart';
 import 'notification_service.dart';
+// --- Add this import for navigation ---
+import 'global_navigator.dart';
 
 class AuthService with ChangeNotifier {
   final ApiClient _apiClient = ApiClient();
@@ -23,8 +26,12 @@ class AuthService with ChangeNotifier {
 
   bool get isLoggedIn => _isLoggedIn;
 
+  // --- Add static instance for global access ---
+  static AuthService? _instance;
+  static AuthService get instance => _instance!;
   AuthService() {
     _apiClient.setAuthService(this);
+    _instance = this;
   }
 
   Future<void> googleSignIn() async {
@@ -50,7 +57,7 @@ class AuthService with ChangeNotifier {
       if (response.statusCode == 200) {
         final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
         await _saveTokensAndUpdateState(authResponse);
-        notifyListeners(); // UPDATED: Notify after state is saved
+        notifyListeners();
       } else {
         final error = jsonDecode(response.body);
         throw Exception(error['message'] ?? 'Google Sign-In Failed');
@@ -103,6 +110,7 @@ class AuthService with ChangeNotifier {
     } catch (e) {
       // This will set _isLoggedIn = false internally
       await deleteTokens();
+      rethrow;
     } finally {
       // This one notification tells the AuthWrapper the FINAL result
       // of the initialization attempt. This logic is correct and unchanged.
@@ -125,7 +133,13 @@ class AuthService with ChangeNotifier {
       print('Login response: ${response.statusCode} ${response.body}');
       if (response.statusCode == 200) {
         await _saveTokensAndUpdateState(AuthResponse.fromJson(jsonDecode(response.body)));
-        notifyListeners(); // UPDATED: Single, clean notification.
+        notifyListeners();
+        if (navigatorKey.currentState != null) {
+          navigatorKey.currentState!.pushNamedAndRemoveUntil(
+            AppRoutes.homeFeed, // Replace with your actual home route
+            (route) => false,
+          );
+        }
       } else {
         throw Exception('Failed to login: ${response.body}');
       }

@@ -1,8 +1,10 @@
+// lib/routes/app_routes.dart
 import 'package:flutter/material.dart';
 
 import '../models/media_content.dart';
 import '../presentation/content_categories/content_categories.dart';
 import '../presentation/content_detail_view/content_detail_view.dart';
+import '../presentation/favorites_feed/favorites_feed.dart';
 import '../presentation/home_feed/home_feed.dart';
 import '../presentation/login/login_screen.dart';
 import '../presentation/onboarding_flow/onboarding_flow.dart';
@@ -13,6 +15,7 @@ import '../presentation/share_extension_interface/share_extension_interface.dart
 import '../presentation/smart_notifications_settings/smart_notifications_settings.dart';
 import '../presentation/splash_screen/splash_screen.dart';
 import '../presentation/auth_wrapper.dart';
+
 
 class AppRoutes {
   static const String initial = '/';
@@ -29,15 +32,16 @@ class AppRoutes {
   static const String profileAndSettings = '/profile-and-settings';
   static const String contentCategories = '/content-categories';
   static const String authWrapper = '/auth-wrapper';
+  static const String favorites = '/favorites'; // <-- Add Favorites route
 
+  // Register all routes here
   static Map<String, WidgetBuilder> routes = {
     initial: (context) => const SplashScreen(),
     smartNotificationsSettings: (context) => const SmartNotificationsSettings(),
     splash: (context) => const SplashScreen(),
     contentDetailView: (context) {
       final content = ModalRoute.of(context)?.settings.arguments as MediaContent?;
-
-      // 4. Add a fallback for safety
+      // Fallback for missing content
       if (content == null) {
         return Scaffold(
           appBar: AppBar(title: const Text("Error")),
@@ -47,18 +51,13 @@ class AppRoutes {
       return ContentDetailView(content: content);
     },
     shareExtensionInterface: (context) {
-      // Get the arguments, which could be anything (Map, String, or null)
       final args = ModalRoute.of(context)?.settings.arguments;
-
       String? url;
-      String? filePath; // This will hold our file path
-
+      String? filePath;
       if (args is Map) {
-        // This is the new logic for handling shares from home_feed.dart
         url = args["url"] as String?;
-        filePath = args["filePath"] as String?; // Extract the file path
+        filePath = args["filePath"] as String?;
       } else if (args is String) {
-        // This maintains your old logic
         url = args;
       }
       return ShareExtensionInterface(
@@ -81,5 +80,11 @@ class AppRoutes {
     contentCategories: (context) => const ContentCategories(),
     login: (context) => const LoginScreen(),
     register: (context) => const RegisterScreen(),
+    favorites: (context) => const FavoritesFeed(), // <-- Add FavoritesPage route
   };
 }
+
+// Comments:
+// - Added import and route for FavoritesPage.
+// - Registered '/favorites' in the routes map for navigation.
+// - Use AppRoutes.favorites to navigate to the Favorites page from your navigation bar.

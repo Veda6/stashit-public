@@ -370,7 +370,6 @@ class SearchResultsWidget extends StatelessWidget {
         style: baseStyle,
       ));
     }
-
     return TextSpan(children: spans);
   }
 

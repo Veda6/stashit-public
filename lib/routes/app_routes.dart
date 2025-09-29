@@ -16,7 +16,6 @@ import '../presentation/smart_notifications_settings/smart_notifications_setting
 import '../presentation/splash_screen/splash_screen.dart';
 import '../presentation/auth_wrapper.dart';
 
-
 class AppRoutes {
   static const String initial = '/';
   static const String login = '/login';
@@ -73,7 +72,7 @@ class AppRoutes {
       );
     },
     authWrapper: (context) => AuthWrapper(),
-    searchAndFilter: (context) => const SearchAndFilter(),
+    searchAndFilter: (context) => const SearchAndFilterPage(),
     homeFeed: (context) => const HomeFeed(),
     onboardingFlow: (context) => const OnboardingFlow(),
     profileAndSettings: (context) => const ProfileAndSettings(),

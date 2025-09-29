@@ -139,7 +139,6 @@ class ApiService {
     }
   }
 
-
   Future<List<MediaContent>> getFavorites(String category, {int page = 0, int size = 10}) async {
     final response = await _apiClient.get('/content/favorites/$category?page=$page&size=$size', isAuthenticated: true);
     if (response.statusCode == 200) {
@@ -185,10 +184,33 @@ class ApiService {
   // SearchController Methods
   // =======================================================================
 
-  Future<List<MediaContent>> search(String query) async {
+  Future<List<MediaContent>> advancedSearch({
+    String? text,
+    List<String>? categories,
+    List<String>? tags,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    int page = 0,
+    int size = 10,
+  }) async {
+    final Map<String, dynamic> payload = {
+      if (text != null && text.isNotEmpty) 'text': text,
+      if (categories != null && categories.isNotEmpty) 'categories': categories,
+      if (tags != null && tags.isNotEmpty) 'tags': tags,
+      if (dateFrom != null) 'dateFrom': dateFrom.toIso8601String(),
+      if (dateTo != null) 'dateTo': dateTo.toIso8601String(),
+      'page': page,
+      'size': size,
+    };
+
+    if (payload.length <= 2) {
+      // Only page and size present
+      throw Exception('At least one search field must be provided.');
+    }
+
     final response = await _apiClient.post(
       '/search',
-      body: {'query': query},
+      body: payload,
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {

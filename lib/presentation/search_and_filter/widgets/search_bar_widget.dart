@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/services/api_service.dart';
-import 'package:smartsave/models/media_content.dart';
 
 import '../../../core/app_export.dart';
 
@@ -13,7 +11,7 @@ class SearchBarWidget extends StatefulWidget {
   final List<String> recentSearches;
   final Function(String) onRecentSearchTap;
   final void Function(String)? onSearch;
-  final void Function(List<MediaContent>) onSearchResults; // <-- Add this
+  final bool isLoading; // <-- Add this for loading indicator
 
   const SearchBarWidget({
     Key? key,
@@ -24,7 +22,7 @@ class SearchBarWidget extends StatefulWidget {
     required this.recentSearches,
     required this.onRecentSearchTap,
     this.onSearch,
-    required this.onSearchResults, // <-- Add this
+    this.isLoading = false, // <-- Default to false
   }) : super(key: key);
 
   @override
@@ -33,17 +31,14 @@ class SearchBarWidget extends StatefulWidget {
 
 class _SearchBarWidgetState extends State<SearchBarWidget> {
   bool _showSuggestions = false;
-  bool _isLoading = false; // <-- Add loading state
   final FocusNode _focusNode = FocusNode();
-  final ApiService _apiService = ApiService();
 
   @override
   void initState() {
     super.initState();
     _focusNode.addListener(() {
       setState(() {
-        _showSuggestions =
-            _focusNode.hasFocus && widget.recentSearches.isNotEmpty;
+        _showSuggestions = _focusNode.hasFocus && widget.recentSearches.isNotEmpty;
       });
     });
   }
@@ -54,17 +49,12 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
     super.dispose();
   }
 
-  Future<void> _handleSearch(String query) async {
+  void _handleSearch(String query) {
     if (query.trim().isEmpty) return;
-    setState(() => _isLoading = true);
-    try {
-      final results = await _apiService.search(query);
-      widget.onSearchResults(results);
-    } catch (e) {
-      widget.onSearchResults([]); // Optionally handle error
-    } finally {
-      setState(() => _isLoading = false);
-    }
+    widget.onSearch?.call(query);
+    setState(() {
+      _showSuggestions = false;
+    });
   }
 
   @override
@@ -91,14 +81,10 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                     onChanged: (value) {
                       widget.onChanged(value);
                       setState(() {
-                        _showSuggestions =
-                            value.isEmpty && widget.recentSearches.isNotEmpty;
+                        _showSuggestions = value.isEmpty && widget.recentSearches.isNotEmpty;
                       });
                     },
-                    onSubmitted: (value) {
-                      widget.onSearch?.call(value);
-                      _handleSearch(value); // <-- Call search
-                    },
+                    onSubmitted: _handleSearch,
                     decoration: InputDecoration(
                       hintText: 'Search your saved content...',
                       prefixIcon: Padding(
@@ -109,35 +95,33 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                           size: 20,
                         ),
                       ),
-                      suffixIcon: _isLoading
+                      suffixIcon: widget.isLoading
                           ? Padding(
-                        padding: EdgeInsets.all(2.w),
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
+                              padding: EdgeInsets.all(2.w),
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            )
                           : Padding(
-                        padding: EdgeInsets.all(2.w),
-                        child: GestureDetector(
-                          onTap: () {
-                            widget.onVoiceSearch();
-                          },
-                          child: Container(
-                            padding: EdgeInsets.all(2.w),
-                            decoration: BoxDecoration(
-                              color: AppTheme.lightTheme.colorScheme.primary.withAlpha(25),
-                              borderRadius: BorderRadius.circular(8),
+                              padding: EdgeInsets.all(2.w),
+                              child: GestureDetector(
+                                onTap: widget.onVoiceSearch,
+                                child: Container(
+                                  padding: EdgeInsets.all(2.w),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.lightTheme.colorScheme.primary.withAlpha(25),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: CustomIconWidget(
+                                    iconName: 'mic',
+                                    color: AppTheme.lightTheme.colorScheme.primary,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: CustomIconWidget(
-                              iconName: 'mic',
-                              color: AppTheme.lightTheme.colorScheme.primary,
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                      ),
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
                     ),
@@ -147,9 +131,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
               ),
               SizedBox(width: 3.w),
               GestureDetector(
-                onTap: () {
-                  widget.onFilterTap();
-                },
+                onTap: widget.onFilterTap,
                 child: Container(
                   padding: EdgeInsets.all(3.w),
                   decoration: BoxDecoration(
@@ -165,11 +147,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
               ),
               SizedBox(width: 3.w),
               GestureDetector(
-                onTap: () {
-                  final query = widget.controller.text;
-                  widget.onSearch?.call(query);
-                  _handleSearch(query); // <-- Call search on button tap
-                },
+                onTap: () => _handleSearch(widget.controller.text),
                 child: Container(
                   padding: EdgeInsets.all(3.w),
                   decoration: BoxDecoration(
@@ -208,22 +186,22 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 ...widget.recentSearches
                     .take(5)
                     .map((search) => ListTile(
-                  leading: CustomIconWidget(
-                    iconName: 'history',
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                    size: 18,
-                  ),
-                  title: Text(
-                    search,
-                    style: AppTheme.lightTheme.textTheme.bodyMedium,
-                  ),
-                  onTap: () {
-                    widget.onRecentSearchTap(search);
-                    setState(() {
-                      _showSuggestions = false;
-                    });
-                  },
-                ))
+                          leading: CustomIconWidget(
+                            iconName: 'history',
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                            size: 18,
+                          ),
+                          title: Text(
+                            search,
+                            style: AppTheme.lightTheme.textTheme.bodyMedium,
+                          ),
+                          onTap: () {
+                            widget.onRecentSearchTap(search);
+                            setState(() {
+                              _showSuggestions = false;
+                            });
+                          },
+                        ))
                     .toList(),
               ],
             ),

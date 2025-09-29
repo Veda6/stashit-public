@@ -468,7 +468,9 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
             Tab(
               icon: CustomIconWidget(
                 iconName: 'favorite',
-                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 1
+                    ? AppTheme.errorLight// Red when selected
+                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant, // Unselected color
                 size: 24,
               ),
               text: 'Favorites',

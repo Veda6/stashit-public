@@ -20,14 +20,21 @@ class ProfileAndSettings extends StatefulWidget {
   State<ProfileAndSettings> createState() => _ProfileAndSettingsState();
 }
 
-class _ProfileAndSettingsState extends State<ProfileAndSettings> {
+class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProviderStateMixin {
   UserProfile? _userProfile;
   ProfileStatsResponse? _profileStats;
   bool _loading = true;
+  final ScrollController _scrollController = ScrollController();
+
+
+  // --- Added for bottom navigation ---
+  late TabController _tabController;
+  int _currentTabIndex = 3; // Profile tab index
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 4, vsync: this, initialIndex: 3); // <-- Add this line
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authService = Provider.of<AuthService>(context, listen: false);
       if (!authService.isLoggedIn) {
@@ -36,6 +43,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
     });
     _fetchUserProfile();
     _fetchProfileStats();
+  }
+
+
+  @override
+  void dispose() {
+    _tabController.dispose(); // Added
+    super.dispose();
   }
 
   Future<void> _fetchUserProfile() async {
@@ -136,6 +150,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
+          controller: _scrollController, // <-- Add this
           physics: const BouncingScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,6 +206,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
           ),
         ),
       ),
+      bottomNavigationBar: _buildBottomNavigation(), // <-- Added
     );
   }
 
@@ -236,6 +252,88 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> {
       ),
     );
   }
+  Widget _buildBottomNavigation() {
+    return SafeArea(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          border: Border(
+            top: BorderSide(
+              color: AppTheme.getBorderColor(true),
+              width: 1,
+            ),
+          ),
+        ),
+        child: TabBar(
+          controller: _tabController,
+          onTap: (index) {
+            if (_currentTabIndex == index && index == 3) {
+              // Scroll to top if already on Profile
+              _scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              );
+              return;
+            }
+            setState(() => _currentTabIndex = index);
+            if (index == 0) {
+              Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
+            } else if (index == 1) {
+              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
+            } else if (index == 2) {
+              Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
+            } else if (index == 3) {
+              // Already on profile
+            }
+          },
+          tabs: [
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'home',
+                color: _currentTabIndex == 0 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Home',
+            ),
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'favorite',
+                color: _currentTabIndex == 1 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Favorites',
+            ),
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'search',
+                color: _currentTabIndex == 2 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Search',
+            ),
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'person',
+                color: _currentTabIndex == 3 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Profile',
+            ),
+          ],
+          labelColor: Theme.of(context).colorScheme.primary,
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          indicatorColor: Theme.of(context).colorScheme.primary,
+          labelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          unselectedLabelStyle: Theme.of(context).textTheme.labelSmall,
+        ),
+      ),
+    );
+  }
+
+
 
   Future<void> _performSignOut(BuildContext context) async {
     await Provider.of<AuthService>(context, listen: false).logout();

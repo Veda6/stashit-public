@@ -41,9 +41,8 @@ class ApiService {
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
-      // Expecting a JSON with the new favorite status, e.g. { "isFavorite": true }
       final data = jsonDecode(response.body);
-      return data['favorite'] as bool;
+      return data['isFavorite'] as bool;
     } else {
       throw Exception('Failed to toggle favorite: ${response.body}');
     }

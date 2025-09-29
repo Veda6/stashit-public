@@ -448,7 +448,7 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
                     : Icon(
                   _isFavorite ? Icons.favorite : Icons.favorite_border,
                   color: _isFavorite
-                      ? AppTheme.getWarningColor(true)
+                      ? AppTheme.errorLight
                       : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                   size: 20,
                 ),

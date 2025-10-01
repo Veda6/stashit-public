@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../image_and_icon_data.dart';
 import '../../../models/media_content.dart';
 import '../../../services/api_service.dart';
 
@@ -152,14 +152,38 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
     );
   }
 
+  // Widget _buildImageSection(String imageUrl) {
+  //   return ClipRRect(
+  //     borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+  //     child: CustomImageWidget(
+  //       imageUrl: imageUrl,
+  //       width: double.infinity,
+  //       height: 20.h,
+  //       fit: BoxFit.cover,
+  //     ),
+  //   );
+  // }
+
   Widget _buildImageSection(String imageUrl) {
+    final categoryList = widget.content.categories;
+    final category = (categoryList != null && categoryList.isNotEmpty) ? categoryList.first.toString().toLowerCase() : 'miscellaneous';
+    final assetPath = getCategoryAssetImage(category);
+
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-      child: CustomImageWidget(
-        imageUrl: imageUrl,
+      child: Image.network(
+        imageUrl,
         width: double.infinity,
         height: 20.h,
         fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Center(
+          child: Image.asset(
+            assetPath,
+            width: double.infinity,
+            height: 20.h,
+            fit: BoxFit.cover,
+          ),
+        ),
       ),
     );
   }
@@ -441,17 +465,15 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
                 padding: EdgeInsets.all(1.w),
                 child: _isToggling
                     ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : Icon(
-                  _isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: _isFavorite
-                      ? AppTheme.errorLight
-                      : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 20,
-                ),
+                        _isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: _isFavorite ? AppTheme.errorLight : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                        size: 20,
+                      ),
               ),
             ),
             SizedBox(width: 2.w),
@@ -466,18 +488,18 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
                 ),
               ),
             ),
-            SizedBox(width: 2.w),
-            GestureDetector(
-              onTap: widget.onArchive,
-              child: Container(
-                padding: EdgeInsets.all(1.w),
-                child: CustomIconWidget(
-                  iconName: 'more_vert',
-                  color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 18,
-                ),
-              ),
-            ),
+            // SizedBox(width: 2.w),
+            // GestureDetector(
+            //   onTap: widget.onArchive,
+            //   child: Container(
+            //     padding: EdgeInsets.all(1.w),
+            //     child: CustomIconWidget(
+            //       iconName: 'more_vert',
+            //       color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+            //       size: 18,
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ],

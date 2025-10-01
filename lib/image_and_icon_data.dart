@@ -111,3 +111,52 @@ const IconData _defaultIcon = Icons.info_outline;
 String getIconForKey(String key) {
   return _metadataIconNames[key] ?? "info_outline";
 }
+
+String getCategoryAssetImage(String category) {
+  switch (category) {
+    case 'travel':
+      return 'assets/categories/Travel.png';
+    case 'food':
+      return 'assets/categories/Food.png';
+    case 'events':
+      return 'assets/categories/Events.png';
+    case 'recipes':
+      return 'assets/categories/Recipes.png';
+    case 'recipe':
+      return 'assets/categories/Recipes.png';
+    case 'technology':
+      return 'assets/categories/Technology.png';
+    case 'education':
+      return 'assets/categories/Education.png';
+    case 'health':
+      return 'assets/categories/Health.png';
+    case 'finance':
+      return 'assets/categories/Finance.png';
+    case 'entertainment':
+      return 'assets/categories/Entertainment.png';
+    case 'lifestyle':
+      return 'assets/categories/Lifestyle.png';
+    case 'sports':
+      return 'assets/categories/Sports.png';
+    case 'news':
+      return 'assets/categories/News.png';
+    case 'fashion':
+      return 'assets/categories/Fashion.png';
+    case 'science':
+      return 'assets/categories/Science.png';
+    case 'art':
+      return 'assets/categories/Art.png';
+    case 'music':
+      return 'assets/categories/Music.png';
+    case 'books':
+      return 'assets/categories/Books.png';
+    case 'history':
+      return 'assets/categories/History.png';
+    case 'nature':
+      return 'assets/categories/Nature.png';
+    case 'photography':
+      return 'assets/categories/Photography.png';
+    default:
+      return 'assets/categories/category_misc.png';
+  }
+}

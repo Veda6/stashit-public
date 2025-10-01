@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smartsave/presentation/home_feed/home_feed.dart';
 import 'package:smartsave/presentation/login/login_screen.dart';
+import 'package:smartsave/presentation/register/register_screen.dart';
 import 'package:smartsave/services/auth_service.dart';
+
+import '../routes/app_routes.dart';
 
 class AuthWrapper extends StatelessWidget {
   @override
@@ -10,8 +13,6 @@ class AuthWrapper extends StatelessWidget {
     return Consumer<AuthService>(
       builder: (context, authService, child) {
         if (authService.isInitializing) {
-          // While initializing, show a loading screen.
-          // This prevents the "flash" to the login screen.
           return const Scaffold(
             body: Center(
               child: CircularProgressIndicator(),
@@ -19,8 +20,16 @@ class AuthWrapper extends StatelessWidget {
           );
         }
 
-        // 2. ONLY after initializing, check the logged-in status.
-        return authService.isLoggedIn ? const HomeFeed() : const LoginScreen();
+        final currentRoute = ModalRoute.of(context)?.settings.name;
+        if (!authService.isLoggedIn) {
+          if (currentRoute == AppRoutes.register) {
+            return const RegisterScreen();
+          }
+          return const LoginScreen();
+        }
+
+        // If logged in, go to home
+        return const HomeFeed();
       },
     );
   }

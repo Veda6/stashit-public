@@ -107,19 +107,15 @@ class RecipeMetadataWidget extends StatelessWidget {
                             WidgetSpan(
                               alignment: PlaceholderAlignment.middle,
                               child: Container(
-                                width: 23, // Adjust size as needed
-                                height: 23,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withOpacity(0.1),
-                                  shape: BoxShape.rectangle,
-                                  border: Border.all(color: theme.colorScheme.primary, width: 2),
-                                ),
+                                width: 18, // Adjust size as needed
+                                height: 18,
+                                // decoration: BoxDecoration(color: theme.colorScheme.primary.withOpacity(0.1), shape: BoxShape.circle),
                                 alignment: Alignment.center,
                                 margin: const EdgeInsets.only(right: 8), // Space after the circle
                                 child: Text(
                                   '$stepNumber',
                                   style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w900,
                                     color: theme.colorScheme.primary,
                                   ),
                                 ),

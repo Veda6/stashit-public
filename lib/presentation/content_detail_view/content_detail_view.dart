@@ -690,6 +690,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                   child: HeroSectionWidget(
                     imageUrl: imageUrl,
                     youtubeUrl: youtubeUrl,
+                    category: contentData['categories'].isNotEmpty ? contentData['categories'].first.toString().toLowerCase() : 'miscellaneous',
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -740,6 +741,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                   onPrimaryAction: _handlePrimaryAction,
                   onSecondaryAction: _handleSecondaryAction,
                 ),
+                SizedBox(height: 2.h),
                 TagsSectionWidget(
                   tags: (contentData["tags"] as List).cast<String>(),
                   onTagsChanged: _handleTagsChanged,

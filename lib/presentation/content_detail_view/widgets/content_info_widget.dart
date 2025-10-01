@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import '../../../core/app_export.dart';
+import '../../../image_and_icon_data.dart';
 import '../../../theme/app_theme.dart';
 
 class ContentInfoWidget extends StatefulWidget {
@@ -114,6 +115,8 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
                       return Center(child: Text('Invalid YouTube URL'));
                     }
                   } else if (item['type'] == 'image') {
+                    final category = widget.contentData['categories']?.toString().split('.').last.toLowerCase() ?? 'miscellaneous';
+                    final assetPath = getCategoryAssetImage(category);
                     return ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: Image.network(
@@ -121,7 +124,14 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
                         width: double.infinity,
                         height: 25.h,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Center(child: Icon(Icons.broken_image)),
+                        errorBuilder: (context, error, stackTrace) => Center(
+                          child: Image.asset(
+                            assetPath,
+                            width: double.infinity,
+                            height: 25.h,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
                     );
                   } else {

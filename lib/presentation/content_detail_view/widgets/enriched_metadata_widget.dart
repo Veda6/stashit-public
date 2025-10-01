@@ -3,7 +3,7 @@ import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/app_export.dart';
-import '../../../icon_mapper.dart';
+import '../../../image_and_icon_data.dart';
 import '../../../key_formatter.dart';
 
 class EnrichedMetadataWidget extends StatelessWidget {

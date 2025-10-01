@@ -3,15 +3,18 @@ import 'package:sizer/sizer.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import '../../../core/app_export.dart';
+import '../../../image_and_icon_data.dart';
 
 class HeroSectionWidget extends StatefulWidget {
   final String imageUrl;
   final String? youtubeUrl;
+  final String category; // Added category
 
   const HeroSectionWidget({
     super.key,
     required this.imageUrl,
     this.youtubeUrl,
+    required this.category, // Required category
   });
 
   @override
@@ -32,11 +35,20 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
     final items = <Widget>[
       ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: CustomImageWidget(
-          imageUrl: widget.imageUrl,
+        child: Image.network(
+          widget.imageUrl,
           width: double.infinity,
           height: 25.h,
           fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            final assetPath = getCategoryAssetImage(widget.category);
+            return Image.asset(
+              assetPath,
+              width: double.infinity,
+              height: 25.h,
+              fit: BoxFit.cover,
+            );
+          },
         ),
       ),
     ];
@@ -49,7 +61,12 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
             child: YoutubePlayer(
               controller: YoutubePlayerController(
                 initialVideoId: videoId,
-                flags: const YoutubePlayerFlags(autoPlay: false, isLive: false, disableDragSeek: true, hideThumbnail: true),
+                flags: const YoutubePlayerFlags(
+                  autoPlay: false,
+                  isLive: false,
+                  disableDragSeek: true,
+                  hideThumbnail: true,
+                ),
               ),
               showVideoProgressIndicator: true,
               width: double.infinity,

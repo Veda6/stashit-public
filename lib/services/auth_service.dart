@@ -102,6 +102,70 @@ class AuthService with ChangeNotifier {
     }
   }
 
+  Future<void> googleRegister() async {
+    try {
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        return;
+      }
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final String? idToken = googleAuth.idToken;
+      if (idToken == null) {
+        throw Exception("Failed to get Google ID Token.");
+      }
+      final response = await _apiClient.post(
+        '/auth/google-register',
+        body: {'token': idToken},
+        isAuthenticated: false,
+      );
+      if (response.statusCode == 200) {
+        final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
+        await _saveTokensAndUpdateState(authResponse);
+        notifyListeners();
+      } else {
+        final error = jsonDecode(response.body);
+        throw Exception(error['message'] ?? 'Google Registration Failed');
+      }
+    } catch (e) {
+      print("Google Registration Error: $e");
+      await _googleSignIn.signOut();
+      throw Exception('Failed to register with Google.');
+    }
+  }
+
+  // --- Registration logic (remove country, state, pincode, suburb) ---
+  Future<void> register(
+    String username,
+    String email,
+    String password, {
+    required String firstName,
+    required String lastName,
+  }) async {
+    final body = {
+      'username': username,
+      'email': email,
+      'password': password,
+      'firstName': firstName,
+      'lastName': lastName,
+    };
+
+    final response = await _apiClient.post(
+      '/auth/register',
+      body: body,
+      isAuthenticated: false,
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Registration failed: ${response.body}');
+    }
+    // Registration successful, set tokens if returned
+    if (response.body.isNotEmpty) {
+      final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
+      await _saveTokensAndUpdateState(authResponse);
+      notifyListeners();
+    }
+  }
+
   Future<void> initAuth() async {
     try {
       // This will set _isLoggedIn = true internally if it succeeds
@@ -145,26 +209,6 @@ class AuthService with ChangeNotifier {
       }
     } catch (e) {
       print('Login failed: $e');
-      rethrow;
-    }
-  }
-
-  Future<void> register(String username, String email, String password) async {
-    try {
-      final response = await _apiClient.post(
-        '/auth/register',
-        body: {'username': username, 'email': email, 'password': password},
-        isAuthenticated: false,
-      );
-
-      if (response.statusCode == 200) {
-        await _saveTokensAndUpdateState(AuthResponse.fromJson(jsonDecode(response.body)));
-        notifyListeners(); // UPDATED: Single, clean notification.
-      } else {
-        throw Exception('Failed to register: ${response.body}');
-      }
-    } catch (e) {
-      print('Registration failed: $e');
       rethrow;
     }
   }

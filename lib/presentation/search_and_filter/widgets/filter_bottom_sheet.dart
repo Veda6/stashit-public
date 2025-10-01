@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import 'package:smartsave/services/api_service.dart'; // <-- Added import
 
 class FilterBottomSheet extends StatefulWidget {
   final List<String> selectedCategories;
@@ -15,6 +16,7 @@ class FilterBottomSheet extends StatefulWidget {
   final Function(List<String>) onTagsChanged;
   final Function() onApplyFilters;
   final Function() onResetFilters;
+  final List<String> allTags;
 
   const FilterBottomSheet({
     Key? key,
@@ -29,6 +31,7 @@ class FilterBottomSheet extends StatefulWidget {
     required this.onTagsChanged,
     required this.onApplyFilters,
     required this.onResetFilters,
+    required this.allTags, // <-- NEW
   }) : super(key: key);
 
   @override
@@ -52,8 +55,42 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     'Weekend Plans'
   ];
 
+  DateTimeRange? _dateRange;
+
+  // --- Added for Task 1 ---
+  final ApiService _apiService = ApiService();
+  List<String> _cities = [];
+  bool _isLoadingCities = false;
+  String? _citiesError;
+
+  // --- NEW: Tag pagination state ---
+  int _tagPage = 0;
+  static const int _tagsPerPage = 10;
+  List<String> _visibleTags = []; // Accumulated tags
+  // --- NEW: Local state for selected tags ---
+  late List<String> _selectedTags;
+
+
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    _dateRange = widget.selectedDateRange;
+    // Initialize with first page of tags
+    _visibleTags = widget.allTags.take(_tagsPerPage).toList();
+    // --- NEW: Initialize local selected tags from widget prop ---
+    _selectedTags = List<String>.from(widget.selectedTags);
+  }
+
+  @override
+  Widget build(BuildContext context) {// --- NEW: Get paginated tags from allTags ---
+    final List<String> paginatedTags = widget.allTags
+        .skip(_tagPage * _tagsPerPage)
+        .take(_tagsPerPage)
+        .toList();
+
+    final bool hasMoreTags =
+        (_tagPage + 1) * _tagsPerPage < widget.allTags.length;
+
     return Container(
       height: 80.h,
       decoration: BoxDecoration(
@@ -84,7 +121,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   style: AppTheme.lightTheme.textTheme.headlineSmall,
                 ),
                 TextButton(
-                  onPressed: widget.onResetFilters,
+                  onPressed: () {
+                    // --- NEW: Reset local selected tags as well ---
+                    setState(() {
+                      _selectedTags.clear();
+                    });
+                    widget.onResetFilters();
+                  },
                   child: Text(
                     'Reset',
                     style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
@@ -102,37 +145,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Categories Section
-                  _buildSectionHeader('Categories'),
-                  SizedBox(height: 2.h),
-                  Wrap(
-                    spacing: 2.w,
-                    runSpacing: 1.h,
-                    children: categories
-                        .map((category) => FilterChip(
-                              label: Text(category),
-                              selected:
-                                  widget.selectedCategories.contains(category),
-                              onSelected: (selected) {
-                                List<String> updatedCategories =
-                                    List.from(widget.selectedCategories);
-                                if (selected) {
-                                  updatedCategories.add(category);
-                                } else {
-                                  updatedCategories.remove(category);
-                                }
-                                widget.onCategoriesChanged(updatedCategories);
-                              },
-                              selectedColor: AppTheme
-                                  .lightTheme.colorScheme.primaryContainer,
-                              checkmarkColor:
-                                  AppTheme.lightTheme.colorScheme.primary,
-                            ))
-                        .toList(),
-                  ),
-
-                  SizedBox(height: 3.h),
-
                   // Date Range Section
                   _buildSectionHeader('Date Range'),
                   SizedBox(height: 2.h),
@@ -145,6 +157,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         initialDateRange: widget.selectedDateRange,
                       );
                       if (picked != null) {
+                        setState(() {
+                          _dateRange = picked;
+                        });
                         widget.onDateRangeChanged(picked);
                       }
                     },
@@ -182,10 +197,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   _buildSectionHeader('Location'),
                   SizedBox(height: 2.h),
                   GestureDetector(
-                    onTap: () {
-                      // Location picker implementation would go here
-                      _showLocationPicker();
-                    },
+                    onTap: _showLocationPicker, // <-- Changed to use the new method
                     child: Container(
                       padding: EdgeInsets.all(4.w),
                       decoration: BoxDecoration(
@@ -232,33 +244,43 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
                   SizedBox(height: 3.h),
 
-                  // Tags Section
+                  // --- TAGS Section (scrollable, accumulates tags) ---
                   _buildSectionHeader('Tags'),
                   SizedBox(height: 2.h),
-                  Wrap(
-                    spacing: 2.w,
-                    runSpacing: 1.h,
-                    children: availableTags
-                        .map((tag) => FilterChip(
-                              label: Text(tag),
-                              selected: widget.selectedTags.contains(tag),
-                              onSelected: (selected) {
-                                List<String> updatedTags =
-                                    List.from(widget.selectedTags);
-                                if (selected) {
-                                  updatedTags.add(tag);
-                                } else {
-                                  updatedTags.remove(tag);
-                                }
-                                widget.onTagsChanged(updatedTags);
-                              },
-                              selectedColor: AppTheme
-                                  .lightTheme.colorScheme.primaryContainer,
-                              checkmarkColor:
-                                  AppTheme.lightTheme.colorScheme.primary,
-                            ))
-                        .toList(),
+                  Container(
+                    constraints: BoxConstraints(
+                      maxHeight: 20.h,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 2.w,
+                        runSpacing: 1.h,
+                        children: _visibleTags
+                            .map((tag) => _buildTagChip(tag))
+                            .toList(),
+                      ),
+                    ),
                   ),
+                  // --- Show More button ---
+                  if (hasMoreTags)
+                    Padding(
+                      padding: EdgeInsets.only(top: 2.h),
+                      child: Center(
+                        child: TextButton(
+                          onPressed: () {
+                            setState(() {
+                              // Append next page of tags
+                              final nextTags = widget.allTags
+                                  .skip(_visibleTags.length)
+                                  .take(_tagsPerPage)
+                                  .toList();
+                              _visibleTags.addAll(nextTags);
+                            });
+                          },
+                          child: Text('Show More'),
+                        ),
+                      ),
+                    ),
 
                   SizedBox(height: 4.h),
                 ],
@@ -272,12 +294,74 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: widget.onApplyFilters,
+                onPressed: () {
+                  // --- NEW: Pass local selected tags to parent callback ---
+                  widget.onTagsChanged(_selectedTags);
+                  widget.onApplyFilters();
+                },
                 child: Text('Apply Filters'),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // --- Tag chip styled like content_detail_view.dart ---
+  Widget _buildTagChip(String tag) {
+    // --- CHANGED: Use local _selectedTags for selection/highlight ---
+    final bool selected = _selectedTags.contains(tag);
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          if (selected) {
+            _selectedTags.remove(tag);
+          } else {
+            _selectedTags.add(tag);
+          }
+        });
+        // --- CHANGED: Notify parent immediately after selection ---
+        widget.onTagsChanged(List<String>.from(_selectedTags));
+      },
+      child: Container(
+        margin: EdgeInsets.symmetric(vertical: 0.5.h),
+        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppTheme.lightTheme.colorScheme.primaryContainer
+              : AppTheme.lightTheme.colorScheme.surfaceVariant,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? AppTheme.lightTheme.colorScheme.primary
+                : AppTheme.lightTheme.colorScheme.outline,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tag,
+              style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                color: selected
+                    ? AppTheme.lightTheme.colorScheme.primary
+                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            if (selected)
+              Padding(
+                padding: EdgeInsets.only(left: 1.w),
+                child: Icon(
+                  Icons.check,
+                  size: 16,
+                  color: AppTheme.lightTheme.colorScheme.primary,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -295,60 +379,69 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     return '${date.month}/${date.day}/${date.year}';
   }
 
-  void _showLocationPicker() {
-    // Mock location selection
+  // --- Task 1: Updated _showLocationPicker to use getCities() ---
+  Future<void> _showLocationPicker() async {
+    setState(() {
+      _isLoadingCities = true;
+      _citiesError = null;
+    });
+
+    try {
+      final cities = await _apiService.getCities();
+      setState(() {
+        _cities = cities;
+        _isLoadingCities = false;
+      });
+    } catch (e) {
+      setState(() {
+        _citiesError = 'Failed to load cities';
+        _isLoadingCities = false;
+      });
+    }
+
+    // Show dialog with cities
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Select Location'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text('Current Location'),
-              leading: CustomIconWidget(
-                iconName: 'my_location',
-                color: AppTheme.lightTheme.colorScheme.primary,
-                size: 20,
+        content: _isLoadingCities
+            ? Center(child: CircularProgressIndicator())
+            : _citiesError != null
+            ? Text(_citiesError!)
+            : SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text('Current Location'),
+                leading: CustomIconWidget(
+                  iconName: 'my_location',
+                  color: AppTheme.lightTheme.colorScheme.primary,
+                  size: 20,
+                ),
+                onTap: () {
+                  widget.onLocationChanged('Current Location', 10.0);
+                  Navigator.of(context).pop();
+                },
               ),
-              onTap: () {
-                widget.onLocationChanged('Current Location', 10.0);
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
-            ),
-            ListTile(
-              title: Text('New York, NY'),
-              leading: CustomIconWidget(
-                iconName: 'location_city',
-                color: AppTheme.lightTheme.colorScheme.primary,
-                size: 20,
-              ),
-              onTap: () {
-                widget.onLocationChanged('New York, NY', 25.0);
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
-            ),
-            ListTile(
-              title: Text('San Francisco, CA'),
-              leading: CustomIconWidget(
-                iconName: 'location_city',
-                color: AppTheme.lightTheme.colorScheme.primary,
-                size: 20,
-              ),
-              onTap: () {
-                widget.onLocationChanged('San Francisco, CA', 15.0);
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
-            ),
-          ],
+              ..._cities.map((city) => ListTile(
+                title: Text(city),
+                leading: CustomIconWidget(
+                  iconName: 'location_city',
+                  color: AppTheme.lightTheme.colorScheme.primary,
+                  size: 20,
+                ),
+                onTap: () {
+                  widget.onLocationChanged(city, 10.0);
+                  Navigator.of(context).pop();
+                },
+              )),
+            ],
+          ),
         ),
       ),
     );
   }
+
 }

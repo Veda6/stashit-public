@@ -3,12 +3,12 @@ import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 
-class FilterChipsWidget extends StatelessWidget {
+class ActiveFilterChipsWidget extends StatelessWidget {
   final List<String> activeFilters;
   final Function(String) onRemoveFilter;
   final Function() onClearAll;
 
-  const FilterChipsWidget({
+  const ActiveFilterChipsWidget({
     Key? key,
     required this.activeFilters,
     required this.onRemoveFilter,

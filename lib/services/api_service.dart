@@ -139,6 +139,7 @@ class ApiService {
     }
   }
 
+
   Future<List<MediaContent>> getFavorites(String category, {int page = 0, int size = 10}) async {
     final response = await _apiClient.get('/content/favorites/$category?page=$page&size=$size', isAuthenticated: true);
     if (response.statusCode == 200) {
@@ -184,33 +185,30 @@ class ApiService {
   // SearchController Methods
   // =======================================================================
 
-  Future<List<MediaContent>> advancedSearch({
+  Future<List<MediaContent>> search({
     String? text,
+    String? location,
     List<String>? categories,
     List<String>? tags,
-    DateTime? dateFrom,
-    DateTime? dateTo,
+    DateTime? startDate,
+    DateTime? endDate,
     int page = 0,
-    int size = 10,
+    int size = 20,
   }) async {
-    final Map<String, dynamic> payload = {
-      if (text != null && text.isNotEmpty) 'text': text,
-      if (categories != null && categories.isNotEmpty) 'categories': categories,
-      if (tags != null && tags.isNotEmpty) 'tags': tags,
-      if (dateFrom != null) 'dateFrom': dateFrom.toIso8601String(),
-      if (dateTo != null) 'dateTo': dateTo.toIso8601String(),
+    final body = <String, dynamic>{
+      if (text != null) 'text': text,
+      if (categories != null) 'categories': categories,
+      if (tags != null) 'tags': tags,
+      if (startDate != null) 'startDate': startDate.toUtc().toIso8601String(),
+      if (endDate != null) 'endDate': endDate.toUtc().toIso8601String(),
+      if (location != null) 'location': location,
       'page': page,
       'size': size,
     };
 
-    if (payload.length <= 2) {
-      // Only page and size present
-      throw Exception('At least one search field must be provided.');
-    }
-
     final response = await _apiClient.post(
       '/search',
-      body: payload,
+      body: body,
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
@@ -218,6 +216,17 @@ class ApiService {
       return List<MediaContent>.from(list.map((model) => MediaContent.fromJson(model)));
     } else {
       throw Exception('Search failed: ${response.body}');
+    }
+  }
+
+  //get cities for search filter
+  Future<List<String>> getCities() async {
+    final response = await _apiClient.get('/content/cities', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      Iterable list = jsonDecode(response.body);
+      return List<String>.from(list.map((city) => city.toString()));
+    } else {
+      throw Exception('Failed to fetch cities: ${response.body}');
     }
   }
 

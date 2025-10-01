@@ -72,7 +72,7 @@ class AppRoutes {
       );
     },
     authWrapper: (context) => AuthWrapper(),
-    searchAndFilter: (context) => const SearchAndFilterPage(),
+    searchAndFilter: (context) => const SearchAndFilter(),
     homeFeed: (context) => const HomeFeed(),
     onboardingFlow: (context) => const OnboardingFlow(),
     profileAndSettings: (context) => const ProfileAndSettings(),

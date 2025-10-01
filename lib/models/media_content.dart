@@ -28,6 +28,7 @@ class MediaContent {
   final String? description;
   final String? imageUrl;
   final String? videoUrl;
+  final String? city;
   final List<String>? categories;
   final List<String>? tags;
   final String? mapUrl;
@@ -44,6 +45,7 @@ class MediaContent {
     this.sourceUrl,
     this.schemaVersion,
     this.title,
+    this.city,
     this.personalMessage,
     this.description,
     this.imageUrl,
@@ -69,6 +71,7 @@ class MediaContent {
       personalMessage: json['personalMessage']?.toString(),
       description: json['description']?.toString(),
       imageUrl: json['imageUrl']?.toString(),
+      city: json['city']?.toString(),
       videoUrl: json['videoUrl']?.toString(),
       categories:
           json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
@@ -97,6 +100,7 @@ class MediaContent {
         'schemaVersion': schemaVersion,
         'personalMessage': personalMessage,
         'title': title,
+        'city': city,
         'description': description,
         'imageUrl': imageUrl,
         'videoUrl': videoUrl,

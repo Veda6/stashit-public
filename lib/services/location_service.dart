@@ -2,15 +2,17 @@ import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import 'api_service.dart';
+
 class LocationService {
   StreamSubscription<Position>? _positionStream;
   Position? _lastPosition;
   DateTime? _lastUpdateTime;
+  final ApiService _apiService = ApiService();
 
   Future<void> startLocationUpdates() async {
     final permission = await _checkPermission();
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
       return;
     }
 
@@ -19,9 +21,7 @@ class LocationService {
       distanceFilter: 200, // Start with a 200-meter filter
     );
 
-    _positionStream =
-        Geolocator.getPositionStream(locationSettings: locationSettings)
-            .listen((Position position) {
+    _positionStream = Geolocator.getPositionStream(locationSettings: locationSettings).listen((Position position) {
       _handlePositionUpdate(position);
     });
   }
@@ -30,7 +30,7 @@ class LocationService {
     if (_lastPosition == null || _lastUpdateTime == null) {
       _lastPosition = position;
       _lastUpdateTime = DateTime.now();
-      sendLocationToServer(position);
+      _apiService.sendLocationToServer(position);
       return;
     }
 
@@ -47,13 +47,14 @@ class LocationService {
       final speed = distance / timeDiff; // meters per second
 
       // If speed is greater than ~45 mph (20 m/s), increase distance filter
-      if (speed > 20) {
-        // Restart the stream with a larger distance filter
-        stopLocationUpdates();
-        _startStreamWithFilter(1000); // 1 km
-      } else {
-        sendLocationToServer(position);
-      }
+      // if (speed > 100) {
+      //   // Restart the stream with a larger distance filter
+      //   stopLocationUpdates();
+      //   _startStreamWithFilter(1000); // 1 km
+      // } else {
+      //   _apiService.sendLocationToServer(position);
+      // }
+      _apiService.sendLocationToServer(position);
     }
 
     _lastPosition = position;
@@ -66,29 +67,13 @@ class LocationService {
       distanceFilter: distanceFilter,
     );
 
-    _positionStream =
-        Geolocator.getPositionStream(locationSettings: locationSettings)
-            .listen((Position position) {
+    _positionStream = Geolocator.getPositionStream(locationSettings: locationSettings).listen((Position position) {
       _handlePositionUpdate(position);
     });
   }
 
   void stopLocationUpdates() {
     _positionStream?.cancel();
-  }
-
-  Future<void> sendLocationToServer(Position position) async {
-    try {
-      final Uri url = Uri.parse('http://10.0.2.2:8080/api/user/location');
-      await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body:
-            '{"latitude": ${position.latitude}, "longitude": ${position.longitude}}',
-      );
-    } catch (e) {
-      print("Error sending location: $e");
-    }
   }
 
   Future<LocationPermission> _checkPermission() async {
@@ -109,8 +94,7 @@ class LocationService {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      return Future.error(
-          'Location permissions are permanently denied, we cannot request permissions.');
+      return Future.error('Location permissions are permanently denied, we cannot request permissions.');
     }
 
     return permission;

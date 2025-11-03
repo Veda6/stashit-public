@@ -31,11 +31,11 @@ class SearchResultsWidget extends StatelessWidget {
     }
 
     if (results.isEmpty && searchQuery.isNotEmpty) {
-      return _buildEmptyState();
+      return buildEmptyState();
     }
 
     if (results.isEmpty) {
-      return _buildInitialState();
+      return buildInitialState();
     }
 
     return ListView.separated(
@@ -118,7 +118,7 @@ class SearchResultsWidget extends StatelessWidget {
 
                   // Title with search highlighting
                   RichText(
-                    text: _highlightSearchTerms(
+                    text: highlightSearchTerms(
                       content.title ?? 'Untitled', // <-- Use title
                       searchQuery,
                       AppTheme.lightTheme.textTheme.titleMedium!,
@@ -131,7 +131,7 @@ class SearchResultsWidget extends StatelessWidget {
 
                   // Description with search highlighting
                   RichText(
-                    text: _highlightSearchTerms(
+                    text: highlightSearchTerms(
                       content.description ?? '', // <-- Use description
                       searchQuery,
                       AppTheme.lightTheme.textTheme.bodyMedium!,
@@ -220,7 +220,7 @@ class SearchResultsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget buildEmptyState() {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(8.w),
@@ -260,7 +260,7 @@ class SearchResultsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInitialState() {
+  Widget buildInitialState() {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(8.w),
@@ -332,7 +332,7 @@ class SearchResultsWidget extends StatelessWidget {
     );
   }
 
-  TextSpan _highlightSearchTerms(String text, String query, TextStyle baseStyle) {
+  TextSpan highlightSearchTerms(String text, String query, TextStyle baseStyle) {
     if (query.isEmpty) {
       return TextSpan(text: text, style: baseStyle);
     }

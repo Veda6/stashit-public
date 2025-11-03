@@ -8,54 +8,35 @@ class AppTheme {
   AppTheme._();
 
   // Color Specifications - Adaptive Intelligence Palette
-  static const Color primaryLight =
-      Color(0xFF2563EB); // Deep blue for primary actions and trust
-  static const Color primaryDark =
-      Color(0xFF3B82F6); // Lighter blue for dark mode accessibility
+  static const Color primaryLight = Color(0xFF3021B1); // Deep blue for primary actions and trust
+  static const Color primaryDark = Color(0xFF3B82F6); // Lighter blue for dark mode accessibility
 
-  static const Color secondaryLight =
-      Color(0xFF64748B); // Neutral slate for supporting text
-  static const Color secondaryDark =
-      Color(0xFF94A3B8); // Lighter slate for dark mode
+  static const Color secondaryLight = Color(0xFF64748B); // Neutral slate for supporting text
+  static const Color secondaryDark = Color(0xFF94A3B8); // Lighter slate for dark mode
 
-  static const Color successLight =
-      Color(0xFF059669); // Emerald green for successful categorization
-  static const Color successDark =
-      Color(0xFF10B981); // Lighter emerald for dark mode
+  static const Color successLight = Color(0xFF059669); // Emerald green for successful categorization
+  static const Color successDark = Color(0xFF10B981); // Lighter emerald for dark mode
 
-  static const Color warningLight =
-      Color(0xFFD97706); // Amber for attention-requiring items
-  static const Color warningDark =
-      Color(0xFFF59E0B); // Lighter amber for dark mode
+  static const Color warningLight = Color(0xFFD97706); // Amber for attention-requiring items
+  static const Color warningDark = Color(0xFFF59E0B); // Lighter amber for dark mode
 
-  static const Color errorLight =
-      Color(0xFFDC2626); // Clear red for errors and destructive actions
+  static const Color errorLight = Color(0xFFDC2626); // Clear red for errors and destructive actions
   static const Color errorDark = Color(0xFFEF4444); // Lighter red for dark mode
 
-  static const Color surfaceLight =
-      Color(0xFFF8FAFC); // Light background for content cards
-  static const Color surfaceDark =
-      Color(0xFF1E293B); // Dark surface for elevated content
+  static const Color surfaceLight = Color(0xFFF8FAFC); // Light background for content cards
+  static const Color surfaceDark = Color(0xFF1E293B); // Dark surface for elevated content
 
-  static const Color backgroundLight =
-      Color(0xFFFFFFFF); // Pure white for main backgrounds
-  static const Color backgroundDark =
-      Color(0xFF0F172A); // Deep dark for main backgrounds
+  static const Color backgroundLight = Color(0xFFFFFFFF); // Pure white for main backgrounds
+  static const Color backgroundDark = Color(0xFF0F172A); // Deep dark for main backgrounds
 
-  static const Color textPrimaryLight =
-      Color(0xFF0F172A); // Near-black for primary text
-  static const Color textPrimaryDark =
-      Color(0xFFF8FAFC); // Near-white for primary text
+  static const Color textPrimaryLight = Color(0xFF0F172A); // Near-black for primary text
+  static const Color textPrimaryDark = Color(0xFFF8FAFC); // Near-white for primary text
 
-  static const Color textSecondaryLight =
-      Color(0xFF475569); // Medium gray for supporting text
-  static const Color textSecondaryDark =
-      Color(0xFF94A3B8); // Lighter gray for supporting text
+  static const Color textSecondaryLight = Color(0xFF475569); // Medium gray for supporting text
+  static const Color textSecondaryDark = Color(0xFF94A3B8); // Lighter gray for supporting text
 
-  static const Color borderLight =
-      Color(0xFFE2E8F0); // Subtle gray for necessary dividers
-  static const Color borderDark =
-      Color(0xFF334155); // Subtle border for dark mode
+  static const Color borderLight = Color(0xFFE2E8F0); // Subtle gray for necessary dividers
+  static const Color borderDark = Color(0xFF334155); // Subtle border for dark mode
 
   // Shadow colors for subtle elevation
   static const Color shadowLight = Color(0x0A000000);
@@ -385,7 +366,8 @@ class AppTheme {
       color: borderLight,
       thickness: 1,
       space: 1,
-    ), dialogTheme: DialogThemeData(backgroundColor: backgroundLight),
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: backgroundLight),
   );
 
   /// Dark theme - Optimized for low-light content consumption
@@ -712,15 +694,15 @@ class AppTheme {
       color: borderDark,
       thickness: 1,
       space: 1,
-    ), dialogTheme: DialogThemeData(backgroundColor: surfaceDark),
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: surfaceDark),
   );
 
   /// Helper method to build text theme with Inter font family
   /// Implements typography standards for content curation apps
   static TextTheme _buildTextTheme({required bool isLight}) {
     final Color textPrimary = isLight ? textPrimaryLight : textPrimaryDark;
-    final Color textSecondary =
-        isLight ? textSecondaryLight : textSecondaryDark;
+    final Color textSecondary = isLight ? textSecondaryLight : textSecondaryDark;
 
     return TextTheme(
       // Display styles - Large headings for onboarding and major sections

@@ -47,13 +47,13 @@ class LocationService {
       final speed = distance / timeDiff; // meters per second
 
       // If speed is greater than ~45 mph (20 m/s), increase distance filter
-      // if (speed > 100) {
-      //   // Restart the stream with a larger distance filter
-      //   stopLocationUpdates();
-      //   _startStreamWithFilter(1000); // 1 km
-      // } else {
-      //   _apiService.sendLocationToServer(position);
-      // }
+      if (speed > 100) {
+        // Restart the stream with a larger distance filter
+        stopLocationUpdates();
+        _startStreamWithFilter(1000); // 1 km
+      } else {
+        _apiService.sendLocationToServer(position);
+      }
       _apiService.sendLocationToServer(position);
     }
 

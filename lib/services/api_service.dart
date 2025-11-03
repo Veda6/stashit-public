@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:geolocator/geolocator.dart';
 import 'package:smartsave/models/media_content.dart';
 import 'package:smartsave/models/notification_preferences.dart';
 import 'package:smartsave/models/content-processing-request.dart';
@@ -139,7 +140,6 @@ class ApiService {
     }
   }
 
-
   Future<List<MediaContent>> getFavorites(String category, {int page = 0, int size = 10}) async {
     final response = await _apiClient.get('/content/favorites/$category?page=$page&size=$size', isAuthenticated: true);
     if (response.statusCode == 200) {
@@ -158,6 +158,21 @@ class ApiService {
       return data.map((e) => MediaContent.fromJson(e as Map<String, dynamic>)).toList();
     } else {
       throw Exception('Failed to load related content: ${response.body}');
+    }
+  }
+
+  Future<void> sendLocationToServer(Position position) async {
+    try {
+      final response = await _apiClient.post(
+        '/user/location',
+        body: '{"latitude": ${position.latitude}, "longitude": ${position.longitude}}',
+        isAuthenticated: true,
+      );
+      if (response.statusCode != 200) {
+        throw Exception('Failed to add device token: ${response.body}');
+      }
+    } catch (e) {
+      print("Error sending location: $e");
     }
   }
 

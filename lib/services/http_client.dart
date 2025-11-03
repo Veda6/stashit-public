@@ -10,6 +10,7 @@ import 'global_auth_handler.dart';
 typedef RequestCallback = Future<http.Response> Function();
 
 class ApiClient {
+  // final String baseUrl = "https://stashit-service-274575480210.us-central1.run.app/api";
   final String baseUrl = "http://192.168.0.74:8080/api";
   final _storage = const FlutterSecureStorage();
   final http.Client _client;

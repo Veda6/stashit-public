@@ -18,27 +18,23 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
       "Location Access": {
         "icon": "location_on",
         "status": userProfile.locationAccess ? "Enabled" : "Disabled",
-        "color": userProfile.locationAccess
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.error,
+        "color": userProfile.locationAccess ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
         "handler": () => _handleLocationPermission(context),
       },
       "Notifications": {
         "icon": "notifications",
         "status": userProfile.notificationsEnabled ? "Enabled" : "Disabled",
-        "color": userProfile.notificationsEnabled
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.error,
+        "color": userProfile.notificationsEnabled ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
         "handler": () => _handleNotificationPermission(context),
       },
-      "Camera Access": {
-        "icon": "photo_camera",
-        "status": userProfile.cameraAccess ? "Enabled" : "Disabled",
-        "color": userProfile.cameraAccess
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.error,
-        "handler": () => _handleCameraPermission(context),
-      },
+      // "Camera Access": {
+      //   "icon": "photo_camera",
+      //   "status": userProfile.cameraAccess ? "Enabled" : "Disabled",
+      //   "color": userProfile.cameraAccess
+      //       ? Theme.of(context).colorScheme.primary
+      //       : Theme.of(context).colorScheme.error,
+      //   "handler": () => _handleCameraPermission(context),
+      // },
     };
 
     return Container(
@@ -62,28 +58,28 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
             child: Text(
               'Privacy & Permissions',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ),
           ...permissions.entries.map((entry) => Column(
-            children: [
-              _buildPermissionItem(
-                context,
-                entry.key,
-                entry.value["icon"] as String,
-                entry.value["status"] as String,
-                entry.value["color"] as Color,
-                entry.value["handler"] as VoidCallback,
-              ),
-              _buildDivider(),
-            ],
-          )),
+                children: [
+                  _buildPermissionItem(
+                    context,
+                    entry.key,
+                    entry.value["icon"] as String,
+                    entry.value["status"] as String,
+                    entry.value["color"] as Color,
+                    entry.value["handler"] as VoidCallback,
+                  ),
+                  _buildDivider(),
+                ],
+              )),
           _buildPrivacyItem(
             context,
             'Privacy Policy',
             'privacy_tip',
-                () => _handlePrivacyPolicy(context),
+            () => _handlePrivacyPolicy(context),
           ),
         ],
       ),
@@ -91,13 +87,13 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
   }
 
   Widget _buildPermissionItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      String status,
-      Color statusColor,
-      VoidCallback onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    String status,
+    Color statusColor,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -123,9 +119,9 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
                   Text(
                     status,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w500,
-                    ),
+                          color: statusColor,
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
                 ],
               ),
@@ -142,11 +138,11 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
   }
 
   Widget _buildPrivacyItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      VoidCallback onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),

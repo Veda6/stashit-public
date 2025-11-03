@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import '../../core/app_export.dart';
 import '../../services/notification_service.dart';
+import '../../services/location_service.dart'; // Import your LocationService
 import 'package:provider/provider.dart';
 import 'package:smartsave/services/auth_service.dart';
 
@@ -28,11 +29,13 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     super.initState();
     _initializeAnimations();
     _startInitialization();
-    _initializeNotifications();
+    _initializeServices(); // Start both notification and location services
   }
 
-  Future<void> _initializeNotifications() async {
+  /// Initialize both notifications and location services
+  Future<void> _initializeServices() async {
     await NotificationService().initNotifications();
+    await LocationService().startLocationUpdates();
   }
 
   void _initializeAnimations() {

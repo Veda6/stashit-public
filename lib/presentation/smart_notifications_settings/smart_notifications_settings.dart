@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/app_export.dart';
 import '../../services/api_service.dart';
@@ -14,20 +15,17 @@ import './widgets/permission_status_section.dart';
 import './widgets/time_based_section.dart';
 import '../../models/update_user_request.dart';
 
-
 class SmartNotificationsSettings extends StatefulWidget {
   const SmartNotificationsSettings({super.key});
 
   @override
-  State<SmartNotificationsSettings> createState() =>
-      _SmartNotificationsSettingsState();
+  State<SmartNotificationsSettings> createState() => _SmartNotificationsSettingsState();
 }
 
-class _SmartNotificationsSettingsState
-    extends State<SmartNotificationsSettings> {
+class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings> {
   NotificationPreferences? _notificationPrefs;
   bool _hasLocationPermission = false;
-  bool _hasNotificationPermission = true;
+  bool _hasNotificationPermission = false;
   bool _hasUnsavedChanges = false;
 
   final ApiService _apiService = ApiService();
@@ -36,6 +34,18 @@ class _SmartNotificationsSettingsState
   void initState() {
     super.initState();
     _loadUserPreferences();
+    _checkPermissions();
+  }
+
+  // Check both location and notification permissions
+  Future<void> _checkPermissions() async {
+    final locationStatus = await Permission.location.status;
+    final notificationStatus = await Permission.notification.status;
+
+    setState(() {
+      _hasLocationPermission = locationStatus.isGranted;
+      _hasNotificationPermission = notificationStatus.isGranted;
+    });
   }
 
   Future<void> _loadUserPreferences() async {
@@ -89,8 +99,8 @@ class _SmartNotificationsSettingsState
       title: Text(
         'Smart Notifications',
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+              fontWeight: FontWeight.w600,
+            ),
       ),
       actions: [
         TextButton(
@@ -98,14 +108,9 @@ class _SmartNotificationsSettingsState
           child: Text(
             'Save',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: _hasUnsavedChanges
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.4),
-              fontWeight: FontWeight.w600,
-            ),
+                  color: _hasUnsavedChanges ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ),
         SizedBox(width: 2.w),
@@ -121,11 +126,12 @@ class _SmartNotificationsSettingsState
         children: [
           SizedBox(height: 1.h),
 
+          // Pass permission status and handlers to PermissionStatusSection
           PermissionStatusSection(
             hasLocationPermission: _hasLocationPermission,
             hasNotificationPermission: _hasNotificationPermission,
-            onRequestLocationPermission: _requestLocationPermission,
-            onRequestNotificationPermission: _requestNotificationPermission,
+            onRequestLocationPermission: _handleLocationPermission,
+            onRequestNotificationPermission: _handleNotificationPermission,
           ),
 
           LocationAlertsSection(
@@ -204,8 +210,6 @@ class _SmartNotificationsSettingsState
             },
           ),
 
-          // CategoryPreferencesSection and NotificationPreviewSection can be added similarly
-
           DoNotDisturbSection(
             respectSystemDnd: prefs.doNotDisturbPreferences.respectSystemDnd,
             customQuietHours: prefs.doNotDisturbPreferences.customQuietHours,
@@ -236,33 +240,6 @@ class _SmartNotificationsSettingsState
               });
             },
           ),
-
-          // AdvancedOptionsSection(
-          //   groupNotifications: prefs.groupNotifications,
-          //   selectedSound: prefs.sound,
-          //   vibrationEnabled: prefs.vibration,
-          //   onGroupingToggle: (value) {
-          //     setState(() {
-          //       prefs.groupNotifications = value;
-          //       _hasUnsavedChanges = true;
-          //     });
-          //   },
-          //   onSoundChange: (sound) {
-          //     setState(() {
-          //       prefs.sound = sound;
-          //       _hasUnsavedChanges = true;
-          //     });
-          //   },
-          //   onVibrationToggle: (value) {
-          //     setState(() {
-          //       prefs.vibration = value;
-          //       _hasUnsavedChanges = true;
-          //     });
-          //   },
-          //   onResetToDefaults: _resetToDefaults,
-          // ),
-
-          // SizedBox(height: 4.h),
         ],
       ),
     );
@@ -285,16 +262,15 @@ class _SmartNotificationsSettingsState
             children: [
               CustomIconWidget(
                 iconName: 'warning',
-                color: AppTheme.getWarningColor(
-                    Theme.of(context).brightness == Brightness.light),
+                color: AppTheme.getWarningColor(Theme.of(context).brightness == Brightness.light),
                 size: 24,
               ),
               SizedBox(width: 2.w),
               Text(
                 'Unsaved Changes',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
             ],
           ),
@@ -311,8 +287,8 @@ class _SmartNotificationsSettingsState
               child: Text(
                 'Discard',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
               ),
             ),
             TextButton(
@@ -320,11 +296,8 @@ class _SmartNotificationsSettingsState
               child: Text(
                 'Cancel',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.7),
-                ),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
               ),
             ),
             ElevatedButton(
@@ -336,9 +309,9 @@ class _SmartNotificationsSettingsState
               child: Text(
                 'Save & Exit',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
+                      color: Theme.of(context).colorScheme.onPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
               ),
             ),
           ],
@@ -355,7 +328,6 @@ class _SmartNotificationsSettingsState
     });
 
     try {
-      // You must get the current user fields to fill the UpdateUserRequest
       final userJson = await _apiService.getCurrentUser();
 
       final request = UpdateUserRequest(
@@ -379,16 +351,15 @@ class _SmartNotificationsSettingsState
             children: [
               CustomIconWidget(
                 iconName: 'check_circle',
-                color: AppTheme.getSuccessColor(
-                    Theme.of(context).brightness == Brightness.light),
+                color: AppTheme.getSuccessColor(Theme.of(context).brightness == Brightness.light),
                 size: 20,
               ),
               SizedBox(width: 2.w),
               Text(
                 'Settings saved successfully',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onInverseSurface,
-                ),
+                      color: Theme.of(context).colorScheme.onInverseSurface,
+                    ),
               ),
             ],
           ),
@@ -407,10 +378,8 @@ class _SmartNotificationsSettingsState
     }
   }
 
-
   void _resetToDefaults() {
     setState(() {
-      // Reset all preferences to default values
       _notificationPrefs = NotificationPreferences(
         locationBasedAlerts: false,
         locationBasedAlertPreferences: LocationBasedAlertPreferences(
@@ -439,73 +408,48 @@ class _SmartNotificationsSettingsState
       _hasUnsavedChanges = true;
     });
   }
-  void _requestLocationPermission() {
-    setState(() {
-      _hasLocationPermission = true;
-      _hasUnsavedChanges = true;
-    });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            CustomIconWidget(
-              iconName: 'location_on',
-              color: AppTheme.getSuccessColor(
-                  Theme.of(context).brightness == Brightness.light),
-              size: 20,
-            ),
-            SizedBox(width: 2.w),
-            Text(
-              'Location permission granted',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(4.w),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-    );
+  // Request location permission or open app settings if denied permanently
+  Future<void> _handleLocationPermission() async {
+    final status = await Permission.location.status;
+    if (status.isGranted) {
+      setState(() {
+        _hasLocationPermission = true;
+      });
+      return;
+    }
+    if (status.isPermanentlyDenied) {
+      await openAppSettings();
+      return;
+    }
+    final result = await Permission.location.request();
+    setState(() {
+      _hasLocationPermission = result.isGranted;
+    });
+    if (!result.isGranted && result.isPermanentlyDenied) {
+      await openAppSettings();
+    }
   }
 
-  void _requestNotificationPermission() {
+  // Request notification permission or open app settings if denied permanently
+  Future<void> _handleNotificationPermission() async {
+    final status = await Permission.notification.status;
+    if (status.isGranted) {
+      setState(() {
+        _hasNotificationPermission = true;
+      });
+      return;
+    }
+    if (status.isPermanentlyDenied) {
+      await openAppSettings();
+      return;
+    }
+    final result = await Permission.notification.request();
     setState(() {
-      _hasNotificationPermission = true;
-      _hasUnsavedChanges = true;
+      _hasNotificationPermission = result.isGranted;
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            CustomIconWidget(
-              iconName: 'notifications',
-              color: AppTheme.getSuccessColor(
-                  Theme.of(context).brightness == Brightness.light),
-              size: 20,
-            ),
-            SizedBox(width: 2.w),
-            Text(
-              'Notification permission granted',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(4.w),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-    );
+    if (!result.isGranted && result.isPermanentlyDenied) {
+      await openAppSettings();
+    }
   }
 }

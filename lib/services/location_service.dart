@@ -1,29 +1,42 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 
 import 'api_service.dart';
 
 class LocationService {
-  StreamSubscription<Position>? _positionStream;
+  StreamSubscription? _positionStream;
   Position? _lastPosition;
   DateTime? _lastUpdateTime;
   final ApiService _apiService = ApiService();
 
-  Future<void> startLocationUpdates() async {
-    final permission = await _checkPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      return;
-    }
-
-    const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 200, // Start with a 200-meter filter
+  void startLocationUpdates() {
+    locationPermission(
+      onSuccess: () async {
+        _positionStream = Geolocator.getPositionStream(
+                locationSettings: Platform.isAndroid
+                    ? AndroidSettings(
+                        accuracy: LocationAccuracy.high,
+                        distanceFilter: 200,
+                        foregroundNotificationConfig: ForegroundNotificationConfig(
+                            notificationText: "Location service is running in the background",
+                            notificationTitle: "SaveitAI is locating you",
+                            enableWakeLock: true),
+                      )
+                    : AppleSettings(
+                        accuracy: LocationAccuracy.high,
+                        distanceFilter: 200,
+                        pauseLocationUpdatesAutomatically: true,
+                        showBackgroundLocationIndicator: true,
+                      ))
+            .listen((event) async {
+          _lastPosition = event;
+          _handlePositionUpdate(event);
+        });
+      },
     );
-
-    _positionStream = Geolocator.getPositionStream(locationSettings: locationSettings).listen((Position position) {
-      _handlePositionUpdate(position);
-    });
   }
 
   void _handlePositionUpdate(Position position) {
@@ -76,27 +89,28 @@ class LocationService {
     _positionStream?.cancel();
   }
 
-  Future<LocationPermission> _checkPermission() async {
+  locationPermission({VoidCallback? onSuccess}) async {
     bool serviceEnabled;
     LocationPermission permission;
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      return Future.error('Location services are disabled.');
+      await Geolocator.openLocationSettings();
     }
-
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
+        await Geolocator.openAppSettings();
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
+      await Geolocator.openAppSettings();
       return Future.error('Location permissions are permanently denied, we cannot request permissions.');
     }
-
-    return permission;
+    {
+      onSuccess?.call();
+    }
   }
 }

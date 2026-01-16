@@ -35,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   /// Initialize both notifications and location services
   Future<void> _initializeServices() async {
     await NotificationService().initNotifications();
-    await LocationService().startLocationUpdates();
+    LocationService().startLocationUpdates();
   }
 
   void _initializeAnimations() {

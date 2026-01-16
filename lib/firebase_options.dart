@@ -57,19 +57,20 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCvJ5ryOr_jwAR7xh99J0c-klfEeauoYro',
-    appId: '1:274575480210:android:27ab3b7e52f1c57db99d4b',
-    messagingSenderId: '274575480210',
-    projectId: 'stash-it-a5ce7',
-    storageBucket: 'stash-it-a5ce7.firebasestorage.app',
+    apiKey: 'AIzaSyDTyFyYJrrGUCPnVBEGF4mL5fT3RZfnmP8',
+    appId: '1:1044129918570:android:0681337c5fa210ce516413',
+    messagingSenderId: '1044129918570',
+    projectId: 'top-suprstate-484213-v7',
+    storageBucket: 'top-suprstate-484213-v7.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDbkjuRxua6_hV8DKR8dCTE780yT4P7rMQ',
-    appId: '1:274575480210:ios:bb326e9375c49d34b99d4b',
-    messagingSenderId: '274575480210',
-    projectId: 'stash-it-a5ce7',
-    storageBucket: 'stash-it-a5ce7.firebasestorage.app',
+    apiKey: 'AIzaSyCHaNjADk3P6hydKA-_MtSqPGhO8pC_Uu4',
+    appId: '1:1044129918570:ios:c11a760cdca29629516413',
+    messagingSenderId: '1044129918570',
+    projectId: 'top-suprstate-484213-v7',
+    storageBucket: 'top-suprstate-484213-v7.firebasestorage.app',
     iosBundleId: 'com.smartsave.app.testProject',
   );
+
 }

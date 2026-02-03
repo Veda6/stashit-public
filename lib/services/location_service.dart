@@ -1,102 +1,174 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
-
 import 'api_service.dart';
 
-class LocationService {
-  StreamSubscription<Position>? _positionStream;
-  Position? _lastPosition;
-  DateTime? _lastUpdateTime;
+@pragma('vm:entry-point')
+void startCallback() {
+  print("=========================Background Location Task Started==========================");
+  DartPluginRegistrant.ensureInitialized();
+  FlutterForegroundTask.setTaskHandler(LocationTaskHandler());
+}
+
+class LocationTaskHandler extends TaskHandler {
   final ApiService _apiService = ApiService();
+  Position? _lastPosition;
+
+  @override
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
+    try {
+      // Use platform-agnostic helper for initial position
+      _lastPosition = await Geolocator.getCurrentPosition(
+        locationSettings: _getLocationSettings(),
+      );
+      await _apiService.sendLocationToServer(_lastPosition!);
+    } catch (e) {
+      print("Background Start Error: $e");
+    }
+  }
+
+  @override
+  void onRepeatEvent(DateTime timestamp) async {
+    print("Background Location Repeat Event at $timestamp");
+    try {
+      // Check if service is still enabled (covers the 'Accuracy OFF' issue)
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        print("Location services disabled on device.");
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        locationSettings: _getLocationSettings(),
+      );
+
+      if (_lastPosition == null) {
+        _lastPosition = position;
+        await _apiService.sendLocationToServer(position);
+      } else {
+        double distance = Geolocator.distanceBetween(
+          _lastPosition!.latitude,
+          _lastPosition!.longitude,
+          position.latitude,
+          position.longitude,
+        );
+
+        if (distance >= 200) {
+          _lastPosition = position;
+          await _apiService.sendLocationToServer(position);
+        }
+      }
+    } catch (e) {
+      print("Background Location Repeat Error: $e");
+    }
+  }
+
+  // Helper to handle platform-specific background logic
+  LocationSettings _getLocationSettings() {
+    if (Platform.isAndroid) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.high,
+        intervalDuration: const Duration(seconds: 15),
+        // Fallback for when 'Google Location Accuracy' is off
+        forceLocationManager: true,
+      );
+    } else if (Platform.isIOS) {
+      return AppleSettings(
+        accuracy: LocationAccuracy.high,
+        activityType: ActivityType.fitness,
+        // Crucial for iOS background tracking
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: true,
+      );
+    } else {
+      return const LocationSettings(accuracy: LocationAccuracy.high);
+    }
+  }
+
+  @override
+  Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {
+    print("Background Task Destroyed.");
+  }
+}
+
+class LocationService {
+  void initService() {
+    FlutterForegroundTask.init(
+      androidNotificationOptions: AndroidNotificationOptions(
+        channelId: 'location_foreground_service',
+        channelName: 'Location Tracking',
+        channelDescription: 'Tracking location in background',
+        channelImportance: NotificationChannelImportance.LOW,
+        priority: NotificationPriority.LOW,
+      ),
+      iosNotificationOptions: const IOSNotificationOptions(
+        showNotification: true,
+        playSound: false,
+      ),
+      foregroundTaskOptions: ForegroundTaskOptions(
+        eventAction: ForegroundTaskEventAction.repeat(15000),
+        autoRunOnBoot: true,
+        allowWakeLock: true,
+        allowWifiLock: true,
+      ),
+    );
+  }
 
   Future<void> startLocationUpdates() async {
-    final permission = await _checkPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      return;
-    }
+    bool hasPermission = await _handlePermissions();
+    if (!hasPermission) return;
 
-    const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 200, // Start with a 200-meter filter
+    if (await FlutterForegroundTask.isRunningService) return;
+
+    await FlutterForegroundTask.startService(
+      notificationTitle: 'SaveitAI Location active',
+      notificationText: 'Tracking distance for backend updates',
+      callback: startCallback,
     );
-
-    _positionStream = Geolocator.getPositionStream(locationSettings: locationSettings).listen((Position position) {
-      _handlePositionUpdate(position);
-    });
   }
 
-  void _handlePositionUpdate(Position position) {
-    if (_lastPosition == null || _lastUpdateTime == null) {
-      _lastPosition = position;
-      _lastUpdateTime = DateTime.now();
-      _apiService.sendLocationToServer(position);
-      return;
+  Future<void> stopLocationUpdates() async {
+    await FlutterForegroundTask.stopService();
+  }
+
+  Future<bool> _handlePermissions() async {
+    // 1. Check Service Status
+    bool isLocationServiceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!isLocationServiceEnabled) {
+      print("Location services are disabled.");
+      // Open settings so user can turn on GPS/Accuracy
+      await Geolocator.openLocationSettings();
+      return false;
     }
 
-    final distance = Geolocator.distanceBetween(
-      _lastPosition!.latitude,
-      _lastPosition!.longitude,
-      position.latitude,
-      position.longitude,
-    );
+    // 2. Check Accuracy Level (Unified for Android 12+ and iOS 14+)
+    LocationAccuracyStatus accuracy = await Geolocator.getLocationAccuracy();
+    if (accuracy == LocationAccuracyStatus.reduced) {
+      print("Precise location is disabled. Tracking may be inaccurate.");
+      // We continue, but you might want to show a dialog to the user here.
+    }
 
-    final timeDiff = DateTime.now().difference(_lastUpdateTime!).inSeconds;
-
-    if (timeDiff > 0) {
-      final speed = distance / timeDiff; // meters per second
-
-      // If speed is greater than ~45 mph (20 m/s), increase distance filter
-      if (speed > 100) {
-        // Restart the stream with a larger distance filter
-        stopLocationUpdates();
-        _startStreamWithFilter(1000); // 1 km
-      } else {
-        _apiService.sendLocationToServer(position);
+    // 3. Android Battery Optimization
+    if (Platform.isAndroid) {
+      if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
+        await FlutterForegroundTask.requestIgnoreBatteryOptimization();
       }
-      _apiService.sendLocationToServer(position);
     }
 
-    _lastPosition = position;
-    _lastUpdateTime = DateTime.now();
-  }
-
-  void _startStreamWithFilter(int distanceFilter) {
-    final locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: distanceFilter,
-    );
-
-    _positionStream = Geolocator.getPositionStream(locationSettings: locationSettings).listen((Position position) {
-      _handlePositionUpdate(position);
-    });
-  }
-
-  void stopLocationUpdates() {
-    _positionStream?.cancel();
-  }
-
-  Future<LocationPermission> _checkPermission() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return Future.error('Location services are disabled.');
-    }
-
-    permission = await Geolocator.checkPermission();
+    // 4. Permissions Check
+    LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
-      }
     }
 
-    if (permission == LocationPermission.deniedForever) {
-      return Future.error('Location permissions are permanently denied, we cannot request permissions.');
+    if (permission == LocationPermission.always) {
+      return true;
+    } else {
+      print("Background tracking requires 'Always' location permission.");
+      await Geolocator.openAppSettings();
+      return false;
     }
-
-    return permission;
   }
 }

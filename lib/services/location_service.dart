@@ -19,7 +19,6 @@ class LocationTaskHandler extends TaskHandler {
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
     try {
-      // Use platform-agnostic helper for initial position
       _lastPosition = await Geolocator.getCurrentPosition(
         locationSettings: _getLocationSettings(),
       );
@@ -33,7 +32,6 @@ class LocationTaskHandler extends TaskHandler {
   void onRepeatEvent(DateTime timestamp) async {
     print("Background Location Repeat Event at $timestamp");
     try {
-      // Check if service is still enabled (covers the 'Accuracy OFF' issue)
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         print("Location services disabled on device.");
@@ -65,20 +63,17 @@ class LocationTaskHandler extends TaskHandler {
     }
   }
 
-  // Helper to handle platform-specific background logic
   LocationSettings _getLocationSettings() {
     if (Platform.isAndroid) {
       return AndroidSettings(
         accuracy: LocationAccuracy.high,
         intervalDuration: const Duration(seconds: 15),
-        // Fallback for when 'Google Location Accuracy' is off
         forceLocationManager: true,
       );
     } else if (Platform.isIOS) {
       return AppleSettings(
         accuracy: LocationAccuracy.high,
         activityType: ActivityType.fitness,
-        // Crucial for iOS background tracking
         pauseLocationUpdatesAutomatically: false,
         showBackgroundLocationIndicator: true,
       );
@@ -138,31 +133,52 @@ class LocationService {
     bool isLocationServiceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isLocationServiceEnabled) {
       print("Location services are disabled.");
-      // Open settings so user can turn on GPS/Accuracy
       await Geolocator.openLocationSettings();
       return false;
     }
 
-    // 2. Check Accuracy Level (Unified for Android 12+ and iOS 14+)
-    LocationAccuracyStatus accuracy = await Geolocator.getLocationAccuracy();
-    if (accuracy == LocationAccuracyStatus.reduced) {
-      print("Precise location is disabled. Tracking may be inaccurate.");
-      // We continue, but you might want to show a dialog to the user here.
-    }
-
-    // 3. Android Battery Optimization
-    if (Platform.isAndroid) {
-      if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
-        await FlutterForegroundTask.requestIgnoreBatteryOptimization();
-      }
-    }
-
-    // 4. Permissions Check
+    // 2. Permissions Check (must do this before calling getLocationAccuracy)
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
 
+    if (permission == LocationPermission.deniedForever) {
+      print("Location permission is permanently denied.");
+      await Geolocator.openAppSettings();
+      return false;
+    }
+
+    if (permission == LocationPermission.denied) {
+      print("Location permission denied.");
+      await Geolocator.openAppSettings();
+      return false;
+    }
+
+    // 3. Check Accuracy Level (safe to call now)
+    try {
+      LocationAccuracyStatus accuracy = await Geolocator.getLocationAccuracy();
+      if (accuracy == LocationAccuracyStatus.reduced) {
+        print("Precise location is disabled. Tracking may be inaccurate.");
+        // Optionally prompt user to enable precise location
+      }
+    } catch (e) {
+      // Safe to continue if accuracy cannot be determined
+      print("Could not get location accuracy: $e");
+    }
+
+    // 4. Android Battery Optimization (guarded)
+    if (Platform.isAndroid) {
+      try {
+        if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
+          await FlutterForegroundTask.requestIgnoreBatteryOptimization();
+        }
+      } catch (e) {
+        print("Battery optimization check/request failed: $e");
+      }
+    }
+
+    // 5. Ensure Always permission for background
     if (permission == LocationPermission.always) {
       return true;
     } else {

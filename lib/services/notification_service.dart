@@ -20,7 +20,7 @@ class NotificationService {
       }
       if (message.notification != null) {
         if (kDebugMode) {
-          print('Message also contained a notification: ${message.notification}');
+          print('Message also contained a notification: ${message.notification?.title}');
         }
       }
     });

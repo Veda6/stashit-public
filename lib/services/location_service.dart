@@ -115,6 +115,9 @@ class LocationService {
     bool hasPermission = await _handlePermissions();
     if (!hasPermission) return;
 
+    // Initialize the foreground task service
+    initService();
+
     if (await FlutterForegroundTask.isRunningService) return;
 
     await FlutterForegroundTask.startService(

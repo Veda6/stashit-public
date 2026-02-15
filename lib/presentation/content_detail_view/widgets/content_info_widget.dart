@@ -7,6 +7,7 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../core/app_export.dart';
 import '../../../image_and_icon_data.dart';
 import '../../../theme/app_theme.dart';
+import '../../../widgets/snackbar_helper.dart';
 
 class ContentInfoWidget extends StatefulWidget {
   final Map<String, dynamic> contentData;
@@ -166,9 +167,7 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
                 GestureDetector(
                   onTap: () async {
                     if (!await launchUrl(Uri.parse(sourceUrl), mode: LaunchMode.externalApplication)) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Could not launch URL')),
-                      );
+                      showErrorSnackBar(context, 'Failed', 'Could not launch URL');
                     }
                   },
                   child: Container(

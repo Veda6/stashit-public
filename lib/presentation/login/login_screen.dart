@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/services/auth_service.dart';
 
 import '../../core/app_export.dart';
+import '../../widgets/snackbar_helper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -75,12 +76,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceFirst("Exception: ", "")),
-            backgroundColor: Colors.red,
-          ),
-        );
+        showErrorSnackBar(context, 'Login failed', e.toString().replaceFirst("Exception: ", ""));
       }
     } finally {
       // Always stop loading, even if login fails
@@ -269,49 +265,35 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     return OutlinedButton.icon(
       icon: SvgPicture.string(
         googleLogoSvg,
-        height: 24.0, // Use a standard icon height
+        height: 24.0,
       ),
       label: Text(
-        "Sign in with Google",
+        'Sign in with Google',
         style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-          color: Colors.black.withOpacity(0.80), // Google-branded text color
+          color: Colors.black.withOpacity(0.80),
           fontWeight: FontWeight.w600,
         ),
       ),
       style: OutlinedButton.styleFrom(
         backgroundColor: Colors.white,
-        foregroundColor: Colors.grey[100], // Splash color
-        side: BorderSide(color: Colors.grey.shade400, width: 1), // Standard Google border
+        foregroundColor: Colors.grey[100],
+        side: BorderSide(color: Colors.grey.shade400, width: 1),
         padding: EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 5.w),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30.0), // Pill shape
-        ),
-        minimumSize: Size(double.infinity, 6.h), // Make it full width
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+        minimumSize: Size(double.infinity, 6.h),
       ),
       onPressed: () async {
-        if (_isLoading) return; // Prevent action while logging in
-
+        if (_isLoading) return;
         setState(() => _isLoading = true);
         final authService = Provider.of<AuthService>(context, listen: false);
-
         try {
-          // Call the googleSignIn method from your AuthService
           await authService.googleSignIn();
-          // The AuthWrapper will automatically handle navigation on success
         } catch (e) {
-          // Show a snackbar error if Google Sign-In fails
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(e.toString().replaceFirst("Exception: ", "")),
-                backgroundColor: Colors.red,
-              ),
-            );
+            showErrorSnackBar(context, 'Sign-in failed', e.toString().replaceFirst("Exception: ", ""));
           }
         } finally {
-          if (mounted) {
-            setState(() => _isLoading = false);
-          }
+          if (mounted) setState(() => _isLoading = false);
         }
       },
     );

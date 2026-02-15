@@ -3,6 +3,7 @@ import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 import '../../../models/user_profile.dart';
+import '../../../widgets/snackbar_helper.dart';
 
 class UserHeaderWidget extends StatelessWidget {
   final UserProfile userProfile;
@@ -172,8 +173,6 @@ class UserHeaderWidget extends StatelessWidget {
   }
 
   void _handleEditProfile(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Edit Profile feature coming soon')),
-    );
+    showInfoSnackBar(context, 'Coming Soon', 'Edit Profile feature coming soon');
   }
 }

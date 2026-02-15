@@ -1,14 +1,14 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
-import 'package:smartsave/models/media_content.dart';
-import 'package:smartsave/models/notification_preferences.dart';
-import 'package:smartsave/models/content-processing-request.dart';
-import 'package:smartsave/models/url_accessibility_response.dart';
-import 'package:smartsave/services/http_client.dart';
-import 'package:smartsave/models/update_user_request.dart';
+import 'package:saveitai/models/media_content.dart';
+import 'package:saveitai/models/notification_preferences.dart';
+import 'package:saveitai/models/content-processing-request.dart';
+import 'package:saveitai/models/url_accessibility_response.dart';
+import 'package:saveitai/services/http_client.dart';
+import 'package:saveitai/models/update_user_request.dart';
 import 'package:http/http.dart' as http;
-import 'package:smartsave/models/user_profile.dart';
+import 'package:saveitai/models/user_profile.dart';
 
 import '../models/profile_stats_response.dart';
 
@@ -272,13 +272,17 @@ class ApiService {
   }
 
   Future<void> addDeviceToken(String token) async {
-    final response = await _apiClient.post(
-      '/user/fcm-token',
-      body: {'token': token},
-      isAuthenticated: true,
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Failed to add device token: ${response.body}');
+    try {
+      final response = await _apiClient.post(
+        '/user/fcm-token',
+        body: {'token': token},
+        isAuthenticated: true,
+      );
+      if (response.statusCode != 200) {
+        throw Exception('Failed to add device token: ${response.body}');
+      }
+    } catch (e) {
+      print("Error adding device token: $e");
     }
   }
 

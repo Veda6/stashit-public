@@ -14,6 +14,7 @@ import './widgets/notification_preview_section.dart';
 import './widgets/permission_status_section.dart';
 import './widgets/time_based_section.dart';
 import '../../models/update_user_request.dart';
+import '../../widgets/snackbar_helper.dart';
 
 class SmartNotificationsSettings extends StatefulWidget {
   const SmartNotificationsSettings({super.key});
@@ -345,36 +346,9 @@ class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings>
 
       await _apiService.updateUser(request);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              CustomIconWidget(
-                iconName: 'check_circle',
-                color: AppTheme.getSuccessColor(Theme.of(context).brightness == Brightness.light),
-                size: 20,
-              ),
-              SizedBox(width: 2.w),
-              Text(
-                'Settings saved successfully',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onInverseSurface,
-                    ),
-              ),
-            ],
-          ),
-          backgroundColor: Theme.of(context).colorScheme.inverseSurface,
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.all(4.w),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      );
+      showSuccessSnackBar(context, 'Saved', 'Settings saved successfully');
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save preferences: $e')),
-      );
+      showErrorSnackBar(context, 'Failed', 'Failed to save preferences: $e');
     }
   }
 

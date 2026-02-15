@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/services/auth_service.dart';
 
 import '../../core/app_export.dart';
 import '../../models/profile_stats_response.dart';
@@ -26,7 +26,6 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
   bool _loading = true;
   final ScrollController _scrollController = ScrollController();
 
-
   // --- Added for bottom navigation ---
   late TabController _tabController;
   int _currentTabIndex = 3; // Profile tab index
@@ -44,7 +43,6 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
     _fetchUserProfile();
     _fetchProfileStats();
   }
-
 
   @override
   void dispose() {
@@ -193,9 +191,9 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
                       Text(
                         'Sign Out',
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ],
                   ),
@@ -252,6 +250,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
       ),
     );
   }
+
   Widget _buildBottomNavigation() {
     return SafeArea(
       child: Container(
@@ -325,15 +324,13 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
           unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
           indicatorColor: Theme.of(context).colorScheme.primary,
           labelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+                fontWeight: FontWeight.w600,
+              ),
           unselectedLabelStyle: Theme.of(context).textTheme.labelSmall,
         ),
       ),
     );
   }
-
-
 
   Future<void> _performSignOut(BuildContext context) async {
     await Provider.of<AuthService>(context, listen: false).logout();
@@ -341,7 +338,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.login,
-          (route) => false,
+      (route) => false,
     );
   }
 }

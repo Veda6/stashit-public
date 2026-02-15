@@ -6,6 +6,7 @@ import '../../data/mock_data.dart';
 import './widgets/onboarding_page_widget.dart';
 import './widgets/page_indicator_widget.dart';
 import './widgets/permission_request_widget.dart';
+import '../../widgets/snackbar_helper.dart';
 
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({Key? key}) : super(key: key);
@@ -73,13 +74,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     });
 
     // Show success feedback
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Permission granted successfully!'),
-        backgroundColor: AppTheme.getSuccessColor(true),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    showSuccessSnackBar(context, 'Permission Granted', 'Permission granted successfully!');
   }
 
   void _completeOnboarding() {
@@ -88,9 +83,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   bool get _allPermissionsGranted {
-    return _notificationPermissionGranted &&
-        _locationPermissionGranted &&
-        _shareExtensionEnabled;
+    return _notificationPermissionGranted && _locationPermissionGranted && _shareExtensionEnabled;
   }
 
   @override
@@ -216,12 +209,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             child: ElevatedButton(
               onPressed: _completeOnboarding,
               style: ElevatedButton.styleFrom(
-                backgroundColor: _allPermissionsGranted
-                    ? AppTheme.lightTheme.colorScheme.primary
-                    : AppTheme.lightTheme.colorScheme.outline,
-                foregroundColor: _allPermissionsGranted
-                    ? AppTheme.lightTheme.colorScheme.onPrimary
-                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                backgroundColor: _allPermissionsGranted ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.outline,
+                foregroundColor: _allPermissionsGranted ? AppTheme.lightTheme.colorScheme.onPrimary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 elevation: _allPermissionsGranted ? 2 : 0,
                 shadowColor: AppTheme.lightTheme.colorScheme.shadow,
                 shape: RoundedRectangleBorder(
@@ -234,18 +223,14 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   Text(
                     'Get Started',
                     style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                      color: _allPermissionsGranted
-                          ? AppTheme.lightTheme.colorScheme.onPrimary
-                          : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                      color: _allPermissionsGranted ? AppTheme.lightTheme.colorScheme.onPrimary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(width: 2.w),
                   CustomIconWidget(
                     iconName: 'arrow_forward',
-                    color: _allPermissionsGranted
-                        ? AppTheme.lightTheme.colorScheme.onPrimary
-                        : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    color: _allPermissionsGranted ? AppTheme.lightTheme.colorScheme.onPrimary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                     size: 5.w,
                   ),
                 ],

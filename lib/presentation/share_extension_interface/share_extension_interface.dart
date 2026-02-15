@@ -5,11 +5,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/models/media_content.dart';
-import 'package:smartsave/services/gemini/gemini_input_handler.dart';
+import 'package:saveitai/models/media_content.dart';
+import 'package:saveitai/services/gemini/gemini_input_handler.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
+import '../../widgets/snackbar_helper.dart';
 import './widgets/content_preview_widget.dart';
 import './widgets/notes_input_widget.dart';
 import './widgets/processing_indicator_widget.dart';
@@ -109,9 +110,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
     HapticFeedback.lightImpact();
 
     if (_urlController.text.isEmpty && _selectedFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a URL or select a file.')),
-      );
+      showInfoSnackBar(context, 'Missing input', 'Please enter a URL or select a file.');
       return;
     }
 
@@ -130,11 +129,12 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
 
       // Success Path
       setState(() {
-        _processingMessage = "You have Stashed it! You'll be notified when it's ready."; // Updated message
         _isProcessing = false;
         _isSuccess = true;
         _errorMessage = null;
       });
+      // Show a success snackbar using the centralized helper (5s default + Close)
+      showSuccessSnackBar(context, 'Saved', "Saved to your stash! We’re getting it ready for you — stay tuned!");
     } catch (e) {
       // Error Path
       setState(() {
@@ -142,6 +142,8 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         _isProcessing = false;
         _showProcessingResultIndicator = true;
       });
+      // Show error toast for the failed save
+      showErrorSnackBar(context, 'Failed', 'Failed to save: ${e.toString()}');
     }
   }
 

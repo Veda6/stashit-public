@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
-import 'package:smartsave/services/api_service.dart'; // <-- Added import
+import 'package:saveitai/services/api_service.dart'; // <-- Added import
 
 class FilterBottomSheet extends StatefulWidget {
   final List<String> selectedCategories;
@@ -39,21 +39,8 @@ class FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  final List<String> categories = [
-    'Travel',
-    'Food',
-    'Events',
-    'Education',
-    'Miscellaneous'
-  ];
-  final List<String> availableTags = [
-    'Important',
-    'Favorites',
-    'To Visit',
-    'Recipes',
-    'Learning',
-    'Weekend Plans'
-  ];
+  final List<String> categories = ['Travel', 'Food', 'Events', 'Education', 'Miscellaneous'];
+  final List<String> availableTags = ['Important', 'Favorites', 'To Visit', 'Recipes', 'Learning', 'Weekend Plans'];
 
   DateTimeRange? _dateRange;
 
@@ -70,7 +57,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   // --- NEW: Local state for selected tags ---
   late List<String> _selectedTags;
 
-
   @override
   void initState() {
     super.initState();
@@ -82,14 +68,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {// --- NEW: Get paginated tags from allTags ---
-    final List<String> paginatedTags = widget.allTags
-        .skip(_tagPage * _tagsPerPage)
-        .take(_tagsPerPage)
-        .toList();
+  Widget build(BuildContext context) {
+    // --- NEW: Get paginated tags from allTags ---
+    final List<String> paginatedTags = widget.allTags.skip(_tagPage * _tagsPerPage).take(_tagsPerPage).toList();
 
-    final bool hasMoreTags =
-        (_tagPage + 1) * _tagsPerPage < widget.allTags.length;
+    final bool hasMoreTags = (_tagPage + 1) * _tagsPerPage < widget.allTags.length;
 
     return Container(
       height: 80.h,
@@ -166,8 +149,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     child: Container(
                       padding: EdgeInsets.all(4.w),
                       decoration: BoxDecoration(
-                        border: Border.all(
-                            color: AppTheme.lightTheme.colorScheme.outline),
+                        border: Border.all(color: AppTheme.lightTheme.colorScheme.outline),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -201,8 +183,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     child: Container(
                       padding: EdgeInsets.all(4.w),
                       decoration: BoxDecoration(
-                        border: Border.all(
-                            color: AppTheme.lightTheme.colorScheme.outline),
+                        border: Border.all(color: AppTheme.lightTheme.colorScheme.outline),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -236,8 +217,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       max: 100.0,
                       divisions: 99,
                       onChanged: (value) {
-                        widget.onLocationChanged(
-                            widget.selectedLocation, value);
+                        widget.onLocationChanged(widget.selectedLocation, value);
                       },
                     ),
                   ],
@@ -255,9 +235,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       child: Wrap(
                         spacing: 2.w,
                         runSpacing: 1.h,
-                        children: _visibleTags
-                            .map((tag) => _buildTagChip(tag))
-                            .toList(),
+                        children: _visibleTags.map((tag) => _buildTagChip(tag)).toList(),
                       ),
                     ),
                   ),
@@ -270,10 +248,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           onPressed: () {
                             setState(() {
                               // Append next page of tags
-                              final nextTags = widget.allTags
-                                  .skip(_visibleTags.length)
-                                  .take(_tagsPerPage)
-                                  .toList();
+                              final nextTags = widget.allTags.skip(_visibleTags.length).take(_tagsPerPage).toList();
                               _visibleTags.addAll(nextTags);
                             });
                           },
@@ -328,14 +303,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         margin: EdgeInsets.symmetric(vertical: 0.5.h),
         padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
         decoration: BoxDecoration(
-          color: selected
-              ? AppTheme.lightTheme.colorScheme.primaryContainer
-              : AppTheme.lightTheme.colorScheme.surfaceVariant,
+          color: selected ? AppTheme.lightTheme.colorScheme.primaryContainer : AppTheme.lightTheme.colorScheme.surfaceVariant,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected
-                ? AppTheme.lightTheme.colorScheme.primary
-                : AppTheme.lightTheme.colorScheme.outline,
+            color: selected ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.outline,
             width: selected ? 2 : 1,
           ),
         ),
@@ -345,9 +316,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             Text(
               tag,
               style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-                color: selected
-                    ? AppTheme.lightTheme.colorScheme.primary
-                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: selected ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -407,41 +376,40 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         content: _isLoadingCities
             ? Center(child: CircularProgressIndicator())
             : _citiesError != null
-            ? Text(_citiesError!)
-            : SizedBox(
-          width: double.maxFinite,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: Text('Current Location'),
-                leading: CustomIconWidget(
-                  iconName: 'my_location',
-                  color: AppTheme.lightTheme.colorScheme.primary,
-                  size: 20,
-                ),
-                onTap: () {
-                  widget.onLocationChanged('Current Location', 10.0);
-                  Navigator.of(context).pop();
-                },
-              ),
-              ..._cities.map((city) => ListTile(
-                title: Text(city),
-                leading: CustomIconWidget(
-                  iconName: 'location_city',
-                  color: AppTheme.lightTheme.colorScheme.primary,
-                  size: 20,
-                ),
-                onTap: () {
-                  widget.onLocationChanged(city, 10.0);
-                  Navigator.of(context).pop();
-                },
-              )),
-            ],
-          ),
-        ),
+                ? Text(_citiesError!)
+                : SizedBox(
+                    width: double.maxFinite,
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        ListTile(
+                          title: Text('Current Location'),
+                          leading: CustomIconWidget(
+                            iconName: 'my_location',
+                            color: AppTheme.lightTheme.colorScheme.primary,
+                            size: 20,
+                          ),
+                          onTap: () {
+                            widget.onLocationChanged('Current Location', 10.0);
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                        ..._cities.map((city) => ListTile(
+                              title: Text(city),
+                              leading: CustomIconWidget(
+                                iconName: 'location_city',
+                                color: AppTheme.lightTheme.colorScheme.primary,
+                                size: 20,
+                              ),
+                              onTap: () {
+                                widget.onLocationChanged(city, 10.0);
+                                Navigator.of(context).pop();
+                              },
+                            )),
+                      ],
+                    ),
+                  ),
       ),
     );
   }
-
 }

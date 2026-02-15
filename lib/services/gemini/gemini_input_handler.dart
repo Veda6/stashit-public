@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mime/mime.dart';
-import 'package:smartsave/models/media_content.dart';
-import 'package:smartsave/services/gemini/temp_file_manager.dart';
+import 'package:saveitai/models/media_content.dart';
+import 'package:saveitai/services/gemini/temp_file_manager.dart';
 
 import '../../models/content-processing-request.dart';
 import '../api_service.dart';

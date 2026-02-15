@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/services/auth_service.dart';
 
 import 'auth_exception.dart';
 import 'global_auth_handler.dart';
@@ -11,7 +11,7 @@ typedef RequestCallback = Future<http.Response> Function();
 
 class ApiClient {
   // final String baseUrl = "https://stashit-service-274575480210.us-central1.run.app/api";
-  final String baseUrl = "http://192.168.0.97:8080/api";
+  final String baseUrl = "http://192.168.0.74:8080/api";
   final _storage = const FlutterSecureStorage();
   final http.Client _client;
   late AuthService _authService;

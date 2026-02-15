@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-import 'package:smartsave/presentation/search_and_filter/widgets/filter_chips_widget.dart';
+import 'package:saveitai/presentation/search_and_filter/widgets/filter_chips_widget.dart';
 
 import '../../core/app_export.dart';
 import '../../models/media_content.dart';
@@ -14,7 +14,7 @@ import './widgets/search_bar_widget.dart';
 import './widgets/search_results_widget.dart';
 import './widgets/sort_options_widget.dart';
 
-import 'package:smartsave/services/api_service.dart';
+import 'package:saveitai/services/api_service.dart';
 
 class SearchAndFilter extends StatefulWidget {
   const SearchAndFilter({Key? key}) : super(key: key);

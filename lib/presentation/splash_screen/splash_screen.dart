@@ -4,7 +4,7 @@ import '../../core/app_export.dart';
 import '../../services/notification_service.dart';
 import '../../services/location_service.dart'; // Import your LocationService
 import 'package:provider/provider.dart';
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);

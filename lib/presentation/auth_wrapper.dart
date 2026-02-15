@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:smartsave/presentation/home_feed/home_feed.dart';
-import 'package:smartsave/presentation/login/login_screen.dart';
-import 'package:smartsave/presentation/register/register_screen.dart';
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/presentation/home_feed/home_feed.dart';
+import 'package:saveitai/presentation/login/login_screen.dart';
+import 'package:saveitai/presentation/register/register_screen.dart';
+import 'package:saveitai/services/auth_service.dart';
 
 import '../routes/app_routes.dart';
 

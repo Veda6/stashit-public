@@ -1,6 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart'; // Import for kDebugMode
-import 'package:smartsave/services/global_navigator.dart';
+import 'package:saveitai/services/global_navigator.dart';
 import '../routes/app_routes.dart';
 import 'api_service.dart';
 import 'global_navigator.dart' as GlobalNavigator;

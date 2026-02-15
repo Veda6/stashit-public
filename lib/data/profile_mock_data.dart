@@ -35,8 +35,7 @@ const Map<String, String> mockSyncStats = {
 
 const Map<String, String> mockBackupStats = {
   "Last backup": "Yesterday at 3:24 PM",
-  "Includes":
-      "All saved content, Categories and tags, App preferences, Notification settings",
+  "Includes": "All saved content, Categories and tags, App preferences, Notification settings",
 };
 
 const Map<String, Map<String, dynamic>> mockPermissions = {
@@ -59,8 +58,8 @@ const Map<String, Map<String, dynamic>> mockPermissions = {
 
 const Map<String, String> mockAppInfo = {
   "App Version": "v1.2.3 (Build 45)",
-  "Privacy Policy": "https://smartsave.app/privacy",
-  "Terms of Service": "https://smartsave.app/terms",
-  "Support Email": "support@smartsave.app",
-  "FAQ": "https://smartsave.app/faq",
+  "Privacy Policy": "https://saveitai.app/privacy",
+  "Terms of Service": "https://saveitai.app/terms",
+  "Support Email": "support@saveitai.app",
+  "FAQ": "https://saveitai.app/faq",
 };

@@ -5,8 +5,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/models/media_content.dart';
-import 'package:smartsave/services/api_service.dart';
+import 'package:saveitai/models/media_content.dart';
+import 'package:saveitai/services/api_service.dart';
+import '../../widgets/snackbar_helper.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
@@ -100,9 +101,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
       setState(() {
         _errorMessage = e.toString();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load favorites: $e'), backgroundColor: Colors.red),
-      );
+      showErrorSnackBar(context, 'Failed', 'Failed to load favorites: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -196,16 +195,12 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
                 });
                 try {
                   await _apiService.deleteMediaContent(content.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Content deleted'), backgroundColor: Colors.green),
-                  );
+                  showSuccessSnackBar(context, 'Deleted', 'Content deleted');
                 } catch (e) {
                   setState(() {
                     _errorMessage = e.toString();
                   });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to delete: $e'), backgroundColor: Colors.red),
-                  );
+                  showErrorSnackBar(context, 'Failed', 'Failed to delete: $e');
                 }
               },
               child: Text(
@@ -469,7 +464,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
               icon: CustomIconWidget(
                 iconName: 'favorite',
                 color: _currentTabIndex == 1
-                    ? AppTheme.errorLight// Red when selected
+                    ? AppTheme.errorLight // Red when selected
                     : AppTheme.lightTheme.colorScheme.onSurfaceVariant, // Unselected color
                 size: 24,
               ),

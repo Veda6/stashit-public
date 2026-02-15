@@ -4,6 +4,7 @@ import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
 import '../../../models/user_profile.dart';
 import '../../../services/api_service.dart';
+import '../../../widgets/snackbar_helper.dart';
 import './edit_profile_page.dart';
 
 class AccountSectionWidget extends StatelessWidget {
@@ -39,15 +40,15 @@ class AccountSectionWidget extends StatelessWidget {
             child: Text(
               'Account',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ),
           _buildAccountItem(
             context,
             'Edit Profile',
             'person',
-                () => _handleEditProfile(context),
+            () => _handleEditProfile(context),
           ),
         ],
       ),
@@ -55,11 +56,11 @@ class AccountSectionWidget extends StatelessWidget {
   }
 
   Widget _buildAccountItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      VoidCallback onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -90,8 +91,6 @@ class AccountSectionWidget extends StatelessWidget {
     );
   }
 
-
-
   void _handleEditProfile(BuildContext context) async {
     // Fetch latest profile before editing
     final apiService = ApiService();
@@ -105,9 +104,7 @@ class AccountSectionWidget extends StatelessWidget {
     );
     if (updatedProfile != null && context.mounted) {
       onProfileUpdated(updatedProfile);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully')),
-      );
+      showSuccessSnackBar(context, 'Profile Updated', 'Profile updated successfully');
     }
   }
 }

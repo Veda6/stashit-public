@@ -1,42 +1,32 @@
 import 'package:flutter/material.dart';
 import 'global_navigator.dart';
+import 'package:saveitai/widgets/snackbar_helper.dart';
 
 class GlobalToastHandler {
   static void showError(String message) {
     final context = navigatorKey.currentState?.context;
     if (context == null) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    showErrorSnackBar(context, 'Error', message);
   }
 
   static void showMessage(MessageType messageType, String message) {
     final context = navigatorKey.currentState?.context;
     if (context == null) return;
 
-    Color backgroundColor = Colors.grey;
-    if (messageType == MessageType.ERROR) {
-      backgroundColor = Colors.red;
-    } else if (messageType == MessageType.INFO) {
-      backgroundColor = Colors.blue;
-    } else if (messageType == MessageType.SUCCESS) {
-      backgroundColor = Colors.green;
+    // Map MessageType to helper function
+    switch (messageType) {
+      case MessageType.ERROR:
+        showErrorSnackBar(context, 'Error', message);
+        break;
+      case MessageType.SUCCESS:
+        showSuccessSnackBar(context, 'Success', message);
+        break;
+      case MessageType.INFO:
+      default:
+        showInfoSnackBar(context, 'Info', message);
+        break;
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: backgroundColor,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-      ),
-    );
   }
 }
 

@@ -1,40 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/app_export.dart';
-import '../../../data/profile_mock_data.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../widgets/snackbar_helper.dart';
 import '../../../models/user_profile.dart';
 
-class PrivacyPermissionsSectionWidget extends StatelessWidget {
+class PrivacyPermissionsSectionWidget extends StatefulWidget {
   final UserProfile userProfile;
 
   const PrivacyPermissionsSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
+  State<PrivacyPermissionsSectionWidget> createState() => _PrivacyPermissionsSectionWidgetState();
+}
+
+class _PrivacyPermissionsSectionWidgetState extends State<PrivacyPermissionsSectionWidget> with WidgetsBindingObserver {
+  bool _hasLocationPermission = false;
+  bool _hasNotificationPermission = false;
+  bool _checking = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Re-check permissions when returning to the app (user may have changed settings)
+      _checkPermissions();
+    }
+  }
+
+  Future<void> _checkPermissions() async {
+    setState(() {
+      _checking = true;
+    });
+
+    try {
+      final locationStatus = await Permission.location.status;
+      final notificationStatus = await Permission.notification.status;
+
+      setState(() {
+        _hasLocationPermission = locationStatus.isGranted;
+        _hasNotificationPermission = notificationStatus.isGranted;
+      });
+    } catch (e) {
+      // If permission_handler isn't available on the platform or another error occurs, fall back to userProfile
+      setState(() {
+        _hasLocationPermission = widget.userProfile.locationAccess;
+        _hasNotificationPermission = widget.userProfile.notificationsEnabled;
+      });
+    } finally {
+      setState(() {
+        _checking = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Example: Use userProfile fields for permission status
+    // Use actual device permission booleans to display status
     final permissions = {
       "Location Access": {
         "icon": "location_on",
-        "status": userProfile.locationAccess ? "Enabled" : "Disabled",
-        "color": userProfile.locationAccess ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
+        "status": _checking ? "Checking..." : (_hasLocationPermission ? "Enabled" : "Disabled"),
+        "color": _hasLocationPermission ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
         "handler": () => _handleLocationPermission(context),
       },
       "Notifications": {
         "icon": "notifications",
-        "status": userProfile.notificationsEnabled ? "Enabled" : "Disabled",
-        "color": userProfile.notificationsEnabled ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
+        "status": _checking ? "Checking..." : (_hasNotificationPermission ? "Enabled" : "Disabled"),
+        "color": _hasNotificationPermission ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.error,
         "handler": () => _handleNotificationPermission(context),
       },
-      // "Camera Access": {
-      //   "icon": "photo_camera",
-      //   "status": userProfile.cameraAccess ? "Enabled" : "Disabled",
-      //   "color": userProfile.cameraAccess
-      //       ? Theme.of(context).colorScheme.primary
-      //       : Theme.of(context).colorScheme.error,
-      //   "handler": () => _handleCameraPermission(context),
-      // },
     };
 
     return Container(
@@ -180,67 +229,79 @@ class PrivacyPermissionsSectionWidget extends StatelessWidget {
     );
   }
 
-  void _handleLocationPermission(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Location Permission'),
-        content: const Text(
-          'Location access is currently enabled. You can change this in your device settings.',
+  void _handleLocationPermission(BuildContext context) async {
+    // Re-check before acting
+    final status = await Permission.location.status;
+    if (status.isGranted) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Location Permission'),
+          content: const Text(
+            'Location access is currently enabled. You can change this in your device settings.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                openAppSettings();
+                showInfoSnackBar(context, 'Opening', 'Opening system settings...');
+              },
+              child: const Text('Open Settings'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
+      );
+    } else if (status.isDenied || status.isPermanentlyDenied) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Location Permission'),
+          content: const Text(
+            'Location access is currently disabled. To enable location access, open the app settings and grant location permission.',
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening system settings...')),
-              );
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                openAppSettings();
+                showInfoSnackBar(context, 'Opening', 'Opening system settings...');
+              },
+              child: const Text('Open Settings'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Try requesting once
+      final result = await Permission.location.request();
+      if (result.isGranted) {
+        setState(() {
+          _hasLocationPermission = true;
+        });
+        showSuccessSnackBar(context, 'Success', 'Location permission granted.');
+      } else {
+        showErrorSnackBar(context, 'Permission', 'Location permission not granted.');
+      }
+    }
   }
 
-  void _handleNotificationPermission(BuildContext context) {
+  void _handleNotificationPermission(BuildContext context) async {
+    // For notifications we redirect to the smart notifications settings within the app
     Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
-  }
-
-  void _handleCameraPermission(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Camera Permission'),
-        content: const Text(
-          'Camera access is currently enabled. This allows you to capture content directly in the app.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening system settings...')),
-              );
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
+    // Also re-check after returning
+    _checkPermissions();
   }
 
   void _handlePrivacyPolicy(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Opening Privacy Policy...')),
-    );
+    showInfoSnackBar(context, 'Opening', 'Opening Privacy Policy...');
   }
 }

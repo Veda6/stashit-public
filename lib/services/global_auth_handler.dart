@@ -1,5 +1,5 @@
 // lib/services/global_auth_handler.dart
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/services/auth_service.dart';
 import 'global_navigator.dart';
 import '../routes/app_routes.dart';
 

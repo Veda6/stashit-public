@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/models/media_content.dart';
-import 'package:smartsave/services/api_service.dart';
+import 'package:saveitai/models/media_content.dart';
+import 'package:saveitai/services/api_service.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
@@ -14,6 +14,7 @@ import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/notification_banner_widget.dart';
 import './widgets/skeleton_card_widget.dart';
+import '../../widgets/snackbar_helper.dart';
 
 class HomeFeed extends StatefulWidget {
   const HomeFeed({Key? key}) : super(key: key);
@@ -143,9 +144,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       setState(() {
         _errorMessage = e.toString();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load content: $e'), backgroundColor: Colors.red),
-      );
+      showErrorSnackBar(context, 'Failed', 'Failed to load content: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -243,16 +242,12 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                 });
                 try {
                   await _apiService.deleteMediaContent(content.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Content deleted'), backgroundColor: Colors.green),
-                  );
+                  showSuccessSnackBar(context, 'Deleted', 'Content deleted');
                 } catch (e) {
                   setState(() {
                     _errorMessage = e.toString();
                   });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to delete: $e'), backgroundColor: Colors.red),
-                  );
+                  showErrorSnackBar(context, 'Failed', 'Failed to delete: $e');
                 }
               },
               child: Text(

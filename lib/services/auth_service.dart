@@ -4,21 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
-import 'package:smartsave/models/auth_response.dart';
-import 'package:smartsave/services/http_client.dart';
+import 'package:saveitai/models/auth_response.dart';
+import 'package:saveitai/services/http_client.dart';
+import '../models/auth_provide.dart';
 import '../routes/app_routes.dart';
 import 'api_service.dart';
 import 'notification_service.dart';
+
 // --- Add this import for navigation ---
 import 'global_navigator.dart';
 
 class AuthService with ChangeNotifier {
   final ApiClient _apiClient = ApiClient();
   final _storage = const FlutterSecureStorage();
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn(serverClientId: '1044129918570-c50v5mj2qut61tr8shp6gtnq8fb5dikl.apps.googleusercontent.com');
   final NotificationService _notificationService = NotificationService();
 
   bool _isInitializing = true;
+
   bool get isInitializing => _isInitializing;
 
   bool _isLoggedIn = false;
@@ -28,7 +31,9 @@ class AuthService with ChangeNotifier {
 
   // --- Add static instance for global access ---
   static AuthService? _instance;
+
   static AuthService get instance => _instance!;
+
   AuthService() {
     _apiClient.setAuthService(this);
     _instance = this;
@@ -43,14 +48,13 @@ class AuthService with ChangeNotifier {
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final String? idToken = googleAuth.idToken;
-
       if (idToken == null) {
         throw Exception("Failed to get Google ID Token.");
       }
 
       final response = await _apiClient.post(
         '/auth/google',
-        body: {'token': idToken},
+        body: {'authProvider': AuthProvider.GOOGLE.toString().split('.').last, 'authProviderToken': idToken},
         isAuthenticated: false,
       );
 
@@ -58,6 +62,12 @@ class AuthService with ChangeNotifier {
         final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
         await _saveTokensAndUpdateState(authResponse);
         notifyListeners();
+        if (navigatorKey.currentState != null) {
+          navigatorKey.currentState!.pushNamedAndRemoveUntil(
+            AppRoutes.homeFeed, // Replace with your actual home route
+            (route) => false,
+          );
+        }
       } else {
         final error = jsonDecode(response.body);
         throw Exception(error['message'] ?? 'Google Sign-In Failed');
@@ -67,14 +77,6 @@ class AuthService with ChangeNotifier {
       await _googleSignIn.signOut();
       throw Exception('Failed to sign in with Google.');
     }
-  }
-
-  Future<void> _saveTokensAndUpdateState(AuthResponse authResponse) async {
-    _token = authResponse.accessToken;
-    await _storage.write(key: 'auth_token', value: _token);
-    await _storage.write(key: 'refresh_token', value: authResponse.refreshToken);
-    _isLoggedIn = true;
-    await _notificationService.registerDeviceToken();
   }
 
   Future<void> attemptRefresh() async {
@@ -102,35 +104,12 @@ class AuthService with ChangeNotifier {
     }
   }
 
-  Future<void> googleRegister() async {
-    try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        return;
-      }
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      final String? idToken = googleAuth.idToken;
-      if (idToken == null) {
-        throw Exception("Failed to get Google ID Token.");
-      }
-      final response = await _apiClient.post(
-        '/auth/google-register',
-        body: {'token': idToken},
-        isAuthenticated: false,
-      );
-      if (response.statusCode == 200) {
-        final authResponse = AuthResponse.fromJson(jsonDecode(response.body));
-        await _saveTokensAndUpdateState(authResponse);
-        notifyListeners();
-      } else {
-        final error = jsonDecode(response.body);
-        throw Exception(error['message'] ?? 'Google Registration Failed');
-      }
-    } catch (e) {
-      print("Google Registration Error: $e");
-      await _googleSignIn.signOut();
-      throw Exception('Failed to register with Google.');
-    }
+  Future<void> _saveTokensAndUpdateState(AuthResponse authResponse) async {
+    _token = authResponse.accessToken;
+    await _storage.write(key: 'auth_token', value: _token);
+    await _storage.write(key: 'refresh_token', value: authResponse.refreshToken);
+    _isLoggedIn = true;
+    await _notificationService.registerDeviceToken();
   }
 
   // --- Registration logic (remove country, state, pincode, suburb) ---
@@ -170,7 +149,6 @@ class AuthService with ChangeNotifier {
     try {
       // This will set _isLoggedIn = true internally if it succeeds
       await attemptRefresh();
-      await _notificationService.registerDeviceToken();
     } catch (e) {
       // This will set _isLoggedIn = false internally
       await deleteTokens();

@@ -26,8 +26,7 @@ class EmptyStateWidget extends StatelessWidget {
               width: 60.w,
               height: 30.h,
               decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.primary
-                    .withValues(alpha: 0.1),
+                color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -41,8 +40,7 @@ class EmptyStateWidget extends StatelessWidget {
                   SizedBox(height: 2.h),
                   CustomIconWidget(
                     iconName: 'add_circle_outline',
-                    color: AppTheme.lightTheme.colorScheme.primary
-                        .withValues(alpha: 0.6),
+                    color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.6),
                     size: 40,
                   ),
                 ],
@@ -63,7 +61,7 @@ class EmptyStateWidget extends StatelessWidget {
 
             // Description
             Text(
-              'Discover and save content from your favorite apps. SmartSave will organize everything intelligently and remind you at the perfect time.',
+              'Discover and save content from your favorite apps. SaveitAI will organize everything intelligently and remind you at the perfect time.',
               style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                 color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 height: 1.5,
@@ -157,16 +155,14 @@ class EmptyStateWidget extends StatelessWidget {
                       SizedBox(width: 2.w),
                       Text(
                         'Quick Tips',
-                        style:
-                            AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 2.h),
-                  _buildTipItem(
-                      'Share links from any app using the share button'),
+                  _buildTipItem('Share links from any app using the share button'),
                   SizedBox(height: 1.h),
                   _buildTipItem('Content gets automatically categorized'),
                   SizedBox(height: 1.h),

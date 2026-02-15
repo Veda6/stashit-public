@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../widgets/snackbar_helper.dart';
 import '../../../models/user_profile.dart';
 
 class ContentManagementSectionWidget extends StatefulWidget {
@@ -10,12 +11,10 @@ class ContentManagementSectionWidget extends StatefulWidget {
   const ContentManagementSectionWidget({Key? key, required this.userProfile}) : super(key: key);
 
   @override
-  State<ContentManagementSectionWidget> createState() =>
-      _ContentManagementSectionWidgetState();
+  State<ContentManagementSectionWidget> createState() => _ContentManagementSectionWidgetState();
 }
 
-class _ContentManagementSectionWidgetState
-    extends State<ContentManagementSectionWidget> {
+class _ContentManagementSectionWidgetState extends State<ContentManagementSectionWidget> {
   bool _autoArchiveEnabled = true;
   bool _duplicateDetectionEnabled = true;
 
@@ -42,15 +41,15 @@ class _ContentManagementSectionWidgetState
             child: Text(
               'Content Management',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ),
           _buildContentItem(
             context,
             'Default Categories',
             'category',
-                () => _handleDefaultCategories(context),
+            () => _handleDefaultCategories(context),
           ),
           _buildDivider(),
           _buildToggleItem(
@@ -58,7 +57,7 @@ class _ContentManagementSectionWidgetState
             'Auto-Archive Old Content',
             'archive',
             _autoArchiveEnabled,
-                (value) => setState(() => _autoArchiveEnabled = value),
+            (value) => setState(() => _autoArchiveEnabled = value),
           ),
           _buildDivider(),
           _buildToggleItem(
@@ -66,14 +65,14 @@ class _ContentManagementSectionWidgetState
             'Duplicate Detection',
             'content_copy',
             _duplicateDetectionEnabled,
-                (value) => setState(() => _duplicateDetectionEnabled = value),
+            (value) => setState(() => _duplicateDetectionEnabled = value),
           ),
           _buildDivider(),
           _buildContentItem(
             context,
             'Storage Management',
             'storage',
-                () => _handleStorageManagement(context),
+            () => _handleStorageManagement(context),
           ),
         ],
       ),
@@ -81,11 +80,11 @@ class _ContentManagementSectionWidgetState
   }
 
   Widget _buildContentItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      VoidCallback onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -117,12 +116,12 @@ class _ContentManagementSectionWidgetState
   }
 
   Widget _buildToggleItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      bool value,
-      ValueChanged<bool> onChanged,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
       child: Row(
@@ -156,9 +155,7 @@ class _ContentManagementSectionWidgetState
   }
 
   void _handleDefaultCategories(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Default Categories settings opened')),
-    );
+    showInfoSnackBar(context, 'Opened', 'Default Categories settings opened');
   }
 
   void _handleStorageManagement(BuildContext context) {
@@ -185,9 +182,7 @@ class _ContentManagementSectionWidgetState
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Cache cleared successfully')),
-              );
+              showSuccessSnackBar(context, 'Cleared', 'Cache cleared successfully');
             },
             child: const Text('Clear Cache'),
           ),

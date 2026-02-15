@@ -3,6 +3,7 @@ import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../widgets/snackbar_helper.dart';
 import '../../../data/profile_mock_data.dart';
 import '../../../models/user_profile.dart';
 
@@ -34,36 +35,36 @@ class DataStorageSectionWidget extends StatelessWidget {
             child: Text(
               'Data & Storage',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ),
           _buildDataItem(
             context,
             'Usage Statistics',
             'analytics',
-                () => _handleUsageStatistics(context),
+            () => _handleUsageStatistics(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Offline Content',
             'offline_pin',
-                () => _handleOfflineContent(context),
+            () => _handleOfflineContent(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Sync Preferences',
             'sync',
-                () => _handleSyncPreferences(context),
+            () => _handleSyncPreferences(context),
           ),
           _buildDivider(),
           _buildDataItem(
             context,
             'Backup & Restore',
             'backup',
-                () => _handleBackupRestore(context),
+            () => _handleBackupRestore(context),
           ),
         ],
       ),
@@ -71,11 +72,11 @@ class DataStorageSectionWidget extends StatelessWidget {
   }
 
   Widget _buildDataItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      VoidCallback onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -172,15 +173,15 @@ class DataStorageSectionWidget extends StatelessWidget {
             Text('Downloaded for offline access:'),
             SizedBox(height: 2.h),
             ...mockOfflineContentStats.entries.map((e) => Padding(
-              padding: EdgeInsets.only(bottom: 1.h),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(e.key),
-                  Text(e.value),
-                ],
-              ),
-            )),
+                  padding: EdgeInsets.only(bottom: 1.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(e.key),
+                      Text(e.value),
+                    ],
+                  ),
+                )),
           ],
         ),
         actions: [
@@ -191,9 +192,7 @@ class DataStorageSectionWidget extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Managing offline content...')),
-              );
+              showInfoSnackBar(context, 'Managing', 'Managing offline content...');
             },
             child: const Text('Manage'),
           ),
@@ -212,9 +211,9 @@ class DataStorageSectionWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: mockSyncStats.entries
               .map((e) => Padding(
-            padding: EdgeInsets.only(bottom: 1.h),
-            child: Text('${e.key}: ${e.value}'),
-          ))
+                    padding: EdgeInsets.only(bottom: 1.h),
+                    child: Text('${e.key}: ${e.value}'),
+                  ))
               .toList(),
         ),
         actions: [
@@ -225,9 +224,7 @@ class DataStorageSectionWidget extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Syncing now...')),
-              );
+              showInfoSnackBar(context, 'Syncing', 'Syncing now...');
             },
             child: const Text('Sync Now'),
           ),
@@ -249,9 +246,7 @@ class DataStorageSectionWidget extends StatelessWidget {
             SizedBox(height: 2.h),
             Text('Backup includes:'),
             SizedBox(height: 1.h),
-            ...mockBackupStats["Includes"]!
-                .split(',')
-                .map((e) => Text('• ${e.trim()}')),
+            ...mockBackupStats["Includes"]!.split(',').map((e) => Text('• ${e.trim()}')),
           ],
         ),
         actions: [
@@ -262,18 +257,14 @@ class DataStorageSectionWidget extends StatelessWidget {
           OutlinedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Restoring from backup...')),
-              );
+              showInfoSnackBar(context, 'Restoring', 'Restoring from backup...');
             },
             child: const Text('Restore'),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Creating backup...')),
-              );
+              showInfoSnackBar(context, 'Creating', 'Creating backup...');
             },
             child: const Text('Backup Now'),
           ),

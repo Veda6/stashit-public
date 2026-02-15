@@ -6,6 +6,7 @@ import '../../../core/app_export.dart';
 import '../../../image_and_icon_data.dart';
 import '../../../models/media_content.dart';
 import '../../../services/api_service.dart';
+import '../../../widgets/snackbar_helper.dart';
 
 class ContentCardWidget extends StatefulWidget {
   final MediaContent content;
@@ -57,9 +58,7 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
       widget.onFavoriteChanged?.call(newStatus);
     } catch (e) {
       // Optionally show an error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update favorite status')),
-      );
+      showErrorSnackBar(context, 'Failed', 'Failed to update favorite status');
     } finally {
       setState(() {
         _isToggling = false;

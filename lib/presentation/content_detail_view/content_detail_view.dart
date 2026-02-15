@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/presentation/content_detail_view/widgets/recipe_metadata_widget.dart';
+import 'package:saveitai/presentation/content_detail_view/widgets/recipe_metadata_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_export.dart';

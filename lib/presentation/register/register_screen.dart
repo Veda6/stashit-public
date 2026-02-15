@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
-import 'package:smartsave/core/app_export.dart';
-import 'package:smartsave/services/auth_service.dart';
+import 'package:saveitai/core/app_export.dart';
+import 'package:saveitai/services/auth_service.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../widgets/snackbar_helper.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -46,9 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Navigate to home_feed after successful registration
       Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration failed. Please try again.')),
-      );
+      showErrorSnackBar(context, 'Registration failed', 'Registration failed. Please try again.');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -58,15 +57,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_isLoading) return;
     setState(() => _isLoading = true);
     try {
-      await Provider.of<AuthService>(context, listen: false).googleRegister();
+      await Provider.of<AuthService>(context, listen: false).googleSignIn();
       Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst("Exception: ", "")),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showErrorSnackBar(context, 'Sign-in failed', e.toString().replaceFirst("Exception: ", ""));
     } finally {
       setState(() => _isLoading = false);
     }

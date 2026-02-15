@@ -4,6 +4,7 @@ import '../../../data/profile_mock_data.dart';
 import '../../../models/user_profile.dart';
 import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
+import '../../../widgets/snackbar_helper.dart';
 
 class AboutSectionWidget extends StatelessWidget {
   final UserProfile userProfile;
@@ -33,8 +34,8 @@ class AboutSectionWidget extends StatelessWidget {
             child: Text(
               'About',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ),
           ListTile(
@@ -61,7 +62,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Privacy Policy',
             'privacy_tip',
             null,
-                () => _handlePrivacyPolicy(context),
+            () => _handlePrivacyPolicy(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -69,7 +70,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Terms of Service',
             'description',
             null,
-                () => _handleTermsOfService(context),
+            () => _handleTermsOfService(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -77,7 +78,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Send Feedback',
             'feedback',
             null,
-                () => _handleSendFeedback(context),
+            () => _handleSendFeedback(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -85,7 +86,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Rate App',
             'star',
             null,
-                () => _handleRateApp(context),
+            () => _handleRateApp(context),
           ),
           _buildDivider(),
           _buildAboutItem(
@@ -93,7 +94,7 @@ class AboutSectionWidget extends StatelessWidget {
             'Help & Support',
             'help',
             null,
-                () => _handleHelpSupport(context),
+            () => _handleHelpSupport(context),
           ),
         ],
       ),
@@ -101,12 +102,12 @@ class AboutSectionWidget extends StatelessWidget {
   }
 
   Widget _buildAboutItem(
-      BuildContext context,
-      String title,
-      String iconName,
-      String? subtitle,
-      VoidCallback? onTap,
-      ) {
+    BuildContext context,
+    String title,
+    String iconName,
+    String? subtitle,
+    VoidCallback? onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -133,8 +134,8 @@ class AboutSectionWidget extends StatelessWidget {
                     Text(
                       subtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                     ),
                   ],
                 ],
@@ -160,15 +161,11 @@ class AboutSectionWidget extends StatelessWidget {
   }
 
   void _handlePrivacyPolicy(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Opening Privacy Policy...')),
-    );
+    showInfoSnackBar(context, 'Opening', 'Opening Privacy Policy...');
   }
 
   void _handleTermsOfService(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Opening Terms of Service...')),
-    );
+    showInfoSnackBar(context, 'Opening', 'Opening Terms of Service...');
   }
 
   void _handleSendFeedback(BuildContext context) {
@@ -182,7 +179,7 @@ class AboutSectionWidget extends StatelessWidget {
             TextField(
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: 'Tell us what you think about SmartSave...',
+                hintText: 'Tell us what you think about SaveitAI...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -198,9 +195,7 @@ class AboutSectionWidget extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Thank you for your feedback!')),
-              );
+              showSuccessSnackBar(context, 'Thanks', 'Thank you for your feedback!');
             },
             child: const Text('Send'),
           ),
@@ -213,17 +208,17 @@ class AboutSectionWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rate SmartSave'),
+        title: const Text('Rate saveitai'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Enjoying SmartSave? Please rate us on the App Store!'),
+            Text('Enjoying saveitai? Please rate us on the App Store!'),
             SizedBox(height: 2.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 5,
-                    (index) => Padding(
+                (index) => Padding(
                   padding: EdgeInsets.symmetric(horizontal: 0.5.w),
                   child: CustomIconWidget(
                     iconName: 'star',
@@ -243,9 +238,7 @@ class AboutSectionWidget extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening App Store...')),
-              );
+              showInfoSnackBar(context, 'Opening', 'Opening App Store...');
             },
             child: const Text('Rate Now'),
           ),
@@ -272,12 +265,10 @@ class AboutSectionWidget extends StatelessWidget {
                 size: 20,
               ),
               title: Text('Email Support'),
-              subtitle: Text('support@smartsave.app'),
+              subtitle: Text('support@saveitai.app'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Opening email app...')),
-                );
+                showInfoSnackBar(context, 'Opening', 'Opening email app...');
               },
             ),
             ListTile(
@@ -290,9 +281,7 @@ class AboutSectionWidget extends StatelessWidget {
               subtitle: Text('Common questions'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Opening FAQ...')),
-                );
+                showInfoSnackBar(context, 'Opening', 'Opening FAQ...');
               },
             ),
           ],

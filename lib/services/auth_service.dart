@@ -114,14 +114,12 @@ class AuthService with ChangeNotifier {
 
   // --- Registration logic (remove country, state, pincode, suburb) ---
   Future<void> register(
-    String username,
     String email,
     String password, {
     required String firstName,
     required String lastName,
   }) async {
     final body = {
-      'username': username,
       'email': email,
       'password': password,
       'firstName': firstName,

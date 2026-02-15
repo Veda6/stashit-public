@@ -105,22 +105,6 @@ class ApiService {
     }
   }
 
-  // Future<List<MediaContent>> createMediaContent(ContentProcessRequest contentProcessRequest) async {
-  //   final response = await _apiClient.post(
-  //     '/content/process',
-  //     body: jsonEncode(contentProcessRequest),
-  //     isAuthenticated: true,
-  //   );
-  //
-  //   if (response.statusCode == 200) {
-  //     final List<dynamic> list = jsonDecode(response.body);
-  //     return list.map((item) => MediaContent.fromJson(item as Map<String, dynamic>)).toList();
-  //   } else {
-  //     print('Failed to create media content: ${response.body}');
-  //     throw Exception('Failed to create media content: ${response.body}');
-  //   }
-  // }
-
   Future<MediaContent> getMediaContentById(String id) async {
     final response = await _apiClient.get('/content/$id', isAuthenticated: true);
     if (response.statusCode == 200) {

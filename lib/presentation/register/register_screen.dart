@@ -15,7 +15,6 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _firstNameController = TextEditingController();
@@ -25,7 +24,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _firstNameController.dispose();
@@ -38,7 +36,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
     try {
       await Provider.of<AuthService>(context, listen: false).register(
-        _usernameController.text.trim(),
         _emailController.text.trim(),
         _passwordController.text.trim(),
         firstName: _firstNameController.text.trim(),
@@ -158,8 +155,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildTextField(_firstNameController, 'First Name', Icons.person_outline),
         SizedBox(height: 2.h),
         _buildTextField(_lastNameController, 'Last Name', Icons.person_outline),
-        SizedBox(height: 2.h),
-        _buildTextField(_usernameController, 'Username', Icons.person_outline),
         SizedBox(height: 2.h),
         _buildTextField(_emailController, 'Email', Icons.email_outlined, keyboardType: TextInputType.emailAddress, validator: (value) {
           if (value == null || value.isEmpty) return 'Please enter your email';

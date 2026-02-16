@@ -122,9 +122,13 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
     });
 
     try {
+      // Get the personal message from notes controller (trim and pass null if empty)
+      final personalMessage = _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null;
+
       await _geminiInputHandler.handleAndSendToGemini(
         _urlController.text.isNotEmpty ? _urlController.text : null,
         _selectedFile,
+        personalMessage: personalMessage,
       );
 
       // Success Path

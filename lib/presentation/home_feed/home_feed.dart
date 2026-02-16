@@ -12,7 +12,6 @@ import '../../data/mock_data.dart';
 import './widgets/content_card_widget.dart';
 import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
-import './widgets/notification_banner_widget.dart';
 import './widgets/skeleton_card_widget.dart';
 import '../../widgets/snackbar_helper.dart';
 
@@ -39,7 +38,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   String? _errorMessage;
   int _currentTabIndex = 0;
 
-  bool _showNotificationBanner = true;
   final List<String> _categories = categories;
   final Map<String, int> _categoryCounts = categoryCounts;
 
@@ -437,20 +435,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
-          if (_showNotificationBanner)
-            SliverToBoxAdapter(
-              child: NotificationBannerWidget(
-                title: 'Location-Based Suggestion',
-                message: 'You\'re near Tokyo Station! Check out that ramen place you saved last week.',
-                actionText: 'View Now',
-                onAction: () {
-                  setState(() => _showNotificationBanner = false);
-                },
-                onDismiss: () {
-                  setState(() => _showNotificationBanner = false);
-                },
-              ),
-            ),
           SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) {

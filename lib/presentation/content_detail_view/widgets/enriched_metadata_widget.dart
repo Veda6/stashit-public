@@ -6,6 +6,104 @@ import '../../../core/app_export.dart';
 import '../../../image_and_icon_data.dart';
 import '../../../key_formatter.dart';
 
+/// A widget that displays expandable text with "Show more" / "Show less" functionality
+class ExpandableText extends StatefulWidget {
+  final String text;
+  final TextStyle? style;
+  final int maxLines;
+  final bool isLink;
+  final VoidCallback? onLinkTap;
+
+  const ExpandableText({
+    super.key,
+    required this.text,
+    this.style,
+    this.maxLines = 2,
+    this.isLink = false,
+    this.onLinkTap,
+  });
+
+  @override
+  State<ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<ExpandableText> {
+  bool _isExpanded = false;
+  bool _hasOverflow = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Create a text painter to check if text overflows
+        final textSpan = TextSpan(
+          text: widget.text,
+          style: widget.style ?? AppTheme.lightTheme.textTheme.bodyMedium,
+        );
+        final textPainter = TextPainter(
+          text: textSpan,
+          maxLines: widget.maxLines,
+          textDirection: TextDirection.ltr,
+        );
+        textPainter.layout(maxWidth: constraints.maxWidth);
+        _hasOverflow = textPainter.didExceedMaxLines;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.isLink)
+              GestureDetector(
+                onTap: widget.onLinkTap,
+                child: Text(
+                  widget.text,
+                  style: widget.style?.copyWith(
+                        color: Colors.blue,
+                        decoration: TextDecoration.underline,
+                      ) ??
+                      AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.blue,
+                        decoration: TextDecoration.underline,
+                        fontWeight: FontWeight.w500,
+                      ),
+                  maxLines: _isExpanded ? null : widget.maxLines,
+                  overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                ),
+              )
+            else
+              Text(
+                widget.text,
+                style: widget.style ??
+                    AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                maxLines: _isExpanded ? null : widget.maxLines,
+                overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+              ),
+            if (_hasOverflow)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isExpanded = !_isExpanded;
+                  });
+                },
+                child: Padding(
+                  padding: EdgeInsets.only(top: 0.5.h),
+                  child: Text(
+                    _isExpanded ? 'Show less' : 'Show more',
+                    style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.lightTheme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class EnrichedMetadataWidget extends StatelessWidget {
   final Map<String, dynamic> contentData;
   final VoidCallback? onMapPressed;
@@ -142,13 +240,12 @@ class EnrichedMetadataWidget extends StatelessWidget {
                           Icon(Icons.auto_awesome, color: AppTheme.lightTheme.colorScheme.primary, size: 24),
                           SizedBox(width: 3.w),
                           Expanded(
-                            child: Text(
-                              item.toString().replaceFirst(RegExp(r'^•\s*'), ''),
+                            child: ExpandableText(
+                              text: item.toString().replaceFirst(RegExp(r'^•\s*'), ''),
                               style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w500,
                               ),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
                             ),
                           ),
                         ],
@@ -429,8 +526,31 @@ class EnrichedMetadataWidget extends StatelessWidget {
 
     if (value is List) {
       if (value.isEmpty) return const SizedBox.shrink();
+
+      // Check if this is a list of location-like objects (with name and mapUrl)
+      final locationItems = value.whereType<Map>().where((item) => item.containsKey('name') || item.containsKey('mapUrl')).toList();
+
+      if (locationItems.isNotEmpty) {
+        return _buildLocationListRow(
+          icon: icon,
+          title: title,
+          locations: locationItems,
+          indentLevel: indentLevel,
+        );
+      }
+
       displayValue = value.join(", ");
     } else if (value is Map) {
+      // Check if this is a location-like object (with name and mapUrl)
+      if (value.containsKey('name') || value.containsKey('mapUrl')) {
+        return _buildLocationRow(
+          icon: icon,
+          title: title,
+          location: value,
+          indentLevel: indentLevel,
+        );
+      }
+
       // Special handling for typeoffood
       if ((keyName ?? '').toLowerCase() == 'typeoffood') {
         final trueKeys = value.entries.where((e) => e.value == true).map((e) => formatKey(e.key)).toList();
@@ -459,13 +579,12 @@ class EnrichedMetadataWidget extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 0.5.h),
-                    Text(
-                      trueKeys.join(', '),
+                    ExpandableText(
+                      text: trueKeys.join(', '),
                       style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     ),
                   ],
                 ),
@@ -527,30 +646,25 @@ class EnrichedMetadataWidget extends StatelessWidget {
     Widget valueWidget;
     // Check for website key and make it clickable
     if ((keyName ?? '').toLowerCase().contains('website') && (Uri.tryParse(displayValue)?.hasAbsolutePath == true || displayValue.startsWith('http'))) {
-      valueWidget = GestureDetector(
-        onTap: () async {
-          final url = Uri.parse(displayValue.startsWith('http') ? displayValue : 'https://$displayValue');
-          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {}
-        },
-        child: Text(
-          displayValue,
-          style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
-            color: Colors.blue,
-            decoration: TextDecoration.underline,
-            fontWeight: FontWeight.w500,
-          ),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
-      );
-    } else {
-      valueWidget = Text(
-        displayValue,
+      valueWidget = ExpandableText(
+        text: displayValue,
         style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.w500,
         ),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
+        maxLines: 2,
+        isLink: true,
+        onLinkTap: () async {
+          final url = Uri.parse(displayValue.startsWith('http') ? displayValue : 'https://$displayValue');
+          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {}
+        },
+      );
+    } else {
+      valueWidget = ExpandableText(
+        text: displayValue,
+        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        maxLines: 2,
       );
     }
 
@@ -583,6 +697,154 @@ class EnrichedMetadataWidget extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Build a row for a single location item with name and optional map link
+  Widget _buildLocationRow({
+    required String icon,
+    required String title,
+    required Map location,
+    int indentLevel = 0,
+  }) {
+    final name = location['name']?.toString() ?? '';
+    final mapUrl = location['mapUrl']?.toString() ?? '';
+
+    return Padding(
+      padding: EdgeInsets.only(left: indentLevel * 16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomIconWidget(
+            iconName: icon,
+            color: AppTheme.lightTheme.colorScheme.primary,
+            size: 24,
+          ),
+          SizedBox(width: 3.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                    color: const Color(0xFF1A1A1A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+                  ),
+                ),
+                SizedBox(height: 0.5.h),
+                _buildLocationChip(name: name, mapUrl: mapUrl),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build a row for a list of location items
+  Widget _buildLocationListRow({
+    required String icon,
+    required String title,
+    required List<Map> locations,
+    int indentLevel = 0,
+  }) {
+    return Padding(
+      padding: EdgeInsets.only(left: indentLevel * 16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomIconWidget(
+            iconName: icon,
+            color: AppTheme.lightTheme.colorScheme.primary,
+            size: 24,
+          ),
+          SizedBox(width: 3.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
+                    color: const Color(0xFF1A1A1A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: (AppTheme.lightTheme.textTheme.labelMedium?.fontSize ?? 14) + 2,
+                  ),
+                ),
+                SizedBox(height: 1.h),
+                Wrap(
+                  spacing: 2.w,
+                  runSpacing: 1.h,
+                  children: locations.map((location) {
+                    final name = location['name']?.toString() ?? '';
+                    final mapUrl = location['mapUrl']?.toString() ?? '';
+                    return _buildLocationChip(name: name, mapUrl: mapUrl);
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build a chip widget for a location with name and optional map link
+  Widget _buildLocationChip({
+    required String name,
+    required String mapUrl,
+  }) {
+    final hasMapUrl = mapUrl.isNotEmpty && (mapUrl.startsWith('http') || mapUrl.startsWith('https'));
+
+    return GestureDetector(
+      onTap: hasMapUrl
+          ? () async {
+              final url = Uri.parse(mapUrl);
+              if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {}
+            }
+          : null,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.8.h),
+        decoration: BoxDecoration(
+          color: hasMapUrl ? AppTheme.lightTheme.colorScheme.primary.withAlpha(20) : AppTheme.lightTheme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: hasMapUrl ? AppTheme.lightTheme.colorScheme.primary.withAlpha(60) : AppTheme.lightTheme.colorScheme.outline.withAlpha(40),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (hasMapUrl) ...[
+              Icon(
+                Icons.location_on,
+                size: 16,
+                color: AppTheme.lightTheme.colorScheme.primary,
+              ),
+              SizedBox(width: 1.w),
+            ],
+            Flexible(
+              child: Text(
+                name.isNotEmpty ? name : 'View Location',
+                style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: hasMapUrl ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            if (hasMapUrl) ...[
+              SizedBox(width: 1.w),
+              Icon(
+                Icons.open_in_new,
+                size: 14,
+                color: AppTheme.lightTheme.colorScheme.primary,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

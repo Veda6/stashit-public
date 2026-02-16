@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 import 'package:saveitai/services/auth_service.dart';
 import 'package:saveitai/services/location_service.dart';
+import 'package:saveitai/widgets/in_app_notification_overlay.dart';
 
 import '../core/app_export.dart';
 import '../widgets/custom_error_widget.dart';
@@ -65,7 +66,9 @@ class MyApp extends StatelessWidget {
               data: MediaQuery.of(
                 context,
               ).copyWith(textScaler: TextScaler.linear(1.0)),
-              child: child!,
+              child: InAppNotificationOverlay(
+                child: child!,
+              ),
             );
           },
           // 🚨 END CRITICAL SECTION

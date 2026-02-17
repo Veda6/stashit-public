@@ -266,7 +266,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
         child: Column(
           children: [
             const CommonHeaderWidget(
-              title: 'Stash-It',
+              title: 'Saveit AI',
             ),
             _buildFilterChips(),
             Expanded(

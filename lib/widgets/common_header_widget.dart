@@ -14,6 +14,8 @@ class CommonHeaderWidget extends StatefulWidget {
   final VoidCallback? onBackTap;
   final bool showSearchButton;
   final bool showProfileButton;
+  final bool showNotificationsButton;
+  final String notificationsIcon;
 
   const CommonHeaderWidget({
     Key? key,
@@ -25,6 +27,8 @@ class CommonHeaderWidget extends StatefulWidget {
     this.onBackTap,
     this.showSearchButton = true,
     this.showProfileButton = true,
+    this.showNotificationsButton = true,
+    this.notificationsIcon = 'settings',
   }) : super(key: key);
 
   @override
@@ -82,8 +86,6 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
   void _handleBack() {
     if (widget.onBackTap != null) {
       widget.onBackTap!();
-    } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
     } else {
       Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
     }
@@ -105,7 +107,7 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
       decoration: BoxDecoration(
         color: AppTheme.lightTheme.scaffoldBackgroundColor,
         border: Border(
@@ -122,26 +124,29 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
             GestureDetector(
               onTap: _handleBack,
               child: Container(
-                padding: EdgeInsets.all(2.w),
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: AppTheme.lightTheme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppTheme.getBorderColor(true),
-                    width: 1,
-                  ),
+                  // color: AppTheme.lightTheme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  // border: Border.all(
+                  //   color: AppTheme.getBorderColor(true),
+                  //   width: 1,
+                  // ),
                 ),
-                child: CustomIconWidget(
-                  iconName: 'arrow_back',
-                  color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 20,
+                child: Center(
+                  child: CustomIconWidget(
+                    iconName: 'arrow_back',
+                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    size: 24,
+                  ),
                 ),
               ),
             )
           else
             Container(
-              width: 50,
-              height: 50,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -153,7 +158,7 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
                 ),
               ),
             ),
-          SizedBox(width: 0.2.w),
+          SizedBox(width: 1.w),
           Text(
             widget.title,
             style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
@@ -185,42 +190,44 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
             ),
             SizedBox(width: 2.w),
           ],
-          // Notifications button
-          GestureDetector(
-            onTap: _navigateToNotifications,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(true),
-                  width: 1,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  CustomIconWidget(
-                    iconName: 'notifications',
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                    size: 20,
+          // Notifications button (conditionally shown)
+          if (widget.showNotificationsButton) ...[
+            GestureDetector(
+              onTap: _navigateToNotifications,
+              child: Container(
+                padding: EdgeInsets.all(2.w),
+                decoration: BoxDecoration(
+                  color: AppTheme.lightTheme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppTheme.getBorderColor(true),
+                    width: 1,
                   ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      width: 2.w,
-                      height: 2.w,
-                      decoration: BoxDecoration(
-                        color: AppTheme.lightTheme.colorScheme.error,
-                        shape: BoxShape.circle,
+                ),
+                child: Stack(
+                  children: [
+                    CustomIconWidget(
+                      iconName: widget.notificationsIcon,
+                      color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                      size: 20,
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        width: 2.w,
+                        height: 2.w,
+                        decoration: BoxDecoration(
+                          color: AppTheme.lightTheme.colorScheme.error,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
           // Profile avatar (conditionally shown)
           if (widget.showProfileButton) ...[
             SizedBox(width: 2.w),

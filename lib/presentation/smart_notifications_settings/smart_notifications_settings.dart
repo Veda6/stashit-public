@@ -82,40 +82,78 @@ class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings>
     }
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: _buildAppBar(),
-      body: _buildBody(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(),
+            Expanded(child: _buildBody()),
+          ],
+        ),
+      ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      leading: IconButton(
-        onPressed: () => _handleBackPress(),
-        icon: CustomIconWidget(
-          iconName: 'arrow_back',
-          color: Theme.of(context).colorScheme.onSurface,
-          size: 24,
-        ),
-      ),
-      title: Text(
-        'Smart Notifications',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _hasUnsavedChanges ? _saveSettings : null,
-          child: Text(
-            'Save',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _hasUnsavedChanges ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
-                  fontWeight: FontWeight.w600,
-                ),
+  Widget _buildHeader() {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+      decoration: BoxDecoration(
+        color: AppTheme.lightTheme.scaffoldBackgroundColor,
+        border: Border(
+          bottom: BorderSide(
+            color: AppTheme.getBorderColor(true),
+            width: 1,
           ),
         ),
-        SizedBox(width: 2.w),
-      ],
+      ),
+      child: Row(
+        children: [
+          // Back button
+          GestureDetector(
+            onTap: () => _handleBackPress(),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                // color: AppTheme.lightTheme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(12),
+                // border: Border.all(
+                //   color: AppTheme.getBorderColor(true),
+                //   width: 1,
+                // ),
+              ),
+              child: Center(
+                child: CustomIconWidget(
+                  iconName: 'arrow_back',
+                  color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                  size: 24,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: 1.w),
+          // Title
+          Expanded(
+            child: Text(
+              'Notifications',
+              style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppTheme.lightTheme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+          // Save button
+          TextButton(
+            onPressed: _hasUnsavedChanges ? _saveSettings : null,
+            child: Text(
+              'Save',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: _hasUnsavedChanges ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -250,7 +288,7 @@ class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings>
     if (_hasUnsavedChanges) {
       _showUnsavedChangesDialog();
     } else {
-      Navigator.pop(context);
+      Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
     }
   }
 
@@ -283,7 +321,7 @@ class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings>
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                Navigator.pop(context);
+                Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
               },
               child: Text(
                 'Discard',
@@ -305,7 +343,7 @@ class _SmartNotificationsSettingsState extends State<SmartNotificationsSettings>
               onPressed: () {
                 Navigator.of(context).pop();
                 _saveSettings();
-                Navigator.pop(context);
+                Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
               },
               child: Text(
                 'Save & Exit',

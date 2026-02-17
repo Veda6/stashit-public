@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/media_content.dart';
 import '../presentation/content_categories/content_categories.dart';
 import '../presentation/content_detail_view/content_detail_view.dart';
+import '../presentation/explore_map/explore_map.dart';
 import '../presentation/favorites_feed/favorites_feed.dart';
 import '../presentation/home_feed/home_feed.dart';
 import '../presentation/login/login_screen.dart';
@@ -31,7 +32,8 @@ class AppRoutes {
   static const String profileAndSettings = '/profile-and-settings';
   static const String contentCategories = '/content-categories';
   static const String authWrapper = '/auth-wrapper';
-  static const String favorites = '/favorites'; // <-- Add Favorites route
+  static const String favorites = '/favorites';
+  static const String exploreMap = '/explore-map';
 
   // Register all routes here
   static Map<String, WidgetBuilder> routes = {
@@ -79,11 +81,7 @@ class AppRoutes {
     contentCategories: (context) => const ContentCategories(),
     login: (context) => const LoginScreen(),
     register: (context) => const RegisterScreen(),
-    favorites: (context) => const FavoritesFeed(), // <-- Add FavoritesPage route
+    favorites: (context) => const FavoritesFeed(),
+    exploreMap: (context) => const ExploreMap(),
   };
 }
-
-// Comments:
-// - Added import and route for FavoritesPage.
-// - Registered '/favorites' in the routes map for navigation.
-// - Use AppRoutes.favorites to navigate to the Favorites page from your navigation bar.

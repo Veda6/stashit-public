@@ -45,7 +45,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
+    _tabController = TabController(length: 3, vsync: this, initialIndex: 1);
     _scrollController.addListener(_onScroll);
 
     _fetchFavorites(isRefresh: true);
@@ -345,6 +345,8 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
               // Already on favorites
+            } else if (index == 2) {
+              Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
             }
           },
           tabs: [
@@ -361,10 +363,18 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
                 iconName: 'favorite',
                 color: _currentTabIndex == 1
                     ? AppTheme.errorLight // Red when selected
-                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant, // Unselected color
+                    : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Favorites',
+            ),
+            Tab(
+              icon: CustomIconWidget(
+                iconName: 'map',
+                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Explore',
             ),
           ],
           labelColor: AppTheme.lightTheme.colorScheme.primary,

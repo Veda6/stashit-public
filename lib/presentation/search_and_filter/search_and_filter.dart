@@ -2,17 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
-import 'package:saveitai/presentation/search_and_filter/widgets/filter_chips_widget.dart';
 
 import '../../core/app_export.dart';
 import '../../models/media_content.dart';
-import '../../data/mock_data.dart'; // For categories and categoryCounts
-import '../home_feed/widgets/filter_chips_widget.dart'; // Reuse home_feed chips widget
-import '../home_feed/widgets/content_card_widget.dart'; // <-- ADDED: Import ContentCardWidget
+import '../../data/mock_data.dart'; // For categories
+import '../home_feed/widgets/content_card_widget.dart';
 import './widgets/filter_bottom_sheet.dart';
 import './widgets/search_bar_widget.dart';
 import './widgets/search_results_widget.dart';
 import './widgets/sort_options_widget.dart';
+import './widgets/category_filter_widget.dart';
 import '../../widgets/common_header_widget.dart';
 
 import 'package:saveitai/services/api_service.dart';
@@ -24,12 +23,13 @@ class SearchAndFilter extends StatefulWidget {
   State<SearchAndFilter> createState() => _SearchAndFilterState();
 }
 
-class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderStateMixin {
+class _SearchAndFilterState extends State<SearchAndFilter> {
   final TextEditingController _searchController = TextEditingController();
   final AudioRecorder _audioRecorder = AudioRecorder();
   final ApiService _apiService = ApiService();
 
-  List<MediaContent> _results = [];
+  List<MediaContent> _originalResults = []; // Store original unfiltered results
+  List<MediaContent> _results = []; // Filtered results for display
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -37,15 +37,13 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
   bool _isRecording = false;
   List<String> _recentSearches = [];
 
-  // --- Use user's categories and counts here ---
+  // --- Use user's categories here ---
   final List<String> _userCategories = categories; // Replace with user's categories if needed
-  final Map<String, int> _categoryCounts = categoryCounts; // Replace with user's category counts if needed
   List<String> _selectedCategories = [];
   DateTimeRange? _selectedDateRange;
   String? _selectedLocation;
   double? _locationRadius;
   List<String> _selectedTags = [];
-  List<String> _activeFilters = [];
 
   String _selectedSort = 'relevance';
 
@@ -93,9 +91,10 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
         _hasNextPage = false;
       }
       setState(() {
-        _results.addAll(_applyFiltersAndSort(newResults));
+        _originalResults.addAll(newResults); // Add to original results
+        _results = _applyFiltersAndSort(_originalResults); // Re-apply filters from original
         _currentPage = nextPage;
-        _allTagsFromResults = _extractTagsFromResults(_results);
+        _allTagsFromResults = _extractTagsFromResults(_originalResults);
       });
     } catch (e) {
       setState(() {
@@ -120,8 +119,9 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     try {
       final results = await _apiService.search(text: query, page: 0, size: 10); // <-- ADDED: Use paging
       setState(() {
-        _results = _applyFiltersAndSort(results);
-        _allTagsFromResults = _extractTagsFromResults(_results);
+        _originalResults = results; // Store original unfiltered results
+        _results = _applyFiltersAndSort(_originalResults); // Apply filters from original
+        _allTagsFromResults = _extractTagsFromResults(_originalResults);
       });
 
       if (!_recentSearches.contains(query)) {
@@ -135,6 +135,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     } catch (e) {
       setState(() {
         _errorMessage = 'Search failed: $e';
+        _originalResults = [];
         _results = [];
       });
     } finally {
@@ -211,28 +212,9 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
   }
 
   void _updateActiveFilters() {
-    List<String> filters = [];
-
-    if (_selectedCategories.isNotEmpty) {
-      filters.addAll(_selectedCategories);
-    }
-
-    if (_selectedDateRange != null) {
-      filters.add('Date: ${_formatDate(_selectedDateRange!.start)} - ${_formatDate(_selectedDateRange!.end)}');
-    }
-
-    if (_selectedLocation != null) {
-      filters.add('Location: $_selectedLocation');
-    }
-
-    if (_selectedTags.isNotEmpty) {
-      filters.addAll(_selectedTags);
-    }
-
     setState(() {
-      _activeFilters = filters;
-      _results = _applyFiltersAndSort(_results);
-      _allTagsFromResults = _extractTagsFromResults(_results);
+      _results = _applyFiltersAndSort(_originalResults); // Always filter from original results
+      _allTagsFromResults = _extractTagsFromResults(_originalResults);
     });
   }
 
@@ -357,56 +339,11 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     _onSearch(search);
   }
 
-  void _removeFilter(String filter) {
-    setState(() {
-      _selectedCategories.remove(filter);
-      _selectedTags.remove(filter);
-
-      if (filter.startsWith('Date:')) {
-        _selectedDateRange = null;
-      }
-
-      if (filter.startsWith('Location:')) {
-        _selectedLocation = null;
-        _locationRadius = null;
-      }
-    });
-
-    _updateActiveFilters();
-  }
-
-  void _clearAllFilters() {
-    setState(() {
-      _selectedCategories.clear();
-      _selectedDateRange = null;
-      _selectedLocation = null;
-      _locationRadius = null;
-      _selectedTags.clear();
-    });
-
-    _updateActiveFilters();
-  }
-
   void _onSortChanged(String sortValue) {
     setState(() {
       _selectedSort = sortValue;
-      _results = _applyFiltersAndSort(_results);
-      _allTagsFromResults = _extractTagsFromResults(_results);
-    });
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
-  }
-
-  void _onCategoryToggle(String category) {
-    setState(() {
-      if (_selectedCategories.contains(category)) {
-        _selectedCategories.remove(category);
-      } else {
-        _selectedCategories.add(category);
-      }
-      _updateActiveFilters();
+      _results = _applyFiltersAndSort(_originalResults);
+      _allTagsFromResults = _extractTagsFromResults(_originalResults);
     });
   }
 
@@ -426,96 +363,111 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     return Scaffold(
       backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            const CommonHeaderWidget(
-              title: 'Search',
-              showBackButton: true,
-              showSearchButton: false,
+            Column(
+              children: [
+                const CommonHeaderWidget(
+                  title: 'Search',
+                  showBackButton: true,
+                  showSearchButton: false,
+                ),
+                SearchBarWidget(
+                  controller: _searchController,
+                  onChanged: (value) {},
+                  onVoiceSearch: _startVoiceSearch,
+                  onFilterTap: _showFilterBottomSheet,
+                  recentSearches: _recentSearches,
+                  onRecentSearchTap: _onRecentSearchTap,
+                  onSearchResults: (results) {
+                    setState(() {
+                      _originalResults = results; // Store original unfiltered results
+                      _results = _applyFiltersAndSort(_originalResults); // Apply filters from original
+                      _isLoading = false;
+                      _errorMessage = null;
+                      _searchQuery = _searchController.text;
+                      _allTagsFromResults = _extractTagsFromResults(_originalResults);
+                    });
+                  },
+                  hasActiveFilters: _hasNonCategoryFilters(),
+                ),
+                Expanded(
+                  child: _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _errorMessage != null
+                          ? Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+                            )
+                          : _results.isEmpty && _searchQuery.isNotEmpty
+                              ? _buildEmptyState()
+                              : _results.isEmpty
+                                  ? _buildInitialState()
+                                  : RefreshIndicator(
+                                      onRefresh: () async => _onSearch(_searchQuery),
+                                      color: AppTheme.lightTheme.colorScheme.primary,
+                                      child: ListView.separated(
+                                        controller: _scrollController,
+                                        padding: const EdgeInsets.only(left: 8, right: 8, top: 8, bottom: 80),
+                                        itemCount: _results.length + (_isLoadingMore && _hasNextPage ? 1 : 0),
+                                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                                        itemBuilder: (context, index) {
+                                          if (index == _results.length) {
+                                            return const Center(child: CircularProgressIndicator());
+                                          }
+                                          final content = _results[index];
+                                          return ContentCardWidget(
+                                            content: content,
+                                            onTap: () => _onContentTap(content),
+                                            onShare: null,
+                                            onArchive: null,
+                                            onRecategorize: null,
+                                            onDelete: null,
+                                            onFavoriteChanged: null,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                ),
+              ],
             ),
-            SearchBarWidget(
-              controller: _searchController,
-              onChanged: (value) {},
-              onVoiceSearch: _startVoiceSearch,
-              onFilterTap: _showFilterBottomSheet,
-              recentSearches: _recentSearches,
-              onRecentSearchTap: _onRecentSearchTap,
-              onSearchResults: (results) {
-                setState(() {
-                  _results = _applyFiltersAndSort(results);
-                  _isLoading = false;
-                  _errorMessage = null;
-                  _searchQuery = _searchController.text;
-                  _allTagsFromResults = _extractTagsFromResults(_results);
-                });
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: FilterChipsWidget(
+            // Floating Category Filter Button - Left aligned
+            Positioned(
+              bottom: 16,
+              left: 16,
+              child: CategoryFilterWidget(
                 categories: _userCategories,
-                categoryCounts: _categoryCounts,
                 selectedCategories: _selectedCategories,
-                onCategoryToggle: _onCategoryToggle,
+                onCategoryToggle: (category) {
+                  setState(() {
+                    if (_selectedCategories.contains(category)) {
+                      _selectedCategories.remove(category);
+                    } else {
+                      _selectedCategories.add(category);
+                    }
+                    _updateActiveFilters();
+                  });
+                },
               ),
             ),
-            if (_activeFilters.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                child: ActiveFilterChipsWidget(
-                  activeFilters: _activeFilters,
-                  onRemoveFilter: _removeFilter,
-                  onClearAll: _clearAllFilters,
+            // Floating Sort Button - Right aligned
+            if (_results.isNotEmpty)
+              Positioned(
+                bottom: 16,
+                right: 16,
+                child: SortOptionsWidget(
+                  selectedSort: _selectedSort,
+                  onSortChanged: _onSortChanged,
                 ),
               ),
-            Expanded(
-              // --- CHANGED: Use infinite scroll and ContentCardWidget for results ---
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _errorMessage != null
-                      ? Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-                        )
-                      : _results.isEmpty && _searchQuery.isNotEmpty
-                          ? _buildEmptyState() // <-- Reuse
-                          : _results.isEmpty
-                              ? _buildInitialState() // <-- Reuse
-                              : RefreshIndicator(
-                                  onRefresh: () async => _onSearch(_searchQuery),
-                                  color: AppTheme.lightTheme.colorScheme.primary,
-                                  child: ListView.separated(
-                                    controller: _scrollController,
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                    itemCount: _results.length + (_isLoadingMore && _hasNextPage ? 1 : 0),
-                                    separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                    itemBuilder: (context, index) {
-                                      if (index == _results.length) {
-                                        return const Center(child: CircularProgressIndicator());
-                                      }
-                                      final content = _results[index];
-                                      return ContentCardWidget(
-                                        content: content,
-                                        onTap: () => _onContentTap(content),
-                                        onShare: null,
-                                        onArchive: null,
-                                        onRecategorize: null,
-                                        onDelete: null,
-                                        onFavoriteChanged: null,
-                                      );
-                                    },
-                                  ),
-                                ),
-            ),
           ],
         ),
       ),
-      floatingActionButton: _results.isNotEmpty
-          ? SortOptionsWidget(
-              selectedSort: _selectedSort,
-              onSortChanged: _onSortChanged,
-            )
-          : null,
     );
+  }
+
+  // Check if there are non-category filters active (date, location, tags)
+  bool _hasNonCategoryFilters() {
+    return _selectedDateRange != null || _selectedLocation != null || _selectedTags.isNotEmpty;
   }
 }

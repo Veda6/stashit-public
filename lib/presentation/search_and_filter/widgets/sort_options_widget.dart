@@ -15,20 +15,46 @@ class SortOptionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
-      onPressed: () => _showSortOptions(context),
-      icon: CustomIconWidget(
-        iconName: 'sort',
-        color: Colors.white,
-        size: 20,
-      ),
-      label: Text(
-        _getSortLabel(selectedSort),
-        style: AppTheme.lightTheme.textTheme.labelMedium?.copyWith(
-          color: Colors.white,
+    return GestureDetector(
+      onTap: () => _showSortOptions(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(25),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.sort_rounded,
+              size: 20,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              _getSortLabel(selectedSort),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_arrow_up_rounded,
+              size: 20,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ],
         ),
       ),
-      backgroundColor: AppTheme.lightTheme.colorScheme.primary,
     );
   }
 
@@ -107,17 +133,13 @@ class SortOptionsWidget extends StatelessWidget {
     return ListTile(
       leading: CustomIconWidget(
         iconName: iconName,
-        color: isSelected
-            ? AppTheme.lightTheme.colorScheme.primary
-            : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+        color: isSelected ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
         size: 24,
       ),
       title: Text(
         title,
         style: AppTheme.lightTheme.textTheme.titleSmall?.copyWith(
-          color: isSelected
-              ? AppTheme.lightTheme.colorScheme.primary
-              : AppTheme.lightTheme.colorScheme.onSurface,
+          color: isSelected ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurface,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
         ),
       ),

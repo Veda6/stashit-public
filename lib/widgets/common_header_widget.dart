@@ -28,7 +28,7 @@ class CommonHeaderWidget extends StatefulWidget {
     this.showSearchButton = true,
     this.showProfileButton = true,
     this.showNotificationsButton = true,
-    this.notificationsIcon = 'settings',
+    this.notificationsIcon = 'edit_notifications',
   }) : super(key: key);
 
   @override
@@ -127,12 +127,7 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  // color: AppTheme.lightTheme.colorScheme.surface,
                   borderRadius: BorderRadius.circular(12),
-                  // border: Border.all(
-                  //   color: AppTheme.getBorderColor(true),
-                  //   width: 1,
-                  // ),
                 ),
                 child: Center(
                   child: CustomIconWidget(
@@ -174,11 +169,10 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
               child: Container(
                 padding: EdgeInsets.all(2.w),
                 decoration: BoxDecoration(
-                  color: AppTheme.lightTheme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  shape: BoxShape.circle,
                   border: Border.all(
                     color: AppTheme.getBorderColor(true),
-                    width: 1,
+                    width: 2,
                   ),
                 ),
                 child: CustomIconWidget(
@@ -197,33 +191,16 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
               child: Container(
                 padding: EdgeInsets.all(2.w),
                 decoration: BoxDecoration(
-                  color: AppTheme.lightTheme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  shape: BoxShape.circle,
                   border: Border.all(
                     color: AppTheme.getBorderColor(true),
-                    width: 1,
+                    width: 2,
                   ),
                 ),
-                child: Stack(
-                  children: [
-                    CustomIconWidget(
-                      iconName: widget.notificationsIcon,
-                      color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        width: 2.w,
-                        height: 2.w,
-                        decoration: BoxDecoration(
-                          color: AppTheme.lightTheme.colorScheme.error,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: CustomIconWidget(
+                  iconName: widget.notificationsIcon,
+                  color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                  size: 20,
                 ),
               ),
             ),

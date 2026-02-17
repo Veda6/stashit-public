@@ -14,6 +14,7 @@ class SearchBarWidget extends StatefulWidget {
   final Function(String) onRecentSearchTap;
   final void Function(String)? onSearch;
   final void Function(List<MediaContent>) onSearchResults; // <-- Add this
+  final bool hasActiveFilters; // <-- Add this for red indicator
 
   const SearchBarWidget({
     Key? key,
@@ -25,6 +26,7 @@ class SearchBarWidget extends StatefulWidget {
     required this.onRecentSearchTap,
     this.onSearch,
     required this.onSearchResults, // <-- Add this
+    this.hasActiveFilters = false, // <-- Add this
   }) : super(key: key);
 
   @override
@@ -87,6 +89,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                   child: TextField(
                     controller: widget.controller,
                     focusNode: _focusNode,
+                    textInputAction: TextInputAction.search,
                     onChanged: (value) {
                       widget.onChanged(value);
                       setState(() {
@@ -95,7 +98,8 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                     },
                     onSubmitted: (value) {
                       widget.onSearch?.call(value);
-                      _handleSearch(value); // <-- Call search
+                      _handleSearch(value);
+                      _focusNode.unfocus(); // Dismiss keyboard after search
                     },
                     decoration: InputDecoration(
                       hintText: 'Search your saved content...',
@@ -148,33 +152,37 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 onTap: () {
                   widget.onFilterTap();
                 },
-                child: Container(
-                  padding: EdgeInsets.all(3.w),
-                  decoration: BoxDecoration(
-                    color: AppTheme.lightTheme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: CustomIconWidget(
-                    iconName: 'tune',
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-              SizedBox(width: 3.w),
-              GestureDetector(
-                onTap: () {
-                  final query = widget.controller.text;
-                  widget.onSearch?.call(query);
-                  _handleSearch(query); // <-- Call search on button tap
-                },
-                child: Container(
-                  padding: EdgeInsets.all(3.w),
-                  decoration: BoxDecoration(
-                    color: AppTheme.lightTheme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.search, color: Colors.white, size: 20),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(3.w),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightTheme.colorScheme.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: CustomIconWidget(
+                        iconName: 'tune',
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    // Red indicator dot when filters are active
+                    if (widget.hasActiveFilters)
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

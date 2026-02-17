@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
-import '../../../core/app_export.dart';
 import '../../../models/user_profile.dart';
-import '../../../widgets/snackbar_helper.dart';
 
 class UserHeaderWidget extends StatelessWidget {
   final UserProfile userProfile;
@@ -22,157 +20,171 @@ class UserHeaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      margin: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+      padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
       child: Column(
         children: [
-          Row(
+          // Profile Image with decorative ring
+          Stack(
+            alignment: Alignment.center,
             children: [
+              // Outer decorative ring
               Container(
-                width: 16.w,
-                height: 16.w,
+                width: 28.w,
+                height: 28.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                      Theme.of(context).colorScheme.secondary.withValues(alpha: 0.3),
+                    ],
                   ),
+                ),
+              ),
+              // Inner white ring
+              Container(
+                width: 26.w,
+                height: 26.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Theme.of(context).cardColor,
+                ),
+              ),
+              // Profile image
+              Container(
+                width: 24.w,
+                height: 24.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                      blurRadius: 15,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
                 child: ClipOval(
                   child: Image.network(
                     userProfile.profilePictureUrl,
-                    width: 16.w,
-                    height: 16.w,
+                    width: 24.w,
+                    height: 24.w,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Center(
-                      child: Icon(
-                        Icons.person,
-                        size: 40,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      child: Center(
+                        child: Icon(
+                          Icons.person_rounded,
+                          size: 12.w,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-              SizedBox(width: 4.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      userProfile.username,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    SizedBox(height: 0.5.h),
-                    Text(
-                      userProfile.email,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: onEditProfile,
-                icon: CustomIconWidget(
-                  iconName: 'edit',
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
-                ),
-              ),
             ],
           ),
-          // SizedBox(height: 3.h),
-          // Row(
-          //   children: [
-          //     Expanded(
-          //       child: _buildStatCard(
-          //         context,
-          //         'Saved Items',
-          //         savedItemCount, // Replace with actual value if available in userProfile
-          //         'bookmark',
-          //       ),
-          //     ),
-          //     SizedBox(width: 3.w),
-          //     Expanded(
-          //       child: _buildStatCard(
-          //         context,
-          //         'Categories',
-          //         categoryCount, // Replace with actual value if available in userProfile
-          //         'category',
-          //       ),
-          //     ),
-          //     // SizedBox(width: 3.w),
-          //     // Expanded(
-          //     //   child: _buildStatCard(
-          //     //     context,
-          //     //     'Days Active',
-          //     //     '-', // Replace with actual value if available in userProfile
-          //     //     'calendar_today',
-          //      // ),
-          //     //),
-          //   ],
-          // ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(
-    BuildContext context,
-    String label,
-    String value,
-    String iconName,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 2.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          CustomIconWidget(
-            iconName: iconName,
-            color: Theme.of(context).colorScheme.primary,
-            size: 20,
-          ),
-          SizedBox(height: 1.h),
+          // Username
           Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-          ),
-          SizedBox(height: 0.5.h),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            userProfile.username,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  letterSpacing: -0.3,
                 ),
             textAlign: TextAlign.center,
           ),
+          // Email with icon
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.6.h),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.email_outlined, size: 15, color: Theme.of(context).colorScheme.primary),
+                SizedBox(width: 1.5.w),
+                Text(
+                  userProfile.email,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 1.5.h),
+          // Stats row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildStatItem(
+                context,
+                savedItemCount,
+                'Saved',
+                Icons.bookmark_rounded,
+              ),
+              Container(
+                height: 3.h,
+                width: 1,
+                margin: EdgeInsets.symmetric(horizontal: 5.w),
+                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+              ),
+              _buildStatItem(
+                context,
+                categoryCount,
+                'Categories',
+                Icons.category_rounded,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  void _handleEditProfile(BuildContext context) {
-    showInfoSnackBar(context, 'Coming Soon', 'Edit Profile feature coming soon');
+  Widget _buildStatItem(
+    BuildContext context,
+    String value,
+    String label,
+    IconData icon,
+  ) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            SizedBox(width: 1.w),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+            ),
+          ],
+        ),
+        SizedBox(height: 0.3.h),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+      ],
+    );
   }
 }

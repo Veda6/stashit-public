@@ -317,4 +317,92 @@ class ApiService {
       throw Exception('Failed to fetch profile stats: ${response.body}');
     }
   }
+
+  // =======================================================================
+  // AI Planner Methods
+  // =======================================================================
+
+  /// Send a chat message to the AI planner and get a response
+  /// The backend handles Gemini integration and uses saved content as context
+  /// [preferences] is a flexible key-value map that can include:
+  ///   - latitude, longitude (user location)
+  ///   - budget, travelRadius, partySize
+  ///   - startDate, endDate, numberOfDays
+  ///   - cuisineType, dressCode (for dinner)
+  ///   - eventType, indoor/outdoor preference
+  ///   - Any other category-specific parameters
+  Future<Map<String, dynamic>> sendPlannerMessage({
+    required String message,
+    required String conversationId,
+    Map<String, dynamic>? preferences,
+  }) async {
+    final response = await _apiClient.post(
+      '/planner/chat',
+      body: {
+        'message': message,
+        'conversationId': conversationId,
+        if (preferences != null) 'preferences': preferences,
+      },
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to get AI response: ${response.body}');
+    }
+  }
+
+  /// Get conversation history for the AI planner
+  Future<List<Map<String, dynamic>>> getPlannerHistory(String conversationId) async {
+    final response = await _apiClient.get(
+      '/planner/history/$conversationId',
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      return data.cast<Map<String, dynamic>>();
+    } else {
+      throw Exception('Failed to get conversation history: ${response.body}');
+    }
+  }
+
+  /// Save a generated plan
+  Future<void> savePlan(Map<String, dynamic> plan) async {
+    final response = await _apiClient.post(
+      '/planner/save-plan',
+      body: plan,
+      isAuthenticated: true,
+    );
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to save plan: ${response.body}');
+    }
+  }
+
+  /// Get saved plans
+  Future<List<Map<String, dynamic>>> getSavedPlans({int page = 0, int size = 20}) async {
+    final response = await _apiClient.get(
+      '/planner/saved-plans?page=$page&size=$size',
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      return data.cast<Map<String, dynamic>>();
+    } else {
+      throw Exception('Failed to get saved plans: ${response.body}');
+    }
+  }
+
+  /// Start a new conversation
+  Future<String> startNewConversation() async {
+    final response = await _apiClient.post(
+      '/planner/conversation/new',
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['conversationId'] as String;
+    } else {
+      throw Exception('Failed to start new conversation: ${response.body}');
+    }
+  }
 }

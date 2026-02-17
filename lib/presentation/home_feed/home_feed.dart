@@ -45,7 +45,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _scrollController.addListener(_onScroll);
 
     _fetchContent(isRefresh: true);
@@ -392,6 +392,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
               Navigator.pushReplacementNamed(context, AppRoutes.favorites);
             } else if (index == 2) {
               Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
+            } else if (index == 3) {
+              Navigator.pushReplacementNamed(context, AppRoutes.aiPlanner);
             }
           },
           tabs: [
@@ -418,6 +420,14 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                 size: 24,
               ),
               text: 'Explore',
+            ),
+            Tab(
+              icon: Icon(
+                Icons.auto_awesome,
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'AI Plan',
             ),
           ],
           labelColor: AppTheme.lightTheme.colorScheme.primary,

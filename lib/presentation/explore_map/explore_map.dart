@@ -39,12 +39,12 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
 
   // Category filter
   String _selectedCategory = 'All';
-  final List<String> _categories = ['All', 'Food', 'Travel', 'Events', 'Education', 'Recipes'];
+  final List<String> _categories = ['All', 'Food', 'Travel', 'Events'];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this, initialIndex: 2);
+    _tabController = TabController(length: 4, vsync: this, initialIndex: 2);
     _getCurrentLocation();
     _fetchContentWithLocation();
   }
@@ -387,6 +387,8 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
               Navigator.pushReplacementNamed(context, AppRoutes.favorites);
             } else if (index == 2) {
               // Already on Explore
+            } else if (index == 3) {
+              Navigator.pushReplacementNamed(context, AppRoutes.aiPlanner);
             }
           },
           tabs: [
@@ -413,6 +415,14 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
                 size: 24,
               ),
               text: 'Explore',
+            ),
+            Tab(
+              icon: Icon(
+                Icons.auto_awesome,
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'AI Plan',
             ),
           ],
           labelColor: AppTheme.lightTheme.colorScheme.primary,

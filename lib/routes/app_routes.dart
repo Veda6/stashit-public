@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/media_content.dart';
+import '../presentation/ai_planner/ai_planner_chat.dart';
 import '../presentation/content_categories/content_categories.dart';
 import '../presentation/content_detail_view/content_detail_view.dart';
 import '../presentation/explore_map/explore_map.dart';
@@ -34,6 +35,7 @@ class AppRoutes {
   static const String authWrapper = '/auth-wrapper';
   static const String favorites = '/favorites';
   static const String exploreMap = '/explore-map';
+  static const String aiPlanner = '/ai-planner';
 
   // Register all routes here
   static Map<String, WidgetBuilder> routes = {
@@ -83,5 +85,6 @@ class AppRoutes {
     register: (context) => const RegisterScreen(),
     favorites: (context) => const FavoritesFeed(),
     exploreMap: (context) => const ExploreMap(),
+    aiPlanner: (context) => const AIPlannerChat(),
   };
 }

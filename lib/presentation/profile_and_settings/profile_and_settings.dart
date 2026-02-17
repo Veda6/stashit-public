@@ -7,6 +7,7 @@ import '../../core/app_export.dart';
 import '../../models/profile_stats_response.dart';
 import '../../models/user_profile.dart';
 import '../../services/api_service.dart';
+import '../../widgets/common_header_widget.dart';
 import './widgets/about_section_widget.dart';
 import './widgets/account_section_widget.dart';
 import './widgets/privacy_permissions_section_widget.dart';
@@ -20,20 +21,15 @@ class ProfileAndSettings extends StatefulWidget {
   State<ProfileAndSettings> createState() => _ProfileAndSettingsState();
 }
 
-class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProviderStateMixin {
+class _ProfileAndSettingsState extends State<ProfileAndSettings> {
   UserProfile? _userProfile;
   ProfileStatsResponse? _profileStats;
   bool _loading = true;
   final ScrollController _scrollController = ScrollController();
 
-  // --- Added for bottom navigation ---
-  late TabController _tabController;
-  int _currentTabIndex = 3; // Profile tab index
-
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 3); // <-- Add this line
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authService = Provider.of<AuthService>(context, listen: false);
       if (!authService.isLoggedIn) {
@@ -46,7 +42,7 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
 
   @override
   void dispose() {
-    _tabController.dispose(); // Added
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -113,98 +109,75 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
     }
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          'Profile & Settings',
-          style: Theme.of(context).appBarTheme.titleTextStyle,
-        ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        elevation: Theme.of(context).appBarTheme.elevation,
-        leading: IconButton(
-          // CHANGED: Robust back navigation logic
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
-            }
-          },
-          icon: CustomIconWidget(
-            iconName: 'arrow_back',
-            color: Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
-            size: 24,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => _handleNotifications(context),
-            icon: CustomIconWidget(
-              iconName: 'notifications',
-              color: Theme.of(context).appBarTheme.iconTheme?.color ?? Colors.black,
-              size: 24,
-            ),
-          ),
-        ],
-      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          controller: _scrollController, // <-- Add this
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UserHeaderWidget(
-                userProfile: _userProfile!,
-                savedItemCount: _profileStats?.savedItemCount.toString() ?? 'N/A',
-                categoryCount: _profileStats?.categoryCount.toString() ?? 'N/A',
-                onEditProfile: _navigateToEditProfile,
-              ),
-              SizedBox(height: 1.h),
-              AccountSectionWidget(
-                userProfile: _userProfile!,
-                onProfileUpdated: _handleProfileUpdated,
-              ),
-              PrivacyPermissionsSectionWidget(userProfile: _userProfile!),
-              AboutSectionWidget(userProfile: _userProfile!),
-              Container(
-                margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => _handleSignOut(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 2.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+        child: Column(
+          children: [
+            const CommonHeaderWidget(
+              title: 'Profile',
+              showBackButton: true,
+              showProfileButton: false,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UserHeaderWidget(
+                      userProfile: _userProfile!,
+                      savedItemCount: _profileStats?.savedItemCount.toString() ?? 'N/A',
+                      categoryCount: _profileStats?.categoryCount.toString() ?? 'N/A',
+                      onEditProfile: _navigateToEditProfile,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CustomIconWidget(
-                        iconName: 'logout',
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      SizedBox(width: 2.w),
-                      Text(
-                        'Sign Out',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    SizedBox(height: 1.h),
+                    AccountSectionWidget(
+                      userProfile: _userProfile!,
+                      onProfileUpdated: _handleProfileUpdated,
+                    ),
+                    PrivacyPermissionsSectionWidget(userProfile: _userProfile!),
+                    AboutSectionWidget(userProfile: _userProfile!),
+                    Container(
+                      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => _handleSignOut(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 2.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CustomIconWidget(
+                              iconName: 'logout',
                               color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                              size: 20,
                             ),
+                            SizedBox(width: 2.w),
+                            Text(
+                              'Sign Out',
+                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: 4.h),
+                  ],
                 ),
               ),
-              SizedBox(height: 4.h),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(), // <-- Added
     );
   }
 
@@ -213,10 +186,6 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
       _userProfile = updatedProfile;
     });
     _fetchProfileStats();
-  }
-
-  void _handleNotifications(BuildContext context) {
-    Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
   }
 
   void _handleSignOut(BuildContext context) {
@@ -247,87 +216,6 @@ class _ProfileAndSettingsState extends State<ProfileAndSettings> with TickerProv
             child: const Text('Sign Out'),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNavigation() {
-    return SafeArea(
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(
-            top: BorderSide(
-              color: AppTheme.getBorderColor(true),
-              width: 1,
-            ),
-          ),
-        ),
-        child: TabBar(
-          controller: _tabController,
-          onTap: (index) {
-            if (_currentTabIndex == index && index == 3) {
-              // Scroll to top if already on Profile
-              _scrollController.animateTo(
-                0,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              );
-              return;
-            }
-            setState(() => _currentTabIndex = index);
-            if (index == 0) {
-              Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
-            } else if (index == 1) {
-              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
-            } else if (index == 2) {
-              Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
-            } else if (index == 3) {
-              // Already on profile
-            }
-          },
-          tabs: [
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'home',
-                color: _currentTabIndex == 0 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Home',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'favorite',
-                color: _currentTabIndex == 1 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Favorites',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'search',
-                color: _currentTabIndex == 2 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Search',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'person',
-                color: _currentTabIndex == 3 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Profile',
-            ),
-          ],
-          labelColor: Theme.of(context).colorScheme.primary,
-          unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          indicatorColor: Theme.of(context).colorScheme.primary,
-          labelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-          unselectedLabelStyle: Theme.of(context).textTheme.labelSmall,
-        ),
       ),
     );
   }

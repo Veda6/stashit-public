@@ -13,6 +13,7 @@ import './widgets/filter_bottom_sheet.dart';
 import './widgets/search_bar_widget.dart';
 import './widgets/search_results_widget.dart';
 import './widgets/sort_options_widget.dart';
+import '../../widgets/common_header_widget.dart';
 
 import 'package:saveitai/services/api_service.dart';
 
@@ -57,14 +58,9 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
   bool _hasNextPage = true;
   int _currentPage = 0;
 
-  // --- ADDED: Bottom navigation support ---
-  late TabController _tabController;
-  int _currentTabIndex = 2; // Default to Search tab
-
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 2);
     _scrollController.addListener(_onScroll);
   }
 
@@ -73,7 +69,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     _searchController.dispose();
     _audioRecorder.dispose();
     _scrollController.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -415,21 +410,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
     });
   }
 
-  // --- ADDED: Bottom navigation handler ---
-  void _onTabChanged(int index) {
-    setState(() => _currentTabIndex = index);
-    if (index == 0) {
-      Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
-    } else if (index == 1) {
-      Navigator.pushReplacementNamed(context, AppRoutes.favorites);
-    } else if (index == 2) {
-      // Already on Search
-    } else if (index == 3) {
-      Navigator.pushReplacementNamed(context, AppRoutes.profileAndSettings);
-    }
-  }
-
-  // --- ADDED: Reuse _buildEmptyState, _buildInitialState, _highlightSearchTerms from SearchResultsWidget ---
+  // --- ADDED: Reuse _buildEmptyState, _buildInitialState from SearchResultsWidget ---
   final SearchResultsWidget _searchResultsWidgetHelper = SearchResultsWidget(
     results: const [],
     searchQuery: '',
@@ -440,118 +421,94 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
 
   Widget _buildInitialState() => _searchResultsWidgetHelper.buildInitialState();
 
-  TextSpan _highlightSearchTerms(String text, String query, TextStyle baseStyle) => _searchResultsWidgetHelper.highlightSearchTerms(text, query, baseStyle);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text('Search & Filter'),
-        leading: IconButton(
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacementNamed(AppRoutes.homeFeed);
-            }
-          },
-          icon: CustomIconWidget(
-            iconName: 'arrow_back',
-            color: AppTheme.lightTheme.colorScheme.onSurface,
-            size: 24,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: CustomIconWidget(
-              iconName: 'history',
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-              size: 24,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const CommonHeaderWidget(
+              title: 'Search',
+              showBackButton: true,
+              showSearchButton: false,
             ),
-            onPressed: () {
-              // Show search history
-            },
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          SearchBarWidget(
-            controller: _searchController,
-            onChanged: (value) {},
-            onVoiceSearch: _startVoiceSearch,
-            onFilterTap: _showFilterBottomSheet,
-            recentSearches: _recentSearches,
-            onRecentSearchTap: _onRecentSearchTap,
-            onSearchResults: (results) {
-              setState(() {
-                _results = _applyFiltersAndSort(results);
-                _isLoading = false;
-                _errorMessage = null;
-                _searchQuery = _searchController.text;
-                _allTagsFromResults = _extractTagsFromResults(_results);
-              });
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: FilterChipsWidget(
-              categories: _userCategories,
-              categoryCounts: _categoryCounts,
-              selectedCategories: _selectedCategories,
-              onCategoryToggle: _onCategoryToggle,
+            SearchBarWidget(
+              controller: _searchController,
+              onChanged: (value) {},
+              onVoiceSearch: _startVoiceSearch,
+              onFilterTap: _showFilterBottomSheet,
+              recentSearches: _recentSearches,
+              onRecentSearchTap: _onRecentSearchTap,
+              onSearchResults: (results) {
+                setState(() {
+                  _results = _applyFiltersAndSort(results);
+                  _isLoading = false;
+                  _errorMessage = null;
+                  _searchQuery = _searchController.text;
+                  _allTagsFromResults = _extractTagsFromResults(_results);
+                });
+              },
             ),
-          ),
-          if (_activeFilters.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-              child: ActiveFilterChipsWidget(
-                activeFilters: _activeFilters,
-                onRemoveFilter: _removeFilter,
-                onClearAll: _clearAllFilters,
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: FilterChipsWidget(
+                categories: _userCategories,
+                categoryCounts: _categoryCounts,
+                selectedCategories: _selectedCategories,
+                onCategoryToggle: _onCategoryToggle,
               ),
             ),
-          Expanded(
-            // --- CHANGED: Use infinite scroll and ContentCardWidget for results ---
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _errorMessage != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-                      )
-                    : _results.isEmpty && _searchQuery.isNotEmpty
-                        ? _buildEmptyState() // <-- Reuse
-                        : _results.isEmpty
-                            ? _buildInitialState() // <-- Reuse
-                            : RefreshIndicator(
-                                onRefresh: () async => _onSearch(_searchQuery),
-                                color: AppTheme.lightTheme.colorScheme.primary,
-                                child: ListView.separated(
-                                  controller: _scrollController,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                  itemCount: _results.length + (_isLoadingMore && _hasNextPage ? 1 : 0),
-                                  separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                  itemBuilder: (context, index) {
-                                    if (index == _results.length) {
-                                      return const Center(child: CircularProgressIndicator());
-                                    }
-                                    final content = _results[index];
-                                    return ContentCardWidget(
-                                      content: content,
-                                      onTap: () => _onContentTap(content),
-                                      onShare: null,
-                                      onArchive: null,
-                                      onRecategorize: null,
-                                      onDelete: null,
-                                      onFavoriteChanged: null,
-                                    );
-                                  },
+            if (_activeFilters.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                child: ActiveFilterChipsWidget(
+                  activeFilters: _activeFilters,
+                  onRemoveFilter: _removeFilter,
+                  onClearAll: _clearAllFilters,
+                ),
+              ),
+            Expanded(
+              // --- CHANGED: Use infinite scroll and ContentCardWidget for results ---
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _errorMessage != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+                        )
+                      : _results.isEmpty && _searchQuery.isNotEmpty
+                          ? _buildEmptyState() // <-- Reuse
+                          : _results.isEmpty
+                              ? _buildInitialState() // <-- Reuse
+                              : RefreshIndicator(
+                                  onRefresh: () async => _onSearch(_searchQuery),
+                                  color: AppTheme.lightTheme.colorScheme.primary,
+                                  child: ListView.separated(
+                                    controller: _scrollController,
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                    itemCount: _results.length + (_isLoadingMore && _hasNextPage ? 1 : 0),
+                                    separatorBuilder: (context, index) => const SizedBox(height: 12),
+                                    itemBuilder: (context, index) {
+                                      if (index == _results.length) {
+                                        return const Center(child: CircularProgressIndicator());
+                                      }
+                                      final content = _results[index];
+                                      return ContentCardWidget(
+                                        content: content,
+                                        onTap: () => _onContentTap(content),
+                                        onShare: null,
+                                        onArchive: null,
+                                        onRecategorize: null,
+                                        onDelete: null,
+                                        onFavoriteChanged: null,
+                                      );
+                                    },
+                                  ),
                                 ),
-                              ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
       floatingActionButton: _results.isNotEmpty
           ? SortOptionsWidget(
@@ -559,65 +516,6 @@ class _SearchAndFilterState extends State<SearchAndFilter> with TickerProviderSt
               onSortChanged: _onSortChanged,
             )
           : null,
-      // --- ADDED: Bottom navigation bar ---
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppTheme.lightTheme.scaffoldBackgroundColor,
-            border: Border(
-              top: BorderSide(
-                color: AppTheme.getBorderColor(true),
-                width: 1,
-              ),
-            ),
-          ),
-          child: TabBar(
-            controller: _tabController,
-            onTap: _onTabChanged,
-            tabs: [
-              Tab(
-                icon: CustomIconWidget(
-                  iconName: 'home',
-                  color: _currentTabIndex == 0 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 24,
-                ),
-                text: 'Home',
-              ),
-              Tab(
-                icon: CustomIconWidget(
-                  iconName: 'favorite',
-                  color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 24,
-                ),
-                text: 'Favorites',
-              ),
-              Tab(
-                icon: CustomIconWidget(
-                  iconName: 'search',
-                  color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 24,
-                ),
-                text: 'Search',
-              ),
-              Tab(
-                icon: CustomIconWidget(
-                  iconName: 'person',
-                  color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 24,
-                ),
-                text: 'Profile',
-              ),
-            ],
-            labelColor: AppTheme.lightTheme.colorScheme.primary,
-            unselectedLabelColor: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-            indicatorColor: AppTheme.lightTheme.colorScheme.primary,
-            labelStyle: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            unselectedLabelStyle: AppTheme.lightTheme.textTheme.labelSmall,
-          ),
-        ),
-      ),
     );
   }
 }

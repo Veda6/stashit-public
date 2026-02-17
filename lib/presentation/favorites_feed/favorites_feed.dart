@@ -8,6 +8,7 @@ import 'package:sizer/sizer.dart';
 import 'package:saveitai/models/media_content.dart';
 import 'package:saveitai/services/api_service.dart';
 import '../../widgets/snackbar_helper.dart';
+import '../../widgets/common_header_widget.dart';
 
 import '../../core/app_export.dart';
 import '../../data/mock_data.dart';
@@ -44,7 +45,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 1);
+    _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
     _scrollController.addListener(_onScroll);
 
     _fetchFavorites(isRefresh: true);
@@ -133,14 +134,6 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
     _fetchFavorites(isRefresh: true);
   }
 
-  void _navigateToSearch() {
-    Navigator.pushNamed(context, AppRoutes.searchAndFilter);
-  }
-
-  void _navigateToNotifications() {
-    Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
-  }
-
   void _navigateToContentDetail(MediaContent content) {
     Navigator.pushNamed(context, AppRoutes.contentDetailView, arguments: content);
   }
@@ -227,7 +220,9 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            const CommonHeaderWidget(
+              title: 'Favorites',
+            ),
             _buildFilterChips(),
             Expanded(
               child: _buildContent(),
@@ -236,101 +231,6 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
         ),
       ),
       bottomNavigationBar: _buildBottomNavigation(),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: AppTheme.lightTheme.scaffoldBackgroundColor,
-        border: Border(
-          bottom: BorderSide(
-            color: AppTheme.getBorderColor(true),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(2.w),
-            decoration: BoxDecoration(
-              color: AppTheme.lightTheme.colorScheme.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: CustomIconWidget(
-              iconName: 'favorite', // <-- Changed icon for favorites
-              color: Colors.white,
-              size: 24,
-            ),
-          ),
-          SizedBox(width: 3.w),
-          Text(
-            'Favorites',
-            style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: _navigateToSearch,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(true),
-                  width: 1,
-                ),
-              ),
-              child: CustomIconWidget(
-                iconName: 'search',
-                color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 20,
-              ),
-            ),
-          ),
-          SizedBox(width: 2.w),
-          GestureDetector(
-            onTap: _navigateToNotifications,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(true),
-                  width: 1,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  CustomIconWidget(
-                    iconName: 'notifications',
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                    size: 20,
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      width: 2.w,
-                      height: 2.w,
-                      decoration: BoxDecoration(
-                        color: AppTheme.lightTheme.colorScheme.error,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -445,10 +345,6 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
               // Already on favorites
-            } else if (index == 2) {
-              Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
-            } else if (index == 3) {
-              Navigator.pushReplacementNamed(context, AppRoutes.profileAndSettings);
             }
           },
           tabs: [
@@ -469,22 +365,6 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
                 size: 24,
               ),
               text: 'Favorites',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'search',
-                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Search',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'person',
-                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Profile',
             ),
           ],
           labelColor: AppTheme.lightTheme.colorScheme.primary,

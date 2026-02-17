@@ -14,6 +14,7 @@ import './widgets/empty_state_widget.dart';
 import './widgets/filter_chips_widget.dart';
 import './widgets/skeleton_card_widget.dart';
 import '../../widgets/snackbar_helper.dart';
+import '../../widgets/common_header_widget.dart';
 
 class HomeFeed extends StatefulWidget {
   const HomeFeed({Key? key}) : super(key: key);
@@ -44,7 +45,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
     _scrollController.addListener(_onScroll);
 
     _fetchContent(isRefresh: true);
@@ -178,14 +179,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     Navigator.pushNamed(context, AppRoutes.shareExtensionInterface);
   }
 
-  void _navigateToSearch() {
-    Navigator.pushNamed(context, AppRoutes.searchAndFilter);
-  }
-
-  void _navigateToNotifications() {
-    Navigator.pushNamed(context, AppRoutes.smartNotificationsSettings);
-  }
-
   void _navigateToContentDetail(MediaContent content) {
     Navigator.pushNamed(context, AppRoutes.contentDetailView, arguments: content);
   }
@@ -272,7 +265,9 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            const CommonHeaderWidget(
+              title: 'Stash-It',
+            ),
             _buildFilterChips(),
             Expanded(
               child: _buildContent(),
@@ -282,101 +277,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       ),
       bottomNavigationBar: _buildBottomNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: AppTheme.lightTheme.scaffoldBackgroundColor,
-        border: Border(
-          bottom: BorderSide(
-            color: AppTheme.getBorderColor(true),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(2.w),
-            decoration: BoxDecoration(
-              color: AppTheme.lightTheme.colorScheme.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: CustomIconWidget(
-              iconName: 'bookmark',
-              color: Colors.white,
-              size: 24,
-            ),
-          ),
-          SizedBox(width: 3.w),
-          Text(
-            'Stash-It',
-            style: AppTheme.lightTheme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: _navigateToSearch,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(true),
-                  width: 1,
-                ),
-              ),
-              child: CustomIconWidget(
-                iconName: 'search',
-                color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 20,
-              ),
-            ),
-          ),
-          SizedBox(width: 2.w),
-          GestureDetector(
-            onTap: _navigateToNotifications,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppTheme.lightTheme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(true),
-                  width: 1,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  CustomIconWidget(
-                    iconName: 'notifications',
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                    size: 20,
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      width: 2.w,
-                      height: 2.w,
-                      decoration: BoxDecoration(
-                        color: AppTheme.lightTheme.colorScheme.error,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -487,12 +387,9 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             }
             setState(() => _currentTabIndex = index);
             if (index == 0) {
+              // Home - already on home
             } else if (index == 1) {
-              Navigator.pushReplacementNamed(context, AppRoutes.favorites); // <-- CHANGED: Route to favorites
-            } else if (index == 2) {
-              Navigator.pushReplacementNamed(context, AppRoutes.searchAndFilter);
-            } else if (index == 3) {
-              Navigator.pushReplacementNamed(context, AppRoutes.profileAndSettings);
+              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
             }
           },
           tabs: [
@@ -511,22 +408,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                 size: 24,
               ),
               text: 'Favorites',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'search',
-                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Search',
-            ),
-            Tab(
-              icon: CustomIconWidget(
-                iconName: 'person',
-                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-              text: 'Profile',
             ),
           ],
           labelColor: AppTheme.lightTheme.colorScheme.primary,

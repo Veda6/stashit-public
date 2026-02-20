@@ -1,5 +1,5 @@
-/// Content types matching the backend enum
-enum ContentType { FOOD, EVENTS, TRAVEL, RECIPE, OTHER }
+// Content types are defined in media_content.dart
+// Import ContentType from there if needed in this file
 
 enum NotificationType { NEW_CONTENT_SUCCESS, NEW_CONTENT_FAILURE, CONTENT_RECOMMENDATION, USER_ENGAGEMENT, SYSTEM_ALERT }
 

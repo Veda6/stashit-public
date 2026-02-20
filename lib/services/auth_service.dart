@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:saveitai/models/auth_response.dart';
 import 'package:saveitai/services/http_client.dart';
+import 'package:saveitai/services/ai_planner_storage.dart';
 import '../models/auth_provide.dart';
 import '../routes/app_routes.dart';
 import 'api_service.dart';
@@ -213,6 +214,8 @@ class AuthService with ChangeNotifier {
   Future<void> logout() async {
     await deleteTokens();
     await _googleSignIn.signOut();
+    // Clear AI Planner chat history on logout
+    await AIPlannerStorage.clearAll();
     notifyListeners(); // This was already correct.
   }
 }

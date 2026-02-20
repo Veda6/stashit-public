@@ -66,6 +66,9 @@ dependencies:
   flutter_map: ^6.1.0
   latlong2: ^0.9.0
 
+  # UUID generation
+  uuid: ^4.2.2
+
 dev_dependencies:
   flutter_test: # CRITICAL: Required for Flutter project testing - DO NOT REMOVE
     sdk: flutter   # CRITICAL: Required for Flutter project testing - DO NOT REMOVE

@@ -114,6 +114,26 @@ class ApiService {
     }
   }
 
+  /// Save an AI-suggested MediaContent directly via /content/create
+  Future<MediaContent> saveMediaContentDirect(MediaContent content) async {
+    final body = content.toJson();
+    // Remove fields that shouldn't be sent for creation
+    body.remove('id');
+    body.remove('createdBy');
+    body.remove('createdAt');
+
+    final response = await _apiClient.post(
+      '/content/create',
+      body: body,
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return MediaContent.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to save media content: ${response.body}');
+    }
+  }
+
   Future<List<MediaContent>> listMediaByCategory(String category, {int page = 0, int size = 10}) async {
     final response = await _apiClient.get('/content/category/$category?page=$page&size=$size', isAuthenticated: true);
     if (response.statusCode == 200) {
@@ -337,7 +357,7 @@ class ApiService {
     Map<String, dynamic>? preferences,
   }) async {
     final response = await _apiClient.post(
-      '/planner/chat',
+      '/v1/planner/chat',
       body: {
         'message': message,
         'conversationId': conversationId,
@@ -355,7 +375,7 @@ class ApiService {
   /// Get conversation history for the AI planner
   Future<List<Map<String, dynamic>>> getPlannerHistory(String conversationId) async {
     final response = await _apiClient.get(
-      '/planner/history/$conversationId',
+      '/v1/planner/history/$conversationId',
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
@@ -369,7 +389,7 @@ class ApiService {
   /// Save a generated plan
   Future<void> savePlan(Map<String, dynamic> plan) async {
     final response = await _apiClient.post(
-      '/planner/save-plan',
+      '/v1/planner/plans',
       body: plan,
       isAuthenticated: true,
     );
@@ -381,7 +401,7 @@ class ApiService {
   /// Get saved plans
   Future<List<Map<String, dynamic>>> getSavedPlans({int page = 0, int size = 20}) async {
     final response = await _apiClient.get(
-      '/planner/saved-plans?page=$page&size=$size',
+      '/v1/planner/plans?page=$page&limit=$size',
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
@@ -395,14 +415,32 @@ class ApiService {
   /// Start a new conversation
   Future<String> startNewConversation() async {
     final response = await _apiClient.post(
-      '/planner/conversation/new',
+      '/v1/planner/conversations/new',
       isAuthenticated: true,
     );
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return data['conversationId'] as String;
+      return data['id'] as String;
     } else {
       throw Exception('Failed to start new conversation: ${response.body}');
+    }
+  }
+
+  /// Get weather forecast for a location
+  Future<List<Map<String, dynamic>>> getWeatherForecast(
+    double latitude,
+    double longitude,
+    int days,
+  ) async {
+    final response = await _apiClient.get(
+      '/v1/weather/forecast?lat=$latitude&lng=$longitude&days=$days',
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      return data.cast<Map<String, dynamic>>();
+    } else {
+      throw Exception('Failed to get weather forecast: ${response.body}');
     }
   }
 }

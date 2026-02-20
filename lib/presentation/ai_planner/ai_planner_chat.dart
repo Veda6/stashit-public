@@ -1,17 +1,25 @@
 // lib/presentation/ai_planner/ai_planner_chat.dart
 
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_export.dart';
 import '../../services/api_service.dart';
+import '../../services/ai_planner_storage.dart';
+import '../../models/plan.dart';
 import './models/chat_message.dart';
 import './widgets/chat_message_bubble.dart';
 import './widgets/quick_action_chips.dart';
 import './widgets/plan_detail_sheet.dart';
+
+// Storage keys for persistence - using same keys as AIPlannerStorage
+const String _kMessagesKey = 'ai_planner_messages';
+const String _kConversationIdKey = 'ai_planner_conversation_id';
 
 class AIPlannerChat extends StatefulWidget {
   const AIPlannerChat({Key? key}) : super(key: key);
@@ -20,7 +28,7 @@ class AIPlannerChat extends StatefulWidget {
   State<AIPlannerChat> createState() => _AIPlannerChatState();
 }
 
-class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateMixin {
+class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateMixin, WidgetsBindingObserver {
   final ApiService _apiService = ApiService();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -39,6 +47,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _tabController = TabController(length: 4, vsync: this, initialIndex: 3);
     _initializeChat();
     _getCurrentLocation();
@@ -46,6 +55,9 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Save messages before disposing
+    _saveMessagesSync();
     _messageController.dispose();
     _scrollController.dispose();
     _focusNode.dispose();
@@ -53,20 +65,103 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _initializeChat() async {
-    // Generate a local conversation ID for now
-    // The backend can create a proper one when first message is sent
-    _conversationId = const Uuid().v4();
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Save messages when app goes to background or is paused
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.detached) {
+      _saveMessagesSync();
+    }
+  }
 
-    // Add welcome message
-    setState(() {
-      _messages.add(ChatMessage(
-        id: const Uuid().v4(),
-        content:
-            "Hi! I'm your personal trip planner. 🌟\n\nI've analyzed your saved places and I'm ready to help you plan something amazing!\n\nWhat would you like to do?",
-        type: MessageType.assistant,
-      ));
-    });
+  /// Synchronous save for dispose - uses a fire-and-forget approach
+  void _saveMessagesSync() {
+    if (_messages.isNotEmpty) {
+      _saveMessages();
+    }
+  }
+
+  Future<void> _initializeChat() async {
+    // Try to load saved messages first
+    final hasMessages = await _loadMessages();
+
+    if (!hasMessages) {
+      // No saved messages, start fresh with welcome message
+      _conversationId = const Uuid().v4();
+      await _saveConversationId();
+
+      setState(() {
+        _messages.add(ChatMessage(
+          id: const Uuid().v4(),
+          content:
+              "Hi! I'm Sevy, your personal planner. 🌟\n\nI've analyzed your saved content and I'm ready to help you plan something amazing!\n\nWhat would you like to do?",
+          type: MessageType.assistant,
+        ));
+      });
+      await _saveMessages();
+    }
+  }
+
+  /// Load messages from SharedPreferences
+  Future<bool> _loadMessages() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final messagesJson = prefs.getString(_kMessagesKey);
+      final savedConversationId = prefs.getString(_kConversationIdKey);
+
+      if (messagesJson != null && messagesJson.isNotEmpty) {
+        final loadedMessages = ChatMessage.deserializeMessages(messagesJson);
+        if (loadedMessages.isNotEmpty) {
+          // Debug: Log loaded messages with plan info
+          for (final msg in loadedMessages) {
+            if (msg.plan != null) {
+              print('Loaded message with plan: ${msg.plan!.title}, blocks: ${msg.plan!.blocks.length}');
+            }
+          }
+          setState(() {
+            _messages = loadedMessages;
+            _conversationId = savedConversationId ?? const Uuid().v4();
+          });
+          // Scroll to bottom after loading
+          WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+          return true;
+        }
+      }
+    } catch (e) {
+      print('Error loading messages: $e');
+    }
+    return false;
+  }
+
+  /// Save messages to SharedPreferences
+  Future<void> _saveMessages() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final messagesJson = ChatMessage.serializeMessages(_messages);
+      await prefs.setString(_kMessagesKey, messagesJson);
+      // Also save conversation ID
+      if (_conversationId != null) {
+        await prefs.setString(_kConversationIdKey, _conversationId!);
+      }
+    } catch (e) {
+      print('Error saving messages: $e');
+    }
+  }
+
+  /// Save conversation ID
+  Future<void> _saveConversationId() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_conversationId != null) {
+        await prefs.setString(_kConversationIdKey, _conversationId!);
+      }
+    } catch (e) {
+      print('Error saving conversation ID: $e');
+    }
+  }
+
+  /// Clear all saved messages (called on new chat or logout)
+  Future<void> _clearSavedMessages() async {
+    await AIPlannerStorage.clearAll();
   }
 
   Future<void> _getCurrentLocation() async {
@@ -113,6 +208,9 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
       _isLoading = true;
     });
 
+    // Save after adding user message
+    await _saveMessages();
+
     _messageController.clear();
     _scrollToBottom();
 
@@ -137,8 +235,11 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
         _isLoading = false;
       });
 
+      // Save after adding assistant response
+      await _saveMessages();
+
       _scrollToBottom();
-    } catch (e) {
+    } catch (e, stackTrace) {
       setState(() {
         _isLoading = false;
         // Add error message
@@ -149,19 +250,211 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
           status: MessageStatus.error,
         ));
       });
-      print('Error sending message: $e');
+      // Save error message too
+      await _saveMessages();
+      print('❌ Error sending message: $e');
+      print('Stack trace: $stackTrace');
     }
   }
 
   ChatMessage _parseAIResponse(Map<String, dynamic> response) {
     final messageId = const Uuid().v4();
-    final content = response['message'] as String? ?? '';
 
-    // Check if response contains a plan
-    TripPlan? plan;
-    if (response['plan'] != null) {
-      plan = TripPlan.fromJson(response['plan'] as Map<String, dynamic>);
+    print('=== PARSE AI RESPONSE DEBUG ===');
+    print('Response keys: ${response.keys.toList()}');
+
+    // Extract the message safely - handle different types
+    String content = '';
+    final rawMessage = response['message'] ?? response['text'] ?? response['content'];
+    if (rawMessage is String) {
+      content = rawMessage;
+    } else if (rawMessage != null) {
+      content = rawMessage.toString();
     }
+    print('Extracted content (${content.length} chars): ${content.substring(0, content.length > 100 ? 100 : content.length)}...');
+
+    Plan? plan;
+
+    // First check if response already has a properly parsed plan object
+    if (response['plan'] != null) {
+      try {
+        final rawPlan = response['plan'];
+        if (rawPlan is Map<String, dynamic>) {
+          plan = Plan.fromJson(rawPlan);
+          print('✅ Parsed plan from response["plan"] (Map<String,dynamic>): ${plan.title}, blocks: ${plan.blocks.length}');
+        } else if (rawPlan is Map) {
+          plan = Plan.fromJson(Map<String, dynamic>.from(rawPlan));
+          print('✅ Parsed plan from response["plan"] (Map cast): ${plan.title}, blocks: ${plan.blocks.length}');
+        } else if (rawPlan is String) {
+          // Backend might send plan as a JSON string
+          try {
+            final parsedPlan = jsonDecode(rawPlan);
+            if (parsedPlan is Map<String, dynamic>) {
+              plan = Plan.fromJson(parsedPlan);
+            } else if (parsedPlan is Map) {
+              plan = Plan.fromJson(Map<String, dynamic>.from(parsedPlan));
+            }
+            if (plan != null) {
+              print('✅ Parsed plan from response["plan"] (JSON String): ${plan.title}, blocks: ${plan.blocks.length}');
+            }
+          } catch (e2) {
+            print('❌ Error parsing plan string: $e2');
+          }
+        } else {
+          print('⚠️ response["plan"] is type: ${rawPlan.runtimeType}, not a Map or String');
+        }
+      } catch (e) {
+        print('❌ Error parsing plan from response["plan"]: $e');
+      }
+    } else {
+      print('⚠️ response["plan"] is null');
+    }
+
+    // Additional fallback: if plan is still null and content is raw JSON starting with {
+    if (plan == null && content.trim().startsWith('{') && content.contains('"plan"')) {
+      try {
+        final rawJson = jsonDecode(content.trim()) as Map<String, dynamic>;
+        if (rawJson['plan'] != null) {
+          final planJson = rawJson['plan'];
+          if (planJson is Map<String, dynamic>) {
+            plan = Plan.fromJson(planJson);
+          } else if (planJson is Map) {
+            plan = Plan.fromJson(Map<String, dynamic>.from(planJson));
+          }
+          if (plan != null) {
+            print('✅ Parsed plan from raw JSON content: ${plan.title}, blocks: ${plan.blocks.length}');
+            content = rawJson['message']?.toString() ?? "I've created a plan for you! 🎉";
+          }
+        }
+      } catch (e) {
+        print('❌ Error parsing raw JSON content: $e');
+      }
+    }
+
+    // Check if content contains embedded JSON (common with Gemini responses)
+    // Patterns to detect:
+    // 1. ```json followed by JSON
+    // 2. ``` followed by json on next line
+    // 3. Raw JSON with "message" and "plan" keys
+    final hasJsonCodeBlock =
+        content.contains('```json') || content.contains('```\njson') || content.contains('`json') || RegExp(r'```\s*\n?\s*\{').hasMatch(content);
+    final hasEmbeddedJson = content.contains('"plan"') && content.contains('"message"');
+
+    if (hasJsonCodeBlock || hasEmbeddedJson) {
+      try {
+        String textBeforeJson = '';
+        String jsonStr = content;
+
+        // Find where JSON starts - look for ``` or direct { after "message" key
+        int jsonStartIndex = -1;
+
+        // Try different patterns
+        if (content.contains('```json')) {
+          jsonStartIndex = content.indexOf('```json');
+        } else if (content.contains('```\njson')) {
+          jsonStartIndex = content.indexOf('```\njson');
+        } else if (content.contains('`json')) {
+          jsonStartIndex = content.indexOf('`json');
+        } else {
+          // Look for ``` followed by { (possibly with whitespace)
+          final match = RegExp(r'```\s*\n?\s*\{').firstMatch(content);
+          if (match != null) {
+            jsonStartIndex = match.start;
+          }
+        }
+
+        if (jsonStartIndex > 0) {
+          textBeforeJson = content.substring(0, jsonStartIndex).trim();
+          jsonStr = content.substring(jsonStartIndex);
+        }
+
+        // Clean up JSON string - remove all markdown code block markers
+        jsonStr = jsonStr.replaceAll('```json', '').replaceAll('`json', '').replaceAll('```', '').trim();
+
+        // Find the outermost JSON object
+        int braceCount = 0;
+        int jsonStart = -1;
+        int jsonEnd = -1;
+
+        for (int i = 0; i < jsonStr.length; i++) {
+          if (jsonStr[i] == '{') {
+            if (jsonStart == -1) jsonStart = i;
+            braceCount++;
+          } else if (jsonStr[i] == '}') {
+            braceCount--;
+            if (braceCount == 0 && jsonStart != -1) {
+              jsonEnd = i + 1;
+              break;
+            }
+          }
+        }
+
+        if (jsonStart != -1 && jsonEnd != -1) {
+          jsonStr = jsonStr.substring(jsonStart, jsonEnd);
+
+          // Parse the JSON
+          final parsedJson = jsonDecode(jsonStr) as Map<String, dynamic>;
+
+          // Extract message from parsed JSON
+          if (parsedJson['message'] != null) {
+            // Use the message from inside JSON, or text before if more descriptive
+            final jsonMessage = parsedJson['message'] as String;
+            if (textBeforeJson.isNotEmpty && textBeforeJson.length > 20) {
+              content = textBeforeJson;
+            } else {
+              content = jsonMessage;
+            }
+          } else if (textBeforeJson.isNotEmpty) {
+            content = textBeforeJson;
+          } else {
+            content = "I've created a plan for you! 🎉";
+          }
+
+          // Extract plan from parsed JSON if not already parsed
+          if (plan == null && parsedJson['plan'] != null) {
+            try {
+              final planJson = parsedJson['plan'];
+              if (planJson is Map<String, dynamic>) {
+                plan = Plan.fromJson(planJson);
+              } else if (planJson is Map) {
+                plan = Plan.fromJson(Map<String, dynamic>.from(planJson));
+              }
+              if (plan != null) {
+                print('✅ Parsed plan from embedded JSON: ${plan.title}, blocks: ${plan.blocks.length}');
+              }
+            } catch (e) {
+              print('❌ Error parsing plan from embedded JSON: $e');
+            }
+          }
+        }
+      } catch (e) {
+        print('Error parsing embedded JSON: $e');
+        // If parsing fails, try to at least show text before JSON
+        if (content.contains('```')) {
+          final parts = content.split('```');
+          if (parts.isNotEmpty && parts[0].trim().isNotEmpty) {
+            content = parts[0].trim();
+          } else {
+            content = "I've prepared something for you! ✨";
+          }
+        }
+      }
+    }
+
+    // Final fallback - if content still contains raw JSON markers
+    if (content.contains('"plan":') || content.contains('"message":') || content.contains('```') || content.trim().startsWith('{')) {
+      content = plan != null ? "Here's your plan! Tap below to see all the details. 🎉" : "I've got some suggestions for you! ✨";
+    }
+
+    // If content is empty but we have a plan, create a friendly message
+    if (content.trim().isEmpty && plan != null) {
+      content = "I've created a plan for you! Tap below to see the details. 🎉";
+    }
+
+    print('=== FINAL PARSE RESULT ===');
+    print('Content: ${content.substring(0, content.length > 80 ? 80 : content.length)}');
+    print('Plan: ${plan != null ? "✅ ${plan.title} (${plan.blocks.length} blocks)" : "❌ null"}');
+    print('==========================');
 
     return ChatMessage(
       id: messageId,
@@ -172,7 +465,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     );
   }
 
-  void _onQuickActionTap(QuickAction action) {
+  void _onQuickActionTap(ChatQuickAction action) {
     HapticFeedback.lightImpact();
     _sendMessage(action.prompt, additionalPreferences: action.defaultPreferences);
   }
@@ -189,7 +482,24 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     });
   }
 
-  void _showPlanDetails(TripPlan plan) {
+  void _showPlanDetails(Plan plan) {
+    print('=== PLAN DETAILS DEBUG ===');
+    print('Plan title: ${plan.title}');
+    print('Plan type: ${plan.planType}');
+    print('Plan description: ${plan.description}');
+    print('Total blocks: ${plan.blocks.length}');
+    print('Activity blocks: ${plan.activityBlocks.length}');
+    print('Unique dates: ${plan.uniqueDates}');
+
+    for (int i = 0; i < plan.blocks.length; i++) {
+      final block = plan.blocks[i];
+      print('Block $i: type=${block.blockType}, seq=${block.sequence}, instruction=${block.instruction}');
+      print('  - mediaContentId: ${block.mediaContentId}');
+      print('  - mediaContent: ${block.mediaContent != null ? "EXISTS (${block.mediaContent!.title})" : "NULL"}');
+      print('  - timeSlot: ${block.timeSlot?.startTime}');
+    }
+    print('=========================');
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -201,27 +511,25 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
           _navigateToMapWithPlan(plan);
         },
         onSavePlan: () => _savePlan(plan),
-        onActivityTap: (activity) {
-          // Navigate to content detail if it's from saved content
-          if (activity.savedContentId != null) {
-            Navigator.pop(context);
-            Navigator.pushNamed(
-              context,
-              AppRoutes.contentDetailView,
-              arguments: {'id': activity.savedContentId},
-            );
-          }
+        onMediaContentTap: (mediaContent) {
+          // Navigate to content detail - the sheet will close itself
+          // Just push the new route, don't pop here (sheet already pops itself)
+          Navigator.pushNamed(
+            context,
+            AppRoutes.contentDetailView,
+            arguments: mediaContent,
+          );
         },
       ),
     );
   }
 
-  void _navigateToMapWithPlan(TripPlan plan) {
+  void _navigateToMapWithPlan(Plan plan) {
     // TODO: Navigate to explore map with plan route highlighted
     Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
   }
 
-  Future<void> _savePlan(TripPlan plan) async {
+  Future<void> _savePlan(Plan plan) async {
     try {
       await _apiService.savePlan(plan.toJson());
       if (mounted) {
@@ -256,13 +564,25 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             child: Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
+              // Clear saved messages
+              await _clearSavedMessages();
               setState(() {
                 _messages.clear();
                 _conversationId = const Uuid().v4();
               });
-              _initializeChat();
+              // Reinitialize with welcome message
+              setState(() {
+                _messages.add(ChatMessage(
+                  id: const Uuid().v4(),
+                  content:
+                      "Hi! I'm Sevy, your personal planner. 🌟\n\nI've analyzed your saved content and I'm ready to help you plan something amazing!\n\nWhat would you like to do?",
+                  type: MessageType.assistant,
+                ));
+              });
+              await _saveMessages();
+              await _saveConversationId();
             },
             child: Text('Start New'),
           ),
@@ -309,30 +629,48 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
       child: Row(
         children: [
           // Logo
-          Image.asset(
-            'assets/icons/1024.png',
+          Container(
             width: 36,
             height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/icons/logo.png',
+                width: 36,
+                height: 36,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppTheme.lightTheme.colorScheme.primary,
+                          AppTheme.lightTheme.colorScheme.secondary,
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                  );
+                },
+              ),
+            ),
           ),
           SizedBox(width: 2.w),
           // Title
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'AI Planner',
-                  style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  'Your personal trip assistant',
-                  style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+            child: Text(
+              'Sevy AI Planner',
+              style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ),
           // New conversation button
@@ -426,21 +764,34 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.lightTheme.colorScheme.primary,
-                  AppTheme.lightTheme.colorScheme.secondary,
-                ],
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+            width: 40,
+            height: 40,
+            child: Image.asset(
+              'assets/icons/logo.png',
+              width: 40,
+              height: 40,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.lightTheme.colorScheme.primary,
+                        AppTheme.lightTheme.colorScheme.secondary,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                );
+              },
             ),
           ),
           SizedBox(width: 2.w),
@@ -449,39 +800,31 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             decoration: BoxDecoration(
               color: AppTheme.lightTheme.colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildDot(0),
-                SizedBox(width: 1.w),
-                _buildDot(1),
-                SizedBox(width: 1.w),
-                _buildDot(2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _AnimatedThinkingDots(),
+                  ],
+                ),
+                SizedBox(height: 0.5.h),
+                _AnimatedThinkingText(),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildDot(int index) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: AppTheme.lightTheme.colorScheme.primary.withValues(
-              alpha: 0.3 + (0.7 * ((value + index * 0.3) % 1)),
-            ),
-            shape: BoxShape.circle,
-          ),
-        );
-      },
     );
   }
 
@@ -564,8 +907,10 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
         ),
         child: TabBar(
           controller: _tabController,
-          onTap: (index) {
+          onTap: (index) async {
             setState(() => _currentTabIndex = index);
+            // Save messages before navigating away
+            await _saveMessages();
             if (index == 0) {
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
@@ -617,6 +962,145 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             fontWeight: FontWeight.w600,
           ),
           unselectedLabelStyle: AppTheme.lightTheme.textTheme.labelSmall,
+        ),
+      ),
+    );
+  }
+}
+
+/// Animated bouncing dots for the thinking indicator
+class _AnimatedThinkingDots extends StatefulWidget {
+  @override
+  State<_AnimatedThinkingDots> createState() => _AnimatedThinkingDotsState();
+}
+
+class _AnimatedThinkingDotsState extends State<_AnimatedThinkingDots> with TickerProviderStateMixin {
+  late List<AnimationController> _controllers;
+  late List<Animation<double>> _animations;
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers = List.generate(
+      3,
+      (index) => AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 400),
+      ),
+    );
+
+    _animations = _controllers.map((controller) {
+      return Tween<double>(begin: 0, end: -8).animate(
+        CurvedAnimation(parent: controller, curve: Curves.easeInOut),
+      );
+    }).toList();
+
+    // Start animations with staggered delays
+    for (int i = 0; i < _controllers.length; i++) {
+      Future.delayed(Duration(milliseconds: i * 150), () {
+        if (mounted) {
+          _controllers[i].repeat(reverse: true);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (index) {
+        return AnimatedBuilder(
+          animation: _animations[index],
+          builder: (context, child) {
+            return Container(
+              margin: EdgeInsets.symmetric(horizontal: 2),
+              child: Transform.translate(
+                offset: Offset(0, _animations[index].value),
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.lightTheme.colorScheme.primary,
+                        AppTheme.lightTheme.colorScheme.secondary,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+}
+
+/// Animated text that cycles through fun thinking messages
+class _AnimatedThinkingText extends StatefulWidget {
+  @override
+  State<_AnimatedThinkingText> createState() => _AnimatedThinkingTextState();
+}
+
+class _AnimatedThinkingTextState extends State<_AnimatedThinkingText> {
+  final List<String> _thinkingMessages = [
+    "Thinking... 🤔",
+    "Checking your saved places... 📍",
+    "Finding the best options... ✨",
+    "Almost there... 🚀",
+    "Creating something amazing... 🎨",
+    "Analyzing preferences... 🔍",
+  ];
+
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTextCycle();
+  }
+
+  void _startTextCycle() {
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (mounted) {
+        setState(() {
+          _currentIndex = (_currentIndex + 1) % _thinkingMessages.length;
+        });
+        _startTextCycle();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: Text(
+        _thinkingMessages[_currentIndex],
+        key: ValueKey<int>(_currentIndex),
+        style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+          color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+          fontStyle: FontStyle.italic,
         ),
       ),
     );

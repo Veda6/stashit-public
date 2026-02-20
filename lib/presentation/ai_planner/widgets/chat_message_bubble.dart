@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../models/plan.dart';
 import '../models/chat_message.dart';
 
 class ChatMessageBubble extends StatelessWidget {
@@ -29,7 +30,7 @@ class ChatMessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
-            _buildAvatar(),
+            _buildChatbotBubble(),
             SizedBox(width: 2.w),
           ],
           Flexible(
@@ -116,32 +117,42 @@ class ChatMessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar() {
+  Widget _buildChatbotBubble() {
     return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.lightTheme.colorScheme.primary,
-            AppTheme.lightTheme.colorScheme.secondary,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Icon(
-          Icons.auto_awesome,
-          color: Colors.white,
-          size: 20,
-        ),
+      width: 40,
+      height: 40,
+      child: Image.asset(
+        'assets/icons/logo.png',
+        width: 40,
+        height: 40,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.lightTheme.colorScheme.primary,
+                  AppTheme.lightTheme.colorScheme.secondary,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.auto_awesome,
+              color: Colors.white,
+              size: 20,
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildPlanPreview(BuildContext context, TripPlan plan) {
+  Widget _buildPlanPreview(BuildContext context, Plan plan) {
     return GestureDetector(
       onTap: onPlanTap,
       child: Container(
@@ -188,7 +199,7 @@ class ChatMessageBubble extends StatelessWidget {
             ),
             SizedBox(height: 1.h),
             Text(
-              plan.description,
+              plan.description ?? '',
               style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
               ),
@@ -202,17 +213,22 @@ class ChatMessageBubble extends StatelessWidget {
               runSpacing: 1.h,
               children: [
                 _buildInfoChip(
-                  '${plan.days.length} ${plan.days.length == 1 ? 'day' : 'days'}',
+                  '${plan.numberOfDays} ${plan.numberOfDays == 1 ? 'day' : 'days'}',
                   Icons.calendar_today,
                 ),
-                if (plan.totalDistance != null)
+                if (plan.activityBlocks.isNotEmpty)
                   _buildInfoChip(
-                    '${plan.totalDistance!.toStringAsFixed(1)} km',
-                    Icons.route,
+                    '${plan.activityBlocks.length} ${plan.activityBlocks.length == 1 ? 'stop' : 'stops'}',
+                    Icons.location_on_outlined,
                   ),
-                if (plan.weatherSummary != null)
+                if (plan.context?.budget != null && plan.context!.budget!.formatted.isNotEmpty)
                   _buildInfoChip(
-                    plan.weatherSummary!,
+                    plan.context!.budget!.formatted,
+                    Icons.attach_money,
+                  ),
+                if (plan.context?.weather != null)
+                  _buildInfoChip(
+                    plan.context!.weather!.displayText,
                     Icons.wb_sunny_outlined,
                   ),
               ],

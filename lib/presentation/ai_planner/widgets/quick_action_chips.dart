@@ -7,8 +7,8 @@ import '../../../core/app_export.dart';
 import '../models/chat_message.dart';
 
 class QuickActionChips extends StatelessWidget {
-  final List<QuickAction> actions;
-  final Function(QuickAction) onActionTap;
+  final List<ChatQuickAction> actions;
+  final Function(ChatQuickAction) onActionTap;
 
   const QuickActionChips({
     Key? key,
@@ -40,7 +40,7 @@ class QuickActionChips extends StatelessWidget {
     );
   }
 
-  Widget _buildActionChip(BuildContext context, QuickAction action) {
+  Widget _buildActionChip(BuildContext context, ChatQuickAction action) {
     return GestureDetector(
       onTap: () => onActionTap(action),
       child: Container(

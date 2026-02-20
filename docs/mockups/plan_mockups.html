@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0, user-scalable=no">
+    <title>SaveItAI - Plan Mockups</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .mockup-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            position: relative;
+            border: 12px solid #1a1a1a;
+        }
+
+        .phone-screen {
+            height: 100%;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .phone-screen::-webkit-scrollbar {
+            width: 0;
+        }
+
+        /* Header */
+        .plan-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px 20px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .plan-header.daytrip { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .plan-header.dinner { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); }
+        .plan-header.workout { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .plan-header.weekend { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .plan-header.recipe { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .plan-header.event { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .plan-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 12px;
+        }
+
+        .plan-title-section {
+            flex: 1;
+        }
+
+        .plan-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .plan-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Context chips */
+        .context-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .context-chip {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Day tabs */
+        .day-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 140px;
+            z-index: 9;
+        }
+
+        .day-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+        }
+
+        .day-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        /* Items section */
+        .items-section {
+            background: white;
+            margin: 12px;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .items-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .items-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .items-count {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin-right: 12px;
+        }
+
+        .item-checkbox.checked {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .item-qty {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Blocks */
+        .blocks-container {
+            padding: 12px;
+        }
+
+        .time-section {
+            margin-bottom: 8px;
+        }
+
+        .time-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 4px;
+        }
+
+        /* Instruction block */
+        .block-instruction {
+            background: #f0f0f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .block-icon {
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .block-time {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .block-text {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Activity block */
+        .block-activity {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .activity-image {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(45deg, #eee, #ddd);
+            position: relative;
+        }
+
+        .activity-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .favorite-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #ff4757;
+            font-size: 18px;
+        }
+
+        .activity-content {
+            padding: 14px 16px;
+        }
+
+        .activity-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .category-chip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .category-chip.food { background: rgba(255, 71, 87, 0.1); color: #ff4757; }
+        .category-chip.travel { background: rgba(30, 144, 255, 0.1); color: #1e90ff; }
+        .category-chip.event { background: rgba(156, 39, 176, 0.1); color: #9c27b0; }
+        .category-chip.recipe { background: rgba(255, 152, 0, 0.1); color: #ff9800; }
+        .category-chip.fitness { background: rgba(76, 175, 80, 0.1); color: #4caf50; }
+
+        .activity-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .activity-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .activity-location {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .plan-props {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .plan-prop {
+            background: #f5f5f5;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .activity-actions {
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+            margin: 0 -16px -14px;
+            padding: 0 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 8px;
+            font-size: 10px;
+            color: #667eea;
+            gap: 4px;
+        }
+
+        .action-btn span:first-child {
+            font-size: 18px;
+        }
+
+        /* Transition block */
+        .block-transition {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            margin-bottom: 8px;
+        }
+
+        .transition-line {
+            width: 2px;
+            height: 40px;
+            background: #e0e0e0;
+            margin-right: 16px;
+        }
+
+        .transition-content {
+            background: #f8f8f8;
+            padding: 10px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transition-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Note block */
+        .block-note {
+            background: #fff9e6;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            border-left: 4px solid #ffc107;
+        }
+
+        .note-text {
+            font-size: 13px;
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        /* Travel indicator */
+        .travel-indicator {
+            display: flex;
+            align-items: center;
+            padding: 4px 12px 4px 20px;
+            margin-bottom: 4px;
+        }
+
+        .travel-line {
+            width: 2px;
+            height: 24px;
+            background: #e0e0e0;
+            margin-right: 12px;
+        }
+
+        .travel-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Bottom actions */
+        .bottom-actions {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Section title */
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 16px 4px 8px;
+        }
+
+        /* Mockup label */
+        .mockup-label {
+            text-align: center;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Exercise details */
+        .exercise-list {
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 8px;
+        }
+
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+
+        .exercise-name {
+            color: #333;
+        }
+
+        .exercise-reps {
+            color: #666;
+        }
+
+        /* Steps list */
+        .steps-list {
+            margin-top: 8px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 6px 0;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .step-number {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center; margin-bottom: 30px; color: #333;">SaveItAI - Plan Type Mockups</h1>
+
+    <div class="mockup-container">
+
+        <!-- DAY TRIP MOCKUP -->
+        <div>
+            <div class="mockup-label">🚗 Day Trip Plan</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header daytrip">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">🍷</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Wine Country Day Trip</div>
+                                <div class="plan-subtitle">Feb 21, 2026 • Napa Valley</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">📅 1 Day</div>
+                            <div class="context-chip">📍 4 Stops</div>
+                            <div class="context-chip">☀️ Sunny, 72°F</div>
+                            <div class="context-chip">💰 $150-250</div>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Instruction -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🚗</span>
+                            <span class="block-time">8:00 AM</span>
+                            <span class="block-text">Start your wine country adventure</span>
+                        </div>
+
+                        <!-- Travel indicator -->
+                        <div class="travel-indicator">
+                            <div class="travel-line"></div>
+                            <div class="travel-info">
+                                <span>🚗</span>
+                                <span>1 hr 15 min • 85.5 km</span>
+                            </div>
+                        </div>
+
+                        <!-- Activity 1 -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #8B4513, #D2691E);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">10:00 AM</span>
+                                    <span class="category-chip travel">✈️ Travel</span>
+                                </div>
+                                <div class="activity-title">Domaine Carneros</div>
+                                <div class="activity-desc">Beautiful château with sparkling wines and vineyard views</div>
+                                <div class="activity-location">📍 Napa, CA</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 1.5 hrs</span>
+                                    <span class="plan-prop">📅 10:00 AM Reservation</span>
+                                    <span class="plan-prop">📝 Try the Brut Rosé</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>🔗</span><span>Open</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Travel -->
+                        <div class="travel-indicator">
+                            <div class="travel-line"></div>
+                            <div class="travel-info">
+                                <span>🚗</span>
+                                <span>20 min • 12.3 km</span>
+                            </div>
+                        </div>
+
+                        <!-- Activity 2 -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #ff6b6b, #ffa502);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">12:30 PM</span>
+                                    <span class="category-chip food">🍽️ Food</span>
+                                </div>
+                                <div class="activity-title">Bistro Don Giovanni</div>
+                                <div class="activity-desc">Italian cuisine with wood-fired pizzas and vineyard views</div>
+                                <div class="activity-location">📍 Napa, CA</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 1.5 hrs</span>
+                                    <span class="plan-prop">📅 12:30 PM Reservation</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>📞</span><span>Call</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Note -->
+                        <div class="block-note">
+                            <span class="block-icon">💡</span>
+                            <span class="note-text">Pace yourself with wine tasting - you're driving! Consider a designated driver or wine tour service.</span>
+                        </div>
+
+                        <!-- Transition -->
+                        <div class="block-transition">
+                            <div class="transition-line"></div>
+                            <div class="transition-content">
+                                <span>🚗</span>
+                                <span class="transition-text">Head back via scenic Route 29 • 1 hr 30 min</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">🗺️ View Map</button>
+                        <button class="btn btn-primary">💾 Save Plan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DINNER NIGHT MOCKUP -->
+        <div>
+            <div class="mockup-label">🍽️ Dinner Night Plan</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header dinner">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">💑</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Romantic Dinner Night</div>
+                                <div class="plan-subtitle">Feb 21, 2026 • San Francisco</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">🌙 Evening</div>
+                            <div class="context-chip">📍 3 Stops</div>
+                            <div class="context-chip">🌤️ Clear, 58°F</div>
+                            <div class="context-chip">💰 $200-350</div>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Instruction -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🍸</span>
+                            <span class="block-time">6:00 PM</span>
+                            <span class="block-text">Start with pre-dinner cocktails</span>
+                        </div>
+
+                        <!-- Activity 1 - Cocktail Bar -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #2c3e50, #4a69bd);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">6:00 PM</span>
+                                    <span class="category-chip food">🍸 Bar</span>
+                                </div>
+                                <div class="activity-title">Trick Dog</div>
+                                <div class="activity-desc">Award-winning cocktail bar with creative drinks</div>
+                                <div class="activity-location">📍 San Francisco</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 1 hr</span>
+                                    <span class="plan-prop">📝 Try seasonal cocktails</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>🔗</span><span>Open</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Travel -->
+                        <div class="travel-indicator">
+                            <div class="travel-line"></div>
+                            <div class="travel-info">
+                                <span>🚶</span>
+                                <span>5 min walk</span>
+                            </div>
+                        </div>
+
+                        <!-- Activity 2 - Restaurant -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #e17055, #fdcb6e);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">7:30 PM</span>
+                                    <span class="category-chip food">🍽️ Fine Dining</span>
+                                </div>
+                                <div class="activity-title">Foreign Cinema</div>
+                                <div class="activity-desc">California-Mediterranean cuisine with outdoor movies</div>
+                                <div class="activity-location">📍 San Francisco</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 2 hrs</span>
+                                    <span class="plan-prop">📅 7:30 PM Reservation</span>
+                                    <span class="plan-prop">📝 Request patio seating</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>📞</span><span>Call</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Note -->
+                        <div class="block-note">
+                            <span class="block-icon">🎬</span>
+                            <span class="note-text">They project classic films on the patio - a perfect romantic touch!</span>
+                        </div>
+
+                        <!-- Activity 3 - Dessert -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #e84393, #fd79a8);"></div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">9:45 PM</span>
+                                    <span class="category-chip food">🧁 Dessert</span>
+                                </div>
+                                <div class="activity-title">Tartine Manufactory</div>
+                                <div class="activity-desc">Artisanal bakery with amazing pastries</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 45 min</span>
+                                    <span class="plan-prop">📝 Try the fruit tart</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>🔗</span><span>Open</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">🗺️ View Map</button>
+                        <button class="btn btn-primary">💾 Save Plan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKOUT MOCKUP -->
+        <div>
+            <div class="mockup-label">🏋️ Workout Routine</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header workout">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">💪</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Morning Strength & Cardio</div>
+                                <div class="plan-subtitle">60 min • Intermediate</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">⏱️ 60 min</div>
+                            <div class="context-chip">🔥 400 cal</div>
+                            <div class="context-chip">💪 Full Body</div>
+                            <div class="context-chip">🏠 Home</div>
+                        </div>
+                    </div>
+
+                    <!-- Equipment List -->
+                    <div class="items-section">
+                        <div class="items-header">
+                            <span class="items-title">🎒 Equipment Needed</span>
+                            <span class="items-count">0/4</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Dumbbells (15-20 lbs)</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Yoga mat</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Water bottle</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Resistance bands</span>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Warm-up -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🔥</span>
+                            <span class="block-time">7:00 AM</span>
+                            <span class="block-text">5-min warm-up: jumping jacks, arm circles</span>
+                        </div>
+
+                        <!-- HIIT -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #00b894, #00cec9);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">7:05 AM</span>
+                                    <span class="category-chip fitness">🏃 HIIT</span>
+                                </div>
+                                <div class="activity-title">HIIT Cardio Blast</div>
+                                <div class="activity-desc">20-minute high-intensity interval training</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 20 min</span>
+                                    <span class="plan-prop">🔄 4 sets</span>
+                                    <span class="plan-prop">😓 30s rest</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>▶️</span><span>Play Video</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rest note -->
+                        <div class="block-note">
+                            <span class="block-icon">💧</span>
+                            <span class="note-text">Rest for 2 minutes and hydrate before strength training</span>
+                        </div>
+
+                        <!-- Strength -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #6c5ce7, #a29bfe);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">7:27 AM</span>
+                                    <span class="category-chip fitness">🏋️ Strength</span>
+                                </div>
+                                <div class="activity-title">Upper Body Dumbbell Workout</div>
+                                <div class="activity-desc">Targeted training for arms, chest, and back</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 25 min</span>
+                                </div>
+                                <div class="exercise-list">
+                                    <div class="exercise-item">
+                                        <span class="exercise-name">Bicep Curls</span>
+                                        <span class="exercise-reps">3 × 12</span>
+                                    </div>
+                                    <div class="exercise-item">
+                                        <span class="exercise-name">Tricep Dips</span>
+                                        <span class="exercise-reps">3 × 15</span>
+                                    </div>
+                                    <div class="exercise-item">
+                                        <span class="exercise-name">Push-ups</span>
+                                        <span class="exercise-reps">3 × 10-15</span>
+                                    </div>
+                                    <div class="exercise-item">
+                                        <span class="exercise-name">Dumbbell Rows</span>
+                                        <span class="exercise-reps">3 × 12/arm</span>
+                                    </div>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>▶️</span><span>Play Video</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cool down -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #74b9ff, #0984e3);"></div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">7:52 AM</span>
+                                    <span class="category-chip fitness">🧘 Stretch</span>
+                                </div>
+                                <div class="activity-title">10-Minute Cool Down Stretch</div>
+                                <div class="activity-desc">Relaxing stretches to prevent soreness</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 10 min</span>
+                                    <span class="plan-prop">📝 Focus on breathing</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Completion -->
+                        <div class="block-instruction">
+                            <span class="block-icon">✅</span>
+                            <span class="block-text">Great job! Have protein within 30 min 💪</span>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">📝 Edit</button>
+                        <button class="btn btn-primary">▶️ Start Workout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEEKEND TRIP MOCKUP -->
+        <div>
+            <div class="mockup-label">🌄 Weekend Trip (Multi-Day)</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header weekend">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">🏖️</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Carmel Weekend Escape</div>
+                                <div class="plan-subtitle">Feb 21-22, 2026</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">📅 2 Days</div>
+                            <div class="context-chip">📍 6 Stops</div>
+                            <div class="context-chip">🌤️ Mostly Sunny</div>
+                            <div class="context-chip">💰 $400-600</div>
+                        </div>
+                    </div>
+
+                    <!-- Day tabs -->
+                    <div class="day-tabs">
+                        <div class="day-tab active">Day 1</div>
+                        <div class="day-tab">Day 2</div>
+                    </div>
+
+                    <!-- Packing List -->
+                    <div class="items-section">
+                        <div class="items-header">
+                            <span class="items-title">🧳 Packing List</span>
+                            <span class="items-count">0/4</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Comfortable walking shoes</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Light jacket (coastal breeze)</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Camera</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Sunscreen</span>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Day 1 instruction -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🌅</span>
+                            <span class="block-time">8:00 AM</span>
+                            <span class="block-text">Day 1: Start your coastal adventure!</span>
+                        </div>
+
+                        <!-- Travel -->
+                        <div class="travel-indicator">
+                            <div class="travel-line"></div>
+                            <div class="travel-info">
+                                <span>🚗</span>
+                                <span>2 hrs from SF • 185 km</span>
+                            </div>
+                        </div>
+
+                        <!-- Hotel -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #dfe6e9, #b2bec3);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">10:30 AM</span>
+                                    <span class="category-chip travel">🏨 Hotel</span>
+                                </div>
+                                <div class="activity-title">Cypress Inn</div>
+                                <div class="activity-desc">Charming boutique hotel in downtown Carmel</div>
+                                <div class="activity-location">📍 Carmel-by-the-Sea</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">🐕 Pet Friendly</span>
+                                    <span class="plan-prop">📝 Drop off luggage</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Beach -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #81ecec, #00cec9);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">11:00 AM</span>
+                                    <span class="category-chip travel">🏖️ Beach</span>
+                                </div>
+                                <div class="activity-title">Carmel Beach</div>
+                                <div class="activity-desc">Stunning white sand beach with cypress trees</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 1.5 hrs</span>
+                                    <span class="plan-prop">🐕 Dogs off-leash!</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lunch -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #ffeaa7, #fdcb6e);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">1:00 PM</span>
+                                    <span class="category-chip food">🍽️ Mediterranean</span>
+                                </div>
+                                <div class="activity-title">Dametra Cafe</div>
+                                <div class="activity-desc">Mediterranean cuisine with live music</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">📅 1:00 PM Reservation</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">🗺️ View Map</button>
+                        <button class="btn btn-primary">💾 Save Plan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECIPE MOCKUP -->
+        <div>
+            <div class="mockup-label">🍳 Recipe/Cooking Plan</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header recipe">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">👨‍🍳</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Italian Dinner Party</div>
+                                <div class="plan-subtitle">3 Courses • 4 Servings</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">⏱️ 2.5 hrs</div>
+                            <div class="context-chip">👥 4 servings</div>
+                            <div class="context-chip">📊 Intermediate</div>
+                            <div class="context-chip">💰 $50-80</div>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients List -->
+                    <div class="items-section">
+                        <div class="items-header">
+                            <span class="items-title">🛒 Ingredients</span>
+                            <span class="items-count">0/8</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Fresh pasta sheets</span>
+                            <span class="item-qty">1 lb</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Ricotta cheese</span>
+                            <span class="item-qty">2 cups</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">San Marzano tomatoes</span>
+                            <span class="item-qty">2 cans</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Mascarpone</span>
+                            <span class="item-qty">16 oz</span>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Instruction -->
+                        <div class="block-instruction">
+                            <span class="block-icon">👨‍🍳</span>
+                            <span class="block-time">3:00 PM</span>
+                            <span class="block-text">Start with dessert (needs to chill)</span>
+                        </div>
+
+                        <!-- Tiramisu -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #d4a373, #bc6c25);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">3:00 PM</span>
+                                    <span class="category-chip recipe">🧁 Dessert</span>
+                                </div>
+                                <div class="activity-title">Classic Tiramisu</div>
+                                <div class="activity-desc">Authentic Italian coffee-flavored dessert</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 30 min prep</span>
+                                    <span class="plan-prop">❄️ 4 hrs chill</span>
+                                </div>
+                                <div class="steps-list">
+                                    <div class="step-item">
+                                        <span class="step-number">1</span>
+                                        <span>Brew espresso and let cool</span>
+                                    </div>
+                                    <div class="step-item">
+                                        <span class="step-number">2</span>
+                                        <span>Whip egg yolks with sugar</span>
+                                    </div>
+                                    <div class="step-item">
+                                        <span class="step-number">3</span>
+                                        <span>Fold in mascarpone</span>
+                                    </div>
+                                    <div class="step-item">
+                                        <span class="step-number">4</span>
+                                        <span>Dip ladyfingers and layer</span>
+                                    </div>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>📖</span><span>Full Recipe</span></div>
+                                    <div class="action-btn"><span>▶️</span><span>Video</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Note -->
+                        <div class="block-note">
+                            <span class="block-icon">⏰</span>
+                            <span class="note-text">While tiramisu chills, prep the main course</span>
+                        </div>
+
+                        <!-- Lasagna -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #e17055, #d63031);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">3:45 PM</span>
+                                    <span class="category-chip recipe">🍝 Main</span>
+                                </div>
+                                <div class="activity-title">Homemade Lasagna</div>
+                                <div class="activity-desc">Layers of pasta, meat sauce, and béchamel</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 45 min prep</span>
+                                    <span class="plan-prop">🔥 1 hr cook</span>
+                                </div>
+                                <div class="steps-list">
+                                    <div class="step-item">
+                                        <span class="step-number">1</span>
+                                        <span>Make meat sauce (30 min)</span>
+                                    </div>
+                                    <div class="step-item">
+                                        <span class="step-number">2</span>
+                                        <span>Prepare béchamel (15 min)</span>
+                                    </div>
+                                    <div class="step-item">
+                                        <span class="step-number">3</span>
+                                        <span>Layer and bake at 375°F</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Completion -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🍽️</span>
+                            <span class="block-time">7:00 PM</span>
+                            <span class="block-text">Dinner is ready! Serve appetizer first</span>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">📝 Edit</button>
+                        <button class="btn btn-primary">👨‍🍳 Start Cooking</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENT MOCKUP -->
+        <div>
+            <div class="mockup-label">🎫 Event Plan</div>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div class="plan-header event">
+                        <div class="header-top">
+                            <div class="back-btn">←</div>
+                            <div class="plan-icon">🎵</div>
+                            <div class="plan-title-section">
+                                <div class="plan-title">Concert Night Out</div>
+                                <div class="plan-subtitle">Feb 21, 2026 • Chase Center</div>
+                            </div>
+                        </div>
+                        <div class="context-chips">
+                            <div class="context-chip">🎫 Concert</div>
+                            <div class="context-chip">🌙 Evening</div>
+                            <div class="context-chip">🌤️ Clear, 55°F</div>
+                            <div class="context-chip">💰 $200-300</div>
+                        </div>
+                    </div>
+
+                    <!-- Things to bring -->
+                    <div class="items-section">
+                        <div class="items-header">
+                            <span class="items-title">🎒 Don't Forget</span>
+                            <span class="items-count">0/3</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Concert tickets (on phone)</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">ID for venue entry</span>
+                        </div>
+                        <div class="item-row">
+                            <div class="item-checkbox"></div>
+                            <span class="item-name">Light jacket</span>
+                        </div>
+                    </div>
+
+                    <div class="blocks-container">
+                        <!-- Tip note -->
+                        <div class="block-note">
+                            <span class="block-icon">🚇</span>
+                            <span class="note-text">Tip: Take public transit to avoid parking hassles at Chase Center</span>
+                        </div>
+
+                        <!-- Pre-show dinner -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #ff7675, #d63031);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">5:30 PM</span>
+                                    <span class="category-chip food">🌮 Mexican</span>
+                                </div>
+                                <div class="activity-title">Garaje</div>
+                                <div class="activity-desc">Mexican street food near the venue</div>
+                                <div class="activity-location">📍 San Francisco</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">⏱️ 1.5 hrs</span>
+                                    <span class="plan-prop">📝 Great tacos!</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>📞</span><span>Call</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Walk transition -->
+                        <div class="block-transition">
+                            <div class="transition-line"></div>
+                            <div class="transition-content">
+                                <span>🚶</span>
+                                <span class="transition-text">Walk to Chase Center • 10 min</span>
+                            </div>
+                        </div>
+
+                        <!-- Main event -->
+                        <div class="block-activity">
+                            <div class="activity-image" style="background: linear-gradient(45deg, #a29bfe, #6c5ce7);">
+                                <div class="favorite-badge">❤️</div>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-meta">
+                                    <span class="block-time">7:30 PM</span>
+                                    <span class="category-chip event">🎵 Concert</span>
+                                </div>
+                                <div class="activity-title">Taylor Swift - Eras Tour</div>
+                                <div class="activity-desc">The Eras Tour at Chase Center</div>
+                                <div class="activity-location">📍 Chase Center, San Francisco</div>
+                                <div class="plan-props">
+                                    <span class="plan-prop">🚪 Doors: 6:30 PM</span>
+                                    <span class="plan-prop">🎤 Show: 8:00 PM</span>
+                                    <span class="plan-prop">💺 Floor A</span>
+                                    <span class="plan-prop">⏱️ ~3.5 hrs</span>
+                                </div>
+                                <div class="activity-actions">
+                                    <div class="action-btn"><span>🎫</span><span>Tickets</span></div>
+                                    <div class="action-btn"><span>🗺️</span><span>Directions</span></div>
+                                    <div class="action-btn"><span>📋</span><span>Details</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- End instruction -->
+                        <div class="block-instruction">
+                            <span class="block-icon">🚇</span>
+                            <span class="block-time">11:00 PM</span>
+                            <span class="block-text">Show ends ~11PM. BART runs until midnight.</span>
+                        </div>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="btn btn-outline">🗺️ View Route</button>
+                        <button class="btn btn-primary">💾 Save Plan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; color: #666; font-size: 14px;">
+        <p>SaveItAI - Plan Mockups</p>
+        <p>All plan types use the same flexible structure with MediaContent references</p>
+    </div>
+</body>
+</html>
+

@@ -7,9 +7,13 @@ class GeoJsonPoint {
   GeoJsonPoint({required this.latitude, required this.longitude});
 
   factory GeoJsonPoint.fromJson(Map<String, dynamic> json) {
+    final coords = json['coordinates'];
+    if (coords is! List || coords.length < 2) {
+      return GeoJsonPoint(latitude: 0.0, longitude: 0.0);
+    }
     return GeoJsonPoint(
-      latitude: json['coordinates'][1] as double,
-      longitude: json['coordinates'][0] as double,
+      latitude: (coords[1] is num) ? coords[1].toDouble() : 0.0,
+      longitude: (coords[0] is num) ? coords[0].toDouble() : 0.0,
     );
   }
 
@@ -73,8 +77,7 @@ class MediaContent {
       imageUrl: json['imageUrl']?.toString(),
       city: json['city']?.toString(),
       videoUrl: json['videoUrl']?.toString(),
-      categories:
-          json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
+      categories: json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
       tags: json['tags'] != null ? List<String>.from((json['tags'] as List).map((e) => e.toString())) : null,
       mapUrl: json['mapUrl']?.toString(),
       contentType: json['contentType'] != null
@@ -85,13 +88,30 @@ class MediaContent {
           : null,
       metadata: json['metadata'],
       createdBy: json['createdBy']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt'].toString()) : null,
+      createdAt: _tryParseDate(json['createdAt']),
       metaDataText: json['metaDataText']?.toString(),
-      isFavorite: json['favorite'],
-      location: (json['location'] is Map<String, dynamic>)
-          ? GeoJsonPoint.fromJson(json['location'] as Map<String, dynamic>)
-          : null,
+      isFavorite: json['favorite'] ?? json['isFavorite'] ?? false,
+      location: _tryParseLocation(json['location']),
     );
+  }
+
+  static DateTime? _tryParseDate(dynamic value) {
+    if (value == null) return null;
+    try {
+      return DateTime.parse(value.toString());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static GeoJsonPoint? _tryParseLocation(dynamic value) {
+    if (value == null) return null;
+    if (value is! Map) return null;
+    try {
+      return GeoJsonPoint.fromJson(Map<String, dynamic>.from(value));
+    } catch (_) {
+      return null;
+    }
   }
 
   Map<String, dynamic> toJson() => {
@@ -113,6 +133,6 @@ class MediaContent {
         'createdAt': createdAt?.toIso8601String(),
         'metaDataText': metaDataText,
         'location': location?.toJson(),
-        'isFavorite': isFavorite ?? this.isFavorite,
+        'isFavorite': isFavorite,
       };
 }

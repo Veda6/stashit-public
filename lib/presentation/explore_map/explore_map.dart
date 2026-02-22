@@ -31,7 +31,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
   MediaContent? _selectedContent;
   bool _isLoading = true;
   String? _errorMessage;
-  int _currentTabIndex = 2; // Map tab index
+  int _currentTabIndex = 3; // Map tab index
 
   // User's current location
   LatLng _currentLocation = LatLng(37.7749, -122.4194); // Default: San Francisco
@@ -44,7 +44,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 2);
+    _tabController = TabController(length: 5, vsync: this, initialIndex: 3);
     _getCurrentLocation();
     _fetchContentWithLocation();
   }
@@ -384,10 +384,12 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
             if (index == 0) {
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
-              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
+              Navigator.pushReplacementNamed(context, AppRoutes.reels);
             } else if (index == 2) {
-              // Already on Explore
+              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
             } else if (index == 3) {
+              // Already on Explore
+            } else if (index == 4) {
               Navigator.pushReplacementNamed(context, AppRoutes.aiPlanner);
             }
           },
@@ -401,9 +403,17 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
               text: 'Home',
             ),
             Tab(
+              icon: Icon(
+                Icons.play_circle_outline_rounded,
+                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Reels',
+            ),
+            Tab(
               icon: CustomIconWidget(
                 iconName: 'favorite',
-                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Favorites',
@@ -411,7 +421,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
             Tab(
               icon: CustomIconWidget(
                 iconName: 'map',
-                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Explore',
@@ -419,7 +429,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
             Tab(
               icon: Icon(
                 Icons.auto_awesome,
-                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 4 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'AI Plan',

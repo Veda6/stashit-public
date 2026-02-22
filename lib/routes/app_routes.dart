@@ -11,6 +11,7 @@ import '../presentation/home_feed/home_feed.dart';
 import '../presentation/login/login_screen.dart';
 import '../presentation/onboarding_flow/onboarding_flow.dart';
 import '../presentation/profile_and_settings/profile_and_settings.dart';
+import '../presentation/reels_feed/reels_feed.dart';
 import '../presentation/register/register_screen.dart';
 import '../presentation/search_and_filter/search_and_filter.dart';
 import '../presentation/share_extension_interface/share_extension_interface.dart';
@@ -35,6 +36,7 @@ class AppRoutes {
   static const String authWrapper = '/auth-wrapper';
   static const String favorites = '/favorites';
   static const String exploreMap = '/explore-map';
+  static const String reels = '/reels';
   static const String aiPlanner = '/ai-planner';
 
   // Register all routes here
@@ -85,6 +87,7 @@ class AppRoutes {
     register: (context) => const RegisterScreen(),
     favorites: (context) => const FavoritesFeed(),
     exploreMap: (context) => const ExploreMap(),
+    reels: (context) => const ReelsFeed(),
     aiPlanner: (context) => const AIPlannerChat(),
   };
 }

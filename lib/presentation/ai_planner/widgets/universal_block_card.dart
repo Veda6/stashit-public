@@ -32,7 +32,7 @@ class UniversalBlockCard extends StatelessWidget {
     return Column(
       children: [
         // Show travel transition if available
-        if (showTravelInfo && block.travelTime != null) _buildTravelIndicator(),
+        if (showTravelInfo && block.getPlanProperty<String?>('travelTime', null) != null) _buildTravelIndicator(),
         // Main block card
         _buildBlockCard(context),
       ],
@@ -62,14 +62,14 @@ class UniversalBlockCard extends StatelessWidget {
                 Text(block.icon ?? '🚗', style: const TextStyle(fontSize: 14)),
                 SizedBox(width: 1.w),
                 Text(
-                  block.travelTime!,
+                  block.getPlanProperty<String>('travelTime', ''),
                   style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                     color: AppTheme.textSecondaryLight,
                   ),
                 ),
-                if (block.distanceKm != null) ...[
+                if (block.planProperties['distanceKm'] != null) ...[
                   Text(
-                    ' • ${block.distanceKm!.toStringAsFixed(1)} km',
+                    ' • ${(block.planProperties['distanceKm'] as num).toStringAsFixed(1)} km',
                     style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                       color: AppTheme.textSecondaryLight,
                     ),
@@ -435,14 +435,14 @@ class UniversalBlockCard extends StatelessWidget {
           Text(block.icon ?? '🚗', style: const TextStyle(fontSize: 14)),
           SizedBox(width: 2.w),
           Text(
-            block.travelTime ?? block.instruction ?? 'Continue',
+            block.getPlanProperty<String?>('travelTime', null) ?? block.instruction ?? 'Continue',
             style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
               color: AppTheme.textSecondaryLight,
             ),
           ),
-          if (block.distanceKm != null) ...[
+          if (block.planProperties['distanceKm'] != null) ...[
             Text(
-              ' • ${block.distanceKm!.toStringAsFixed(1)} km',
+              ' • ${(block.planProperties['distanceKm'] as num).toStringAsFixed(1)} km',
               style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.textSecondaryLight,
               ),

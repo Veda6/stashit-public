@@ -20,6 +20,7 @@ import './widgets/plan_detail_sheet.dart';
 // Storage keys for persistence - using same keys as AIPlannerStorage
 const String _kMessagesKey = 'ai_planner_messages';
 const String _kConversationIdKey = 'ai_planner_conversation_id';
+const String _kChatSessionIdKey = 'ai_planner_chat_session_id';
 
 class AIPlannerChat extends StatefulWidget {
   const AIPlannerChat({Key? key}) : super(key: key);
@@ -38,7 +39,8 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
   List<ChatMessage> _messages = [];
   bool _isLoading = false;
   String? _conversationId;
-  int _currentTabIndex = 3; // AI Chat tab index
+  String? _chatSessionId;  // Session ID for maintaining conversation context
+  int _currentTabIndex = 4; // AI Chat tab index
 
   // User location
   double? _latitude;
@@ -48,7 +50,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 3);
+    _tabController = TabController(length: 5, vsync: this, initialIndex: 4);
     _initializeChat();
     _getCurrentLocation();
   }
@@ -87,6 +89,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     if (!hasMessages) {
       // No saved messages, start fresh with welcome message
       _conversationId = const Uuid().v4();
+      _chatSessionId = const Uuid().v4();
       await _saveConversationId();
 
       setState(() {
@@ -107,6 +110,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
       final prefs = await SharedPreferences.getInstance();
       final messagesJson = prefs.getString(_kMessagesKey);
       final savedConversationId = prefs.getString(_kConversationIdKey);
+      final savedChatSessionId = prefs.getString(_kChatSessionIdKey);
 
       if (messagesJson != null && messagesJson.isNotEmpty) {
         final loadedMessages = ChatMessage.deserializeMessages(messagesJson);
@@ -120,6 +124,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
           setState(() {
             _messages = loadedMessages;
             _conversationId = savedConversationId ?? const Uuid().v4();
+            _chatSessionId = savedChatSessionId ?? const Uuid().v4();
           });
           // Scroll to bottom after loading
           WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
@@ -138,21 +143,27 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
       final prefs = await SharedPreferences.getInstance();
       final messagesJson = ChatMessage.serializeMessages(_messages);
       await prefs.setString(_kMessagesKey, messagesJson);
-      // Also save conversation ID
+      // Also save conversation ID and chat session ID
       if (_conversationId != null) {
         await prefs.setString(_kConversationIdKey, _conversationId!);
+      }
+      if (_chatSessionId != null) {
+        await prefs.setString(_kChatSessionIdKey, _chatSessionId!);
       }
     } catch (e) {
       print('Error saving messages: $e');
     }
   }
 
-  /// Save conversation ID
+  /// Save conversation ID and chat session ID
   Future<void> _saveConversationId() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (_conversationId != null) {
         await prefs.setString(_kConversationIdKey, _conversationId!);
+      }
+      if (_chatSessionId != null) {
+        await prefs.setString(_kChatSessionIdKey, _chatSessionId!);
       }
     } catch (e) {
       print('Error saving conversation ID: $e');
@@ -217,16 +228,22 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     try {
       // Build preferences map with location and any additional preferences
       final preferences = <String, dynamic>{
-        if (_latitude != null) 'latitude': _latitude,
-        if (_longitude != null) 'longitude': _longitude,
+        if(_latitude != null && _longitude != null)    'USER CURRENT LOCATION': "$_latitude,$_longitude",
         ...?additionalPreferences,
       };
 
       final response = await _apiService.sendPlannerMessage(
         message: text.trim(),
         conversationId: _conversationId!,
+        chatSessionId: _chatSessionId,
         preferences: preferences.isNotEmpty ? preferences : null,
       );
+
+      // Update chatSessionId from response if provided (backend may create/return one)
+      if (response['chatSessionId'] != null) {
+        _chatSessionId = response['chatSessionId'] as String;
+        await _saveConversationId();
+      }
 
       final assistantMessage = _parseAIResponse(response);
 
@@ -571,6 +588,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
               setState(() {
                 _messages.clear();
                 _conversationId = const Uuid().v4();
+                _chatSessionId = const Uuid().v4();
               });
               // Reinitialize with welcome message
               setState(() {
@@ -914,10 +932,12 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             if (index == 0) {
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
-              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
+              Navigator.pushReplacementNamed(context, AppRoutes.reels);
             } else if (index == 2) {
-              Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
+              Navigator.pushReplacementNamed(context, AppRoutes.favorites);
             } else if (index == 3) {
+              Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
+            } else if (index == 4) {
               // Already on AI Planner
             }
           },
@@ -931,9 +951,17 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
               text: 'Home',
             ),
             Tab(
+              icon: Icon(
+                Icons.play_circle_outline_rounded,
+                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Reels',
+            ),
+            Tab(
               icon: CustomIconWidget(
                 iconName: 'favorite',
-                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Favorites',
@@ -941,7 +969,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             Tab(
               icon: CustomIconWidget(
                 iconName: 'map',
-                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Explore',
@@ -949,7 +977,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
             Tab(
               icon: Icon(
                 Icons.auto_awesome,
-                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 4 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'AI Plan',

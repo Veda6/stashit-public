@@ -1197,6 +1197,69 @@ db.conversations.createIndex({ "lastActivity": 1 }, { expireAfterSeconds: 259200
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: February 18, 2026*
+## 11. Additional Changes (Bug Fixes & New Requirements)
+
+### 11.1 MediaContent: excludeFromSuggestions Field
+
+**What:** Add a new `excludeFromSuggestions` boolean field to `MediaContent` model so users can exclude specific saved content from AI planner suggestions.
+
+**Model Change — MediaContent.java:**
+```java
+// Add to existing MediaContent model
+@Builder.Default
+private boolean excludeFromSuggestions = false;
+```
+
+**API Change — PUT /api/content/{id}:**
+The existing update endpoint should already handle this if using `@RequestBody` with the full model or a partial update. Ensure the field is included in the update DTO/request.
+
+**Planner Service Change:**
+When fetching user's saved content to feed to the AI planner, filter out excluded items:
+```java
+// In the service that fetches user content for planner context
+List<MediaContent> savedContent = mediaContentRepository
+    .findByCreatedByOrderByCreatedAtDesc(userId)
+    .stream()
+    .filter(mc -> !mc.isExcludeFromSuggestions())
+    .collect(Collectors.toList());
+```
+
+**MongoDB:** No migration needed — the field defaults to `false` for existing documents.
+
+---
+
+### 11.2 Budget: Ensure Numeric Values
+
+**What:** The planner system prompt has been updated to always require `budget.min` and `budget.max` as numeric values. Ensure the backend passes these through correctly.
+
+**No code change needed** — this is a prompt instruction change only (see `PlannerSystemPrompt_v2.md`).
+
+---
+
+### 11.3 Route Optimization in Planner Prompt
+
+**What:** The system prompt now instructs Gemini to order stops geographically for optimal travel and avoid backtracking.
+
+**Action:** Update the system prompt used by `GeminiPlannerService` (or equivalent) with the latest `PlannerSystemPrompt_v2.md`.
+
+---
+
+### 11.4 Starting Location in Planner
+
+**What:** The system prompt now instructs Gemini to ask the user for a starting location if not provided in preferences. The frontend sends `latitude`/`longitude` in preferences when available.
+
+**Action:** Ensure the planner service passes the user's location preferences through to the Gemini prompt context.
+
+---
+
+### 11.5 Weather Forecast: Always 5 Days
+
+**What:** The frontend now always requests a 5-day forecast. Ensure the weather endpoint supports a `days=5` parameter.
+
+**Action:** Verify `GET /v1/weather/forecast?lat=...&lng=...&days=5` returns exactly 5 days of forecast data.
+
+---
+
+*Document Version: 1.1*
+*Last Updated: February 20, 2026*
 

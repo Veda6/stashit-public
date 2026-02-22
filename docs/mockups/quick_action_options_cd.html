@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaveItAI - Quick Action Options C & D Mockup</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F0F2F5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            gap: 40px;
+        }
+        h1 { font-size: 22px; color: #1a1a1a; margin-bottom: 4px; }
+        h2 { font-size: 18px; color: #333; margin-bottom: 12px; }
+        .section-label {
+            font-size: 14px; color: #666; margin-bottom: 8px;
+            text-transform: uppercase; letter-spacing: 1px; font-weight: 600;
+        }
+        .subtitle { font-size: 14px; color: #666; margin-bottom: 20px; }
+
+        /* Phone frame */
+        .phone {
+            width: 375px;
+            height: 780px;
+            background: #FAFAFA;
+            border-radius: 40px;
+            border: 8px solid #1a1a1a;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .status-bar {
+            height: 50px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .header {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .header-logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #6366F1, #8B5CF6); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+        .header-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+
+        .chat-area {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            height: calc(100% - 170px);
+        }
+
+        /* Welcome message */
+        .welcome-bubble {
+            background: white;
+            padding: 16px;
+            border-radius: 4px 16px 16px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+            max-width: 85%;
+        }
+        .welcome-text { font-size: 14px; color: #333; line-height: 1.5; }
+
+        /* Quick action chips */
+        .quick-actions-label {
+            font-size: 12px; color: #888; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 4px 12px; margin-bottom: 8px;
+        }
+        .quick-chips {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 0 4px; margin-bottom: 16px;
+        }
+        .quick-chip {
+            display: flex; align-items: center; gap: 6px;
+            padding: 10px 16px;
+            background: white;
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+            border-radius: 20px;
+            font-size: 13px; font-weight: 500; color: #333;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            transition: all 0.2s;
+        }
+        .quick-chip:hover { border-color: #6366F1; background: #F5F3FF; }
+        .quick-chip .emoji { font-size: 16px; }
+        .quick-chip.selected { border-color: #6366F1; background: #EEF2FF; }
+
+        /* Input bar */
+        .input-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            padding: 12px 16px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-field {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 20px;
+            background: #F3F4F6;
+            border: none;
+            font-size: 14px;
+            color: #333;
+        }
+        .send-btn {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: #6366F1;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 18px;
+        }
+
+        /* ============================================ */
+        /* OPTION C: Quick Preference Card              */
+        /* ============================================ */
+        .preference-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 8px 0;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1.5px solid rgba(99, 102, 241, 0.15);
+        }
+        .pref-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 16px;
+        }
+        .pref-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .pref-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+        .pref-subtitle { font-size: 12px; color: #888; }
+
+        .pref-section {
+            margin-bottom: 16px;
+        }
+        .pref-label {
+            font-size: 12px; color: #666; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .pref-options {
+            display: flex; flex-wrap: wrap; gap: 8px;
+        }
+        .pref-option {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: #F9FAFB;
+            border: 1.5px solid #E5E7EB;
+            font-size: 13px; color: #555; font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pref-option:hover { border-color: #6366F1; }
+        .pref-option.selected {
+            background: #EEF2FF;
+            border-color: #6366F1;
+            color: #6366F1;
+        }
+        .budget-options {
+            display: flex; gap: 8px;
+        }
+        .budget-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px 8px;
+            border-radius: 10px;
+            background: #F9FAFB;
+            border: 1.5px solid #E5E7EB;
+            font-size: 13px; color: #555;
+            cursor: pointer;
+        }
+        .budget-option.selected {
+            background: #ECFDF5;
+            border-color: #10B981;
+            color: #059669;
+        }
+        .budget-label { font-size: 10px; color: #888; margin-top: 2px; }
+
+        .plan-it-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            margin-top: 4px;
+        }
+        .plan-it-btn:hover { opacity: 0.95; }
+
+        /* ============================================ */
+        /* OPTION D: Smart Template with Slots          */
+        /* ============================================ */
+        .template-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 8px 0;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1.5px solid rgba(99, 102, 241, 0.15);
+        }
+        .template-sentence {
+            font-size: 16px;
+            line-height: 2.2;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        .template-slot {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            background: #EEF2FF;
+            border: 1.5px solid #6366F1;
+            border-radius: 8px;
+            color: #6366F1;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .template-slot:hover {
+            background: #E0E7FF;
+        }
+        .template-slot .slot-icon {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+        .template-slot.filled {
+            background: #F0FDF4;
+            border-color: #22C55E;
+            color: #16A34A;
+        }
+
+        /* Slot dropdown */
+        .slot-dropdown {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            padding: 8px;
+            min-width: 180px;
+            z-index: 100;
+            display: none;
+        }
+        .slot-dropdown.visible { display: block; }
+        .slot-dropdown-item {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+        }
+        .slot-dropdown-item:hover { background: #F5F3FF; color: #6366F1; }
+        .slot-dropdown-item.active { background: #EEF2FF; color: #6366F1; font-weight: 600; }
+
+        /* ============================================ */
+        /* COMBINED C+D Layout                          */
+        /* ============================================ */
+        .combined-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 8px 0;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1.5px solid rgba(99, 102, 241, 0.15);
+        }
+        .combined-template {
+            font-size: 15px;
+            line-height: 2.4;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: #FAFBFD;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+        .combined-slot {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 10px;
+            background: #EEF2FF;
+            border: 1.5px solid #818CF8;
+            border-radius: 8px;
+            color: #6366F1;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .combined-slot.filled {
+            background: #F0FDF4;
+            border-color: #22C55E;
+            color: #16A34A;
+        }
+        .combined-slot .edit-icon { font-size: 10px; opacity: 0.5; }
+
+        /* Vibe/preference pills below */
+        .vibe-section { margin-bottom: 16px; }
+        .vibe-label {
+            font-size: 11px; color: #888; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .vibe-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .vibe-pill {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            font-size: 12px; color: #555; font-weight: 500;
+            cursor: pointer;
+        }
+        .vibe-pill.selected {
+            background: #EEF2FF;
+            border-color: #818CF8;
+            color: #6366F1;
+        }
+
+        .description-text {
+            background: #FFFBEB;
+            border: 1px dashed #F59E0B;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #92400E;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .columns {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #6366F1;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .badge.green { background: #10B981; }
+        .badge.purple { background: #8B5CF6; }
+        .flow-arrow {
+            font-size: 24px;
+            color: #ccc;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SECTION HEADER -->
+<div style="text-align: center; max-width: 700px;">
+    <h1>🎯 New Requirement 1: Conversational Quick Actions</h1>
+    <p class="subtitle">Option C (Quick Preference Card) + Option D (Smart Template with Slots) — Combined</p>
+</div>
+
+<!-- ============================================ -->
+<!-- OPTION C: Quick Preference Card              -->
+<!-- ============================================ -->
+<div class="column">
+    <span class="badge">Option C — Quick Preference Card</span>
+    <p class="subtitle">User taps quick action → sees preference card → fills key options → sends to AI</p>
+    <div class="phone">
+        <div class="status-bar">9:41</div>
+        <div class="header">
+            <div class="header-logo">🤖</div>
+            <div>
+                <div class="header-title">AI Planner</div>
+            </div>
+        </div>
+        <div class="chat-area">
+            <div class="welcome-bubble">
+                <div class="welcome-text">Hey! 👋 What shall we plan today? Pick an option or just tell me what you need!</div>
+            </div>
+
+            <!-- Quick chips → user tapped "Day trip" -->
+            <div class="quick-actions-label">Quick Actions</div>
+            <div class="quick-chips">
+                <div class="quick-chip">🗓️ Weekend</div>
+                <div class="quick-chip selected">☀️ Day trip</div>
+                <div class="quick-chip">🍽️ Dinner</div>
+                <div class="quick-chip">💑 Date night</div>
+                <div class="quick-chip">🏋️ Workout</div>
+                <div class="quick-chip">✨ Surprise</div>
+            </div>
+
+            <!-- Preference card appears -->
+            <div class="preference-card">
+                <div class="pref-header">
+                    <div class="pref-icon">☀️</div>
+                    <div>
+                        <div class="pref-title">Plan a Day Trip</div>
+                        <div class="pref-subtitle">Set your preferences, then let AI handle the rest</div>
+                    </div>
+                </div>
+
+                <div class="pref-section">
+                    <div class="pref-label">📅 When</div>
+                    <div class="pref-options">
+                        <div class="pref-option">Today</div>
+                        <div class="pref-option selected">Tomorrow</div>
+                        <div class="pref-option">This weekend</div>
+                        <div class="pref-option">Pick date…</div>
+                    </div>
+                </div>
+
+                <div class="pref-section">
+                    <div class="pref-label">✨ Vibe</div>
+                    <div class="pref-options">
+                        <div class="pref-option selected">🏔️ Adventure</div>
+                        <div class="pref-option">🧘 Relaxing</div>
+                        <div class="pref-option selected">🍕 Foodie</div>
+                        <div class="pref-option">🎭 Cultural</div>
+                        <div class="pref-option">💑 Romantic</div>
+                        <div class="pref-option">👨‍👩‍👧 Family</div>
+                    </div>
+                </div>
+
+                <div class="pref-section">
+                    <div class="pref-label">💰 Budget</div>
+                    <div class="budget-options">
+                        <div class="budget-option">
+                            💰<br><div class="budget-label">&lt;$50</div>
+                        </div>
+                        <div class="budget-option selected">
+                            💰💰<br><div class="budget-label">$50-150</div>
+                        </div>
+                        <div class="budget-option">
+                            💰💰💰<br><div class="budget-label">$150+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="plan-it-btn">✨ Plan It!</button>
+            </div>
+        </div>
+
+        <div class="input-bar">
+            <div class="input-field" style="color: #999;">Or type your own request...</div>
+            <div class="send-btn">↑</div>
+        </div>
+    </div>
+</div>
+
+<div class="flow-arrow">⬇️</div>
+
+<!-- ============================================ -->
+<!-- OPTION D: Smart Template with Slots          -->
+<!-- ============================================ -->
+<div class="column">
+    <span class="badge green">Option D — Smart Template with Slots</span>
+    <p class="subtitle">User taps quick action → sees fillable sentence → taps slots to change → sends</p>
+    <div class="phone">
+        <div class="status-bar">9:41</div>
+        <div class="header">
+            <div class="header-logo">🤖</div>
+            <div>
+                <div class="header-title">AI Planner</div>
+            </div>
+        </div>
+        <div class="chat-area">
+            <div class="welcome-bubble">
+                <div class="welcome-text">Hey! 👋 What shall we plan today?</div>
+            </div>
+
+            <div class="quick-actions-label">Quick Actions</div>
+            <div class="quick-chips">
+                <div class="quick-chip">🗓️ Weekend</div>
+                <div class="quick-chip selected">☀️ Day trip</div>
+                <div class="quick-chip">🍽️ Dinner</div>
+            </div>
+
+            <!-- Smart template card -->
+            <div class="template-card">
+                <div class="pref-header">
+                    <div class="pref-icon">☀️</div>
+                    <div>
+                        <div class="pref-title">Day Trip</div>
+                        <div class="pref-subtitle">Tap each slot to customize</div>
+                    </div>
+                </div>
+
+                <div class="template-sentence">
+                    Plan me a
+                    <span class="template-slot filled">☀️ day trip <span class="slot-icon">▼</span></span>
+                    on
+                    <span class="template-slot filled">📅 tomorrow <span class="slot-icon">▼</span></span>
+                    near
+                    <span class="template-slot">📍 my location <span class="slot-icon">▼</span>
+                        <!-- Example dropdown for this slot -->
+                        <div class="slot-dropdown visible" style="display:none">
+                            <div class="slot-dropdown-item active">📍 My location</div>
+                            <div class="slot-dropdown-item">🏙️ Sydney CBD</div>
+                            <div class="slot-dropdown-item">🏖️ Bondi Beach</div>
+                            <div class="slot-dropdown-item">🏔️ Blue Mountains</div>
+                            <div class="slot-dropdown-item">✏️ Type custom…</div>
+                        </div>
+                    </span>
+                    with a budget of
+                    <span class="template-slot">💰 $50-100 <span class="slot-icon">▼</span></span>
+                    and I want it
+                    <span class="template-slot selected">🏔️ adventurous <span class="slot-icon">▼</span></span>
+                </div>
+
+                <button class="plan-it-btn">✨ Plan It!</button>
+            </div>
+        </div>
+
+        <div class="input-bar">
+            <div class="input-field" style="color: #999;">Or type your own request...</div>
+            <div class="send-btn">↑</div>
+        </div>
+    </div>
+</div>
+
+<div class="flow-arrow">⬇️</div>
+
+<!-- ============================================ -->
+<!-- COMBINED C+D: The Best of Both               -->
+<!-- ============================================ -->
+<div class="column">
+    <span class="badge purple">Combined C + D — Recommended</span>
+    <p class="subtitle">Smart template sentence + quick-select preference pills below. Fast, visual, and flexible.</p>
+    <div class="phone">
+        <div class="status-bar">9:41</div>
+        <div class="header">
+            <div class="header-logo">🤖</div>
+            <div>
+                <div class="header-title">AI Planner</div>
+            </div>
+        </div>
+        <div class="chat-area">
+            <div class="welcome-bubble">
+                <div class="welcome-text">Hey! 👋 What shall we plan today?</div>
+            </div>
+
+            <div class="quick-actions-label">Quick Actions</div>
+            <div class="quick-chips">
+                <div class="quick-chip selected">☀️ Day trip</div>
+                <div class="quick-chip">🍽️ Dinner</div>
+                <div class="quick-chip">🗓️ Weekend</div>
+                <div class="quick-chip">💑 Date</div>
+                <div class="quick-chip">🏋️ Workout</div>
+                <div class="quick-chip">✨ Surprise</div>
+            </div>
+
+            <!-- Combined card -->
+            <div class="combined-card">
+                <div class="pref-header">
+                    <div class="pref-icon">☀️</div>
+                    <div>
+                        <div class="pref-title">Day Trip Planner</div>
+                        <div class="pref-subtitle">Customize your plan, then let AI work its magic</div>
+                    </div>
+                </div>
+
+                <!-- Template sentence with fillable slots -->
+                <div class="combined-template">
+                    Plan me a
+                    <span class="combined-slot filled">☀️ day trip <span class="edit-icon">✏️</span></span>
+                    on
+                    <span class="combined-slot filled">📅 Saturday <span class="edit-icon">✏️</span></span>
+                    near
+                    <span class="combined-slot">📍 my location <span class="edit-icon">✏️</span></span>
+                    for
+                    <span class="combined-slot filled">💰 $50-150 <span class="edit-icon">✏️</span></span>
+                </div>
+
+                <!-- Quick preference pills -->
+                <div class="vibe-section">
+                    <div class="vibe-label">✨ Set the vibe</div>
+                    <div class="vibe-pills">
+                        <div class="vibe-pill selected">🏔️ Adventure</div>
+                        <div class="vibe-pill">🧘 Relaxing</div>
+                        <div class="vibe-pill selected">🍕 Foodie</div>
+                        <div class="vibe-pill">🎭 Cultural</div>
+                        <div class="vibe-pill">💑 Romantic</div>
+                        <div class="vibe-pill">👨‍👩‍👧 Family</div>
+                    </div>
+                </div>
+
+                <div class="vibe-section">
+                    <div class="vibe-label">🍽️ Dietary</div>
+                    <div class="vibe-pills">
+                        <div class="vibe-pill">🌱 Vegan</div>
+                        <div class="vibe-pill">🥩 No pref</div>
+                        <div class="vibe-pill selected">🐟 Seafood lover</div>
+                        <div class="vibe-pill">🚫🥜 Nut-free</div>
+                    </div>
+                </div>
+
+                <div class="description-text">
+                    <span>💡</span>
+                    <span>AI will use your <strong>saved places</strong> first, then suggest new ones to fill gaps.</span>
+                </div>
+
+                <button class="plan-it-btn">✨ Plan My Day Trip!</button>
+            </div>
+        </div>
+
+        <div class="input-bar">
+            <div class="input-field" style="color: #999;">Or type your own request...</div>
+            <div class="send-btn">↑</div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- Additional: Dinner Night variant             -->
+<!-- ============================================ -->
+<div style="margin-top: 20px;"></div>
+<h2>Same pattern for other plan types:</h2>
+<div class="columns">
+    <!-- Dinner Night -->
+    <div class="column">
+        <span class="badge" style="background: #F59E0B;">Dinner Night</span>
+        <div class="phone" style="height: 620px;">
+            <div class="status-bar">9:41</div>
+            <div class="header">
+                <div class="header-logo">🤖</div>
+                <div><div class="header-title">AI Planner</div></div>
+            </div>
+            <div class="chat-area">
+                <div class="combined-card">
+                    <div class="pref-header">
+                        <div class="pref-icon" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">🍽️</div>
+                        <div>
+                            <div class="pref-title">Dinner Night Planner</div>
+                            <div class="pref-subtitle">Find the perfect restaurant & evening plan</div>
+                        </div>
+                    </div>
+
+                    <div class="combined-template">
+                        Plan me a
+                        <span class="combined-slot filled">🍽️ dinner <span class="edit-icon">✏️</span></span>
+                        on
+                        <span class="combined-slot filled">📅 tonight <span class="edit-icon">✏️</span></span>
+                        for
+                        <span class="combined-slot">👥 2 people <span class="edit-icon">✏️</span></span>
+                        budget
+                        <span class="combined-slot filled">💰 $80-120 <span class="edit-icon">✏️</span></span>
+                    </div>
+
+                    <div class="vibe-section">
+                        <div class="vibe-label">✨ Atmosphere</div>
+                        <div class="vibe-pills">
+                            <div class="vibe-pill selected">💑 Romantic</div>
+                            <div class="vibe-pill">🎉 Lively</div>
+                            <div class="vibe-pill">🤫 Quiet</div>
+                            <div class="vibe-pill">🌃 Rooftop</div>
+                        </div>
+                    </div>
+
+                    <div class="vibe-section">
+                        <div class="vibe-label">🍴 Cuisine</div>
+                        <div class="vibe-pills">
+                            <div class="vibe-pill selected">🍝 Italian</div>
+                            <div class="vibe-pill">🍣 Japanese</div>
+                            <div class="vibe-pill">🥘 Thai</div>
+                            <div class="vibe-pill">🌮 Mexican</div>
+                            <div class="vibe-pill">🤷 Surprise me</div>
+                        </div>
+                    </div>
+
+                    <button class="plan-it-btn" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">🍽️ Plan My Dinner!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekend Trip -->
+    <div class="column">
+        <span class="badge" style="background: #3B82F6;">Weekend Trip</span>
+        <div class="phone" style="height: 620px;">
+            <div class="status-bar">9:41</div>
+            <div class="header">
+                <div class="header-logo">🤖</div>
+                <div><div class="header-title">AI Planner</div></div>
+            </div>
+            <div class="chat-area">
+                <div class="combined-card">
+                    <div class="pref-header">
+                        <div class="pref-icon" style="background: linear-gradient(135deg, #3B82F6, #06B6D4);">🗓️</div>
+                        <div>
+                            <div class="pref-title">Weekend Planner</div>
+                            <div class="pref-subtitle">Plan the perfect 2-day getaway</div>
+                        </div>
+                    </div>
+
+                    <div class="combined-template">
+                        Plan me a
+                        <span class="combined-slot filled">🗓️ weekend trip <span class="edit-icon">✏️</span></span>
+                        starting
+                        <span class="combined-slot filled">📅 this Saturday <span class="edit-icon">✏️</span></span>
+                        from
+                        <span class="combined-slot">📍 Sydney <span class="edit-icon">✏️</span></span>
+                        budget
+                        <span class="combined-slot">💰 $200-400 <span class="edit-icon">✏️</span></span>
+                    </div>
+
+                    <div class="vibe-section">
+                        <div class="vibe-label">✨ Trip style</div>
+                        <div class="vibe-pills">
+                            <div class="vibe-pill selected">🏖️ Beach</div>
+                            <div class="vibe-pill">🏔️ Mountains</div>
+                            <div class="vibe-pill selected">🍷 Wine country</div>
+                            <div class="vibe-pill">🏕️ Camping</div>
+                            <div class="vibe-pill">🏙️ City break</div>
+                        </div>
+                    </div>
+
+                    <div class="vibe-section">
+                        <div class="vibe-label">🏨 Accommodation</div>
+                        <div class="vibe-pills">
+                            <div class="vibe-pill">🏨 Hotel</div>
+                            <div class="vibe-pill selected">🏡 Airbnb</div>
+                            <div class="vibe-pill">🏕️ Camping</div>
+                            <div class="vibe-pill">🤷 Flexible</div>
+                        </div>
+                    </div>
+
+                    <button class="plan-it-btn" style="background: linear-gradient(135deg, #3B82F6, #06B6D4);">🗓️ Plan My Weekend!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flow explanation -->
+<div style="max-width: 700px; margin-top: 20px; padding: 24px; background: white; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
+    <h2 style="margin-bottom: 16px;">📋 User Flow (Combined C+D)</h2>
+    <div style="font-size: 14px; line-height: 1.8; color: #444;">
+        <p><strong>1.</strong> User taps a quick action chip (e.g., "☀️ Day trip")</p>
+        <p><strong>2.</strong> The <strong>combined preference card</strong> slides in with:</p>
+        <p style="padding-left: 20px;">— Smart template sentence with tappable slots (from Option D)</p>
+        <p style="padding-left: 20px;">— Quick-select preference pills below (from Option C)</p>
+        <p><strong>3.</strong> User customizes slots (tap to change date/location/budget) and selects vibes</p>
+        <p><strong>4.</strong> User taps <strong>"✨ Plan It!"</strong></p>
+        <p><strong>5.</strong> All selections are compiled into preferences and sent to backend</p>
+        <p><strong>6.</strong> AI may still ask follow-up questions if needed (e.g., "Any dietary restrictions?" for dinner)</p>
+        <p><strong>7.</strong> Plan is generated and shown in the chat</p>
+    </div>
+    <div style="margin-top: 16px; padding: 12px 16px; background: #FEF3C7; border-radius: 10px; font-size: 13px; color: #92400E;">
+        <strong>💡 Key advantage:</strong> The template sentence makes it feel natural and readable, while the preference pills give structured fast-select options. Backend still has flexibility to ask follow-ups for edge cases.
+    </div>
+</div>
+
+</body>
+</html>
+

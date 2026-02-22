@@ -37,7 +37,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
   int _currentPage = 0;
   String _selectedCategory = 'All';
   String? _errorMessage;
-  int _currentTabIndex = 1; // <-- Set to Favorites tab
+  int _currentTabIndex = 2; // <-- Set to Favorites tab
 
   final List<String> _categories = categories;
   final Map<String, int> _categoryCounts = categoryCounts;
@@ -45,7 +45,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: 1);
+    _tabController = TabController(length: 5, vsync: this, initialIndex: 2);
     _scrollController.addListener(_onScroll);
 
     _fetchFavorites(isRefresh: true);
@@ -332,7 +332,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
         child: TabBar(
           controller: _tabController,
           onTap: (index) {
-            if (_currentTabIndex == index && index == 1) {
+            if (_currentTabIndex == index && index == 2) {
               _scrollController.animateTo(
                 0,
                 duration: const Duration(milliseconds: 300),
@@ -344,10 +344,12 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
             if (index == 0) {
               Navigator.pushReplacementNamed(context, AppRoutes.homeFeed);
             } else if (index == 1) {
-              // Already on favorites
+              Navigator.pushReplacementNamed(context, AppRoutes.reels);
             } else if (index == 2) {
-              Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
+              // Already on favorites
             } else if (index == 3) {
+              Navigator.pushReplacementNamed(context, AppRoutes.exploreMap);
+            } else if (index == 4) {
               Navigator.pushReplacementNamed(context, AppRoutes.aiPlanner);
             }
           },
@@ -361,9 +363,17 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
               text: 'Home',
             ),
             Tab(
+              icon: Icon(
+                Icons.play_circle_outline_rounded,
+                color: _currentTabIndex == 1 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
+              text: 'Reels',
+            ),
+            Tab(
               icon: CustomIconWidget(
                 iconName: 'favorite',
-                color: _currentTabIndex == 1
+                color: _currentTabIndex == 2
                     ? AppTheme.errorLight // Red when selected
                     : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
@@ -373,7 +383,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
             Tab(
               icon: CustomIconWidget(
                 iconName: 'map',
-                color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'Explore',
@@ -381,7 +391,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
             Tab(
               icon: Icon(
                 Icons.auto_awesome,
-                color: _currentTabIndex == 3 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                color: _currentTabIndex == 4 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
               text: 'AI Plan',

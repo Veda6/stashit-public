@@ -2,7 +2,6 @@
 // Barrel file for all models
 
 export 'time_slot.dart';
-export 'block_item.dart';
 export 'content_source.dart';
 export 'plan_block.dart';
 export 'plan.dart';

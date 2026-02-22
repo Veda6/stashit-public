@@ -108,15 +108,15 @@ class _CommonHeaderWidgetState extends State<CommonHeaderWidget> {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-      decoration: BoxDecoration(
-        color: AppTheme.lightTheme.scaffoldBackgroundColor,
-        border: Border(
-          bottom: BorderSide(
-            color: AppTheme.getBorderColor(true),
-            width: 1,
-          ),
-        ),
-      ),
+      // decoration: BoxDecoration(
+      //     // color: AppTheme.lightTheme.scaffoldBackgroundColor,
+      //     // border: Border(
+      //     //   bottom: BorderSide(
+      //     //     color: AppTheme.getBorderColor(true),
+      //     //     width: 1,
+      //     //   ),
+      //     // ),
+      //     ),
       child: Row(
         children: [
           // Back button or App Logo

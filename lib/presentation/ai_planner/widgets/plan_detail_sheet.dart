@@ -43,6 +43,8 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
   double _currentZoom = 12.0;
   Set<String> _savedContentIds = {}; // Track inline contents that have been saved
   Set<String> _savingContentIds = {}; // Track contents currently being saved
+  Set<String> _expandedHighlights = {}; // Track which cards have expanded highlights
+  Set<String> _expandedDescriptions = {}; // Track which cards have expanded descriptions
 
   @override
   void initState() {
@@ -82,7 +84,7 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
       final response = await _apiService.getWeatherForecast(
         location.latitude ?? 0,
         location.longitude ?? 0,
-        widget.plan.numberOfDays,
+        5, // Always fetch 5-day forecast
       );
       if (mounted) {
         setState(() {
@@ -119,6 +121,10 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
 
   /// Check if a block's content is AI-suggested inline (not from user's saved content)
   bool _isInlineContent(PlanBlock block) {
+    // If this block was already saved by the user in this session, it's no longer inline
+    if (_savedContentIds.contains(block.id)) {
+      return false;
+    }
     // If content was loaded from backend by ID, it's saved
     if (block.mediaContentId != null && _loadedContent.containsKey(block.mediaContentId)) {
       return false;
@@ -410,6 +416,18 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
   Widget _buildRouteMap() {
     final locations = <Map<String, dynamic>>[];
 
+    // Add user's starting location as pin #1 if available from plan context
+    final planLocation = widget.plan.context?.location;
+    if (planLocation != null && planLocation.latitude != null && planLocation.longitude != null) {
+      locations.add({
+        'lat': planLocation.latitude!,
+        'lng': planLocation.longitude!,
+        'index': 0, // 0 = start marker
+        'title': planLocation.name ?? 'Start',
+        'isStart': true,
+      });
+    }
+
     int index = 1;
     for (final block in widget.plan.activityBlocks) {
       final content = _getMediaContent(block);
@@ -419,6 +437,7 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
           'lng': content.location!.longitude,
           'index': index,
           'title': content.title ?? 'Stop $index',
+          'isStart': false,
         });
         index++;
       }
@@ -526,14 +545,14 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
                       MarkerLayer(
                         markers: locations.map((loc) {
                           final idx = loc['index'] as int;
-                          final isFirst = idx == 1;
+                          final isStart = loc['isStart'] == true;
                           return Marker(
                             point: LatLng(loc['lat'] as double, loc['lng'] as double),
                             width: 28,
                             height: 28,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: isFirst ? Color(0xFF22C55E) : AppTheme.primaryLight,
+                                color: isStart ? Color(0xFF22C55E) : AppTheme.primaryLight,
                                 shape: BoxShape.circle,
                                 border: Border.all(color: Colors.white, width: 2),
                                 boxShadow: [
@@ -545,14 +564,16 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
                                 ],
                               ),
                               child: Center(
-                                child: Text(
-                                  '$idx',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                                child: isStart
+                                    ? Icon(Icons.person_pin_circle, size: 16, color: Colors.white)
+                                    : Text(
+                                        '$idx',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                               ),
                             ),
                           );
@@ -739,13 +760,13 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: _weatherForecast.asMap().entries.map((entry) {
-                      final index = entry.key;
                       final day = entry.value;
-                      final isToday = index == 0;
+                      // Determine if this weather day falls within the plan dates
+                      final isPlanDay = _isWeatherDayInPlan(day);
                       return Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 2),
-                          child: _buildWeatherDay(day, isToday),
+                          child: _buildWeatherDay(day, isPlanDay),
                         ),
                       );
                     }).toList(),
@@ -756,7 +777,7 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
     );
   }
 
-  Widget _buildWeatherDay(Map<String, dynamic> day, bool isToday) {
+  Widget _buildWeatherDay(Map<String, dynamic> day, bool isPlanDay) {
     // Get date from the day data
     final dayName = day['dayName'] ?? day['day'] ?? '';
     final dateStr = day['date'] ?? '';
@@ -764,10 +785,10 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       decoration: BoxDecoration(
-        color: isToday ? Colors.white : Colors.white.withValues(alpha: 0.6),
+        color: isPlanDay ? Colors.white : Colors.white.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
-        border: isToday ? Border.all(color: Color(0xFFDBEAFE), width: 2) : null,
-        boxShadow: isToday ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: Offset(0, 2))] : null,
+        border: isPlanDay ? Border.all(color: Color(0xFFDBEAFE), width: 2) : null,
+        boxShadow: isPlanDay ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: Offset(0, 2))] : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -778,7 +799,7 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: isToday ? Color(0xFF2563EB) : Colors.grey[500],
+              color: isPlanDay ? Color(0xFF2563EB) : Colors.grey[400],
             ),
           ),
           // Date (19th, 20th)
@@ -787,27 +808,72 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: isToday ? Color(0xFF2563EB) : Colors.grey[700],
+              color: isPlanDay ? Color(0xFF2563EB) : Colors.grey[500],
             ),
           ),
           SizedBox(height: 4),
           Icon(
             _getWeatherIcon(day['condition']),
             size: 24,
-            color: isToday ? Color(0xFF3B82F6) : Colors.grey[400],
+            color: isPlanDay ? Color(0xFF3B82F6) : Colors.grey[300],
           ),
           SizedBox(height: 4),
           Text(
             '${day['high'] ?? '--'}°',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey[900]),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: isPlanDay ? Colors.grey[900] : Colors.grey[500]),
           ),
           Text(
             '${day['low'] ?? '--'}°',
-            style: TextStyle(fontSize: 11, color: Colors.grey[400]),
+            style: TextStyle(fontSize: 11, color: isPlanDay ? Colors.grey[400] : Colors.grey[300]),
           ),
         ],
       ),
     );
+  }
+
+  /// Check if a weather day falls within the plan's date range
+  bool _isWeatherDayInPlan(Map<String, dynamic> day) {
+    try {
+      // Try to get the full date from weather data
+      final fullDate = day['fullDate']?.toString() ?? day['dateISO']?.toString();
+      if (fullDate != null) {
+        final weatherDate = DateTime.tryParse(fullDate);
+        if (weatherDate != null) {
+          return _dateIsInPlanRange(weatherDate);
+        }
+      }
+
+      // Fall back: match by dayName + date number against plan dates
+      final dateStr = day['date']?.toString() ?? '';
+      final dayNum = int.tryParse(dateStr.replaceAll(RegExp(r'[^0-9]'), ''));
+      if (dayNum == null) return false;
+
+      // Get plan date range
+      final startDate = widget.plan.startDate != null ? DateTime.tryParse(widget.plan.startDate!) : null;
+      final endDate = widget.plan.endDate != null ? DateTime.tryParse(widget.plan.endDate!) : startDate;
+      if (startDate == null) return false;
+
+      final actualEnd = endDate ?? startDate;
+      // Check if any day in the plan range matches this day number
+      for (var d = startDate; !d.isAfter(actualEnd); d = d.add(Duration(days: 1))) {
+        if (d.day == dayNum) return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _dateIsInPlanRange(DateTime date) {
+    final startDate = widget.plan.startDate != null ? DateTime.tryParse(widget.plan.startDate!) : null;
+    final endDate = widget.plan.endDate != null ? DateTime.tryParse(widget.plan.endDate!) : startDate;
+    if (startDate == null) return false;
+
+    final actualEnd = endDate ?? startDate;
+    final dateOnly = DateTime(date.year, date.month, date.day);
+    final startOnly = DateTime(startDate.year, startDate.month, startDate.day);
+    final endOnly = DateTime(actualEnd.year, actualEnd.month, actualEnd.day);
+    return !dateOnly.isBefore(startOnly) && !dateOnly.isAfter(endOnly);
   }
 
   Widget _buildDayAccordions() {
@@ -1344,35 +1410,12 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
                         ],
                         if (description != null && description.isNotEmpty) ...[
                           SizedBox(height: 10),
-                          Text(
-                            description,
-                            style: TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.5),
-                            maxLines: 5,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          _buildExpandableDescription(description, block.id, iconColor),
                         ],
-                        // Highlights chips
+                        // Expandable highlights chip
                         if (highlights.isNotEmpty) ...[
-                          SizedBox(height: 10),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: highlights
-                                .take(3)
-                                .map((h) => Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: iconColor.withValues(alpha: 0.08),
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: iconColor.withValues(alpha: 0.15)),
-                                      ),
-                                      child: Text(
-                                        h,
-                                        style: TextStyle(fontSize: 12, color: iconColor, fontWeight: FontWeight.w500),
-                                      ),
-                                    ))
-                                .toList(),
-                          ),
+                          SizedBox(height: 8),
+                          _buildExpandableHighlights(highlights, block.id, iconColor),
                         ],
                         if (mapUrl != null || phone != null) ...[
                           SizedBox(height: 14),
@@ -1417,6 +1460,124 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Issue 7: Expandable description with show more/less
+  Widget _buildExpandableDescription(String description, String blockId, Color iconColor) {
+    final isExpanded = _expandedDescriptions.contains(blockId);
+    final needsExpansion = description.length > 120; // roughly 3 lines
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          description,
+          style: TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.5),
+          maxLines: isExpanded ? null : 3,
+          overflow: isExpanded ? null : TextOverflow.ellipsis,
+        ),
+        if (needsExpansion)
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                if (isExpanded) {
+                  _expandedDescriptions.remove(blockId);
+                } else {
+                  _expandedDescriptions.add(blockId);
+                }
+              });
+            },
+            child: Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                isExpanded ? 'Show less' : 'Show more',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: iconColor,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Issue 6: Expandable ✨ Highlights chip
+  Widget _buildExpandableHighlights(List<String> highlights, String blockId, Color iconColor) {
+    final isExpanded = _expandedHighlights.contains(blockId);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              if (isExpanded) {
+                _expandedHighlights.remove(blockId);
+              } else {
+                _expandedHighlights.add(blockId);
+              }
+            });
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: iconColor.withValues(alpha: 0.15)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('✨', style: TextStyle(fontSize: 12)),
+                SizedBox(width: 4),
+                Text(
+                  '${highlights.length} highlight${highlights.length > 1 ? 's' : ''}',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: iconColor),
+                ),
+                SizedBox(width: 4),
+                Icon(
+                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  size: 16,
+                  color: iconColor,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (isExpanded) ...[
+          SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: highlights
+                .map((h) => Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: iconColor.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: iconColor.withValues(alpha: 0.12)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.check_circle_outline, size: 12, color: iconColor),
+                          SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              h,
+                              style: TextStyle(fontSize: 12, color: iconColor, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ))
+                .toList(),
+          ),
+        ],
+      ],
     );
   }
 
@@ -1646,9 +1807,9 @@ class _PlanDetailSheetState extends State<PlanDetailSheet> {
   }
 
   Widget _buildTravelSegment(PlanBlock block) {
-    final mode = block.travelMode ?? 'car';
-    final duration = block.travelTime ?? '';
-    final distance = block.distanceKm;
+    final mode = block.getPlanProperty<String>('travelMode', 'car');
+    final duration = block.getPlanProperty<String>('travelTime', '');
+    final distance = block.planProperties['distanceKm'] is num ? (block.planProperties['distanceKm'] as num).toDouble() : null;
     final tip = block.instruction;
 
     final modeConfig = _getTravelModeConfig(mode);

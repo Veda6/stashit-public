@@ -43,6 +43,7 @@ class MediaContent {
   final String? metaDataText;
   final GeoJsonPoint? location;
   bool isFavorite;
+  bool excludeFromSuggestions;
 
   MediaContent({
     required this.id,
@@ -64,6 +65,7 @@ class MediaContent {
     this.metaDataText,
     this.location,
     this.isFavorite = false,
+    this.excludeFromSuggestions = false,
   });
 
   factory MediaContent.fromJson(Map<String, dynamic> json) {
@@ -91,6 +93,7 @@ class MediaContent {
       createdAt: _tryParseDate(json['createdAt']),
       metaDataText: json['metaDataText']?.toString(),
       isFavorite: json['favorite'] ?? json['isFavorite'] ?? false,
+      excludeFromSuggestions: json['excludeFromSuggestions'] ?? false,
       location: _tryParseLocation(json['location']),
     );
   }
@@ -134,5 +137,6 @@ class MediaContent {
         'metaDataText': metaDataText,
         'location': location?.toJson(),
         'isFavorite': isFavorite,
+        'excludeFromSuggestions': excludeFromSuggestions,
       };
 }

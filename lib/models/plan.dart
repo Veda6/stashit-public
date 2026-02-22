@@ -1,7 +1,6 @@
 // lib/models/plan.dart
 
 import 'plan_block.dart';
-import 'block_item.dart';
 import 'media_content.dart';
 
 /// Main Plan model - contains sequence of blocks referencing MediaContent
@@ -14,7 +13,6 @@ class Plan {
   final String? endDate;
   final PlanContext? context;
   final Map<String, dynamic> properties; // Plan-level properties
-  final List<BlockItem> items; // Top-level items (e.g., packing list)
   final List<PlanBlock> blocks; // Sequence of activities/instructions
   final String? status; // 'draft', 'saved', 'completed'
   final DateTime? createdAt;
@@ -29,7 +27,6 @@ class Plan {
     this.endDate,
     this.context,
     this.properties = const {},
-    this.items = const [],
     this.blocks = const [],
     this.status,
     this.createdAt,
@@ -49,17 +46,6 @@ class Plan {
       }
     }
 
-    // Parse items safely
-    final rawItems = json['items'] as List<dynamic>? ?? [];
-    final items = <BlockItem>[];
-    for (final i in rawItems) {
-      try {
-        final itemMap = i is Map<String, dynamic> ? i : Map<String, dynamic>.from(i as Map);
-        items.add(BlockItem.fromJson(itemMap));
-      } catch (e) {
-        print('Warning: Skipping unparseable item: $e');
-      }
-    }
 
     // Parse context safely
     PlanContext? context;
@@ -81,7 +67,6 @@ class Plan {
       endDate: json['endDate']?.toString(),
       context: context,
       properties: Map<String, dynamic>.from(json['properties'] ?? {}),
-      items: items,
       blocks: blocks,
       status: json['status']?.toString(),
       createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
@@ -98,7 +83,6 @@ class Plan {
         'endDate': endDate,
         'context': context?.toJson(),
         'properties': properties,
-        'items': items.map((e) => e.toJson()).toList(),
         'blocks': blocks.map((e) => e.toJson()).toList(),
         'status': status,
         'createdAt': createdAt?.toIso8601String(),
@@ -147,7 +131,6 @@ class Plan {
     String? endDate,
     PlanContext? context,
     Map<String, dynamic>? properties,
-    List<BlockItem>? items,
     List<PlanBlock>? blocks,
     String? status,
     DateTime? createdAt,
@@ -162,7 +145,6 @@ class Plan {
       endDate: endDate ?? this.endDate,
       context: context ?? this.context,
       properties: properties ?? this.properties,
-      items: items ?? this.items,
       blocks: blocks ?? this.blocks,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
@@ -329,13 +311,17 @@ class BudgetInfo {
       };
 
   String get formatted {
-    if (label != null) return label!;
-    if (min == null && max == null) return '';
-    final symbol = _getCurrencySymbol(currency ?? 'USD');
-    if (min != null && max != null) {
-      return '$symbol${min!.toInt()}-$symbol${max!.toInt()}';
+    // Prefer numeric dollar format when min/max are available
+    if (min != null || max != null) {
+      final symbol = _getCurrencySymbol(currency ?? 'USD');
+      if (min != null && max != null) {
+        return '$symbol${min!.toInt()}-$symbol${max!.toInt()}';
+      }
+      return '$symbol${(max ?? min)!.toInt()}';
     }
-    return '$symbol${(max ?? min)!.toInt()}';
+    // Fall back to label only when no numeric values exist
+    if (label != null && label!.isNotEmpty) return label!;
+    return '';
   }
 
   String _getCurrencySymbol(String currency) {

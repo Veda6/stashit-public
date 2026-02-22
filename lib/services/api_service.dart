@@ -354,6 +354,7 @@ class ApiService {
   Future<Map<String, dynamic>> sendPlannerMessage({
     required String message,
     required String conversationId,
+    String? chatSessionId,
     Map<String, dynamic>? preferences,
   }) async {
     final response = await _apiClient.post(
@@ -361,6 +362,7 @@ class ApiService {
       body: {
         'message': message,
         'conversationId': conversationId,
+        if (chatSessionId != null) 'chatSessionId': chatSessionId,
         if (preferences != null) 'preferences': preferences,
       },
       isAuthenticated: true,

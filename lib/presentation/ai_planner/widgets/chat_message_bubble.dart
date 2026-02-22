@@ -272,30 +272,37 @@ class ChatMessageBubble extends StatelessWidget {
   }
 
   Widget _buildInfoChip(String label, IconData icon) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
-      decoration: BoxDecoration(
-        color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: 14,
-            color: AppTheme.lightTheme.colorScheme.primary,
-          ),
-          SizedBox(width: 1.w),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.sp,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 45.w),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
+        decoration: BoxDecoration(
+          color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
               color: AppTheme.lightTheme.colorScheme.primary,
-              fontWeight: FontWeight.w500,
             ),
-          ),
-        ],
+            SizedBox(width: 1.w),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppTheme.lightTheme.colorScheme.primary,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

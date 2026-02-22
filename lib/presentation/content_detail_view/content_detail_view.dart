@@ -29,6 +29,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   late List<MediaContent> relatedContent;
   bool _showRecategorizeModal = false;
   bool _isDeleting = false; // CHANGE: Track deletion state
+  late bool _excludeFromSuggestions;
 
   final ApiService _apiService = ApiService();
 
@@ -36,6 +37,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   void initState() {
     super.initState();
     contentData = _convertMediaContentToUiMap(widget.content);
+    _excludeFromSuggestions = widget.content.excludeFromSuggestions;
     relatedContent = [];
     _fetchRelatedContent();
   }
@@ -466,6 +468,25 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     }
   }
 
+  Future<void> _handleExcludeToggle(bool value) async {
+    setState(() {
+      _excludeFromSuggestions = value;
+    });
+    try {
+      await _apiService.updateMediaContent(contentData["id"], {"excludeFromSuggestions": value});
+      widget.content.excludeFromSuggestions = value;
+      Fluttertoast.showToast(
+        msg: value ? "Excluded from AI suggestions" : "Included in AI suggestions",
+      );
+    } catch (e) {
+      // Revert on failure
+      setState(() {
+        _excludeFromSuggestions = !value;
+      });
+      Fluttertoast.showToast(msg: "Failed to update preference");
+    }
+  }
+
   void _handleRelatedContentTap(MediaContent content) {
     Navigator.push(
       context,
@@ -751,6 +772,67 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                 NotesSectionWidget(
                   initialNote: contentData["notes"] as String?,
                   onNoteChanged: _handleNoteChanged,
+                ),
+                SizedBox(height: 2.h),
+                // AI Suggestions Toggle
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: 4.w),
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightTheme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _excludeFromSuggestions
+                          ? AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.2)
+                          : AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: _excludeFromSuggestions
+                              ? AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.1)
+                              : AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          _excludeFromSuggestions ? Icons.visibility_off_outlined : Icons.auto_awesome_outlined,
+                          size: 20,
+                          color: _excludeFromSuggestions ? AppTheme.lightTheme.colorScheme.error : AppTheme.lightTheme.colorScheme.primary,
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Exclude from AI suggestions',
+                              style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              _excludeFromSuggestions ? 'Hidden from planner recommendations' : 'Used in planner recommendations',
+                              style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                                color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: _excludeFromSuggestions,
+                        onChanged: _handleExcludeToggle,
+                        activeTrackColor: AppTheme.lightTheme.colorScheme.error.withValues(alpha: 0.5),
+                        activeThumbColor: AppTheme.lightTheme.colorScheme.error,
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: 3.h),
                 RelatedContentWidget(

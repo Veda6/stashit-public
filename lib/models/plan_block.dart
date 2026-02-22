@@ -31,12 +31,8 @@ class PlanBlock {
   final TimeSlot? timeSlot;
 
   // Plan-specific properties (not duplicating MediaContent)
-  final Map<String, dynamic> planProperties; // e.g., reservationTime, specialInstructions
-
-  // Travel info from previous block
-  final String? travelTime; // "30 min drive"
-  final String? travelMode; // "car", "walk", "transit"
-  final double? distanceKm;
+  // For TRANSITION blocks, use planProperties for travelTime, travelMode, distanceKm
+  final Map<String, dynamic> planProperties;
 
   // Source tracking
   final ContentSource? source;
@@ -51,9 +47,6 @@ class PlanBlock {
     this.mediaContent,
     this.timeSlot,
     this.planProperties = const {},
-    this.travelTime,
-    this.travelMode,
-    this.distanceKm,
     this.source,
   });
 
@@ -116,9 +109,6 @@ class PlanBlock {
           ? TimeSlot.fromJson(json['timeSlot'] is Map<String, dynamic> ? json['timeSlot'] : Map<String, dynamic>.from(json['timeSlot'] as Map))
           : null,
       planProperties: Map<String, dynamic>.from(json['planProperties'] ?? {}),
-      travelTime: json['travelTime']?.toString(),
-      travelMode: json['travelMode']?.toString(),
-      distanceKm: json['distanceKm'] is num ? (json['distanceKm'] as num).toDouble() : null,
       source: json['source'] != null
           ? ContentSource.fromJson(json['source'] is Map<String, dynamic> ? json['source'] : Map<String, dynamic>.from(json['source'] as Map))
           : null,
@@ -150,9 +140,6 @@ class PlanBlock {
         'mediaContent': mediaContent?.toJson(),
         'timeSlot': timeSlot?.toJson(),
         'planProperties': planProperties,
-        'travelTime': travelTime,
-        'travelMode': travelMode,
-        'distanceKm': distanceKm,
         'source': source?.toJson(),
       };
 
@@ -166,9 +153,6 @@ class PlanBlock {
     MediaContent? mediaContent,
     TimeSlot? timeSlot,
     Map<String, dynamic>? planProperties,
-    String? travelTime,
-    String? travelMode,
-    double? distanceKm,
     ContentSource? source,
   }) {
     return PlanBlock(
@@ -181,9 +165,6 @@ class PlanBlock {
       mediaContent: mediaContent ?? this.mediaContent,
       timeSlot: timeSlot ?? this.timeSlot,
       planProperties: planProperties ?? this.planProperties,
-      travelTime: travelTime ?? this.travelTime,
-      travelMode: travelMode ?? this.travelMode,
-      distanceKm: distanceKm ?? this.distanceKm,
       source: source ?? this.source,
     );
   }
@@ -213,8 +194,6 @@ class PlanBlock {
     required MediaContent mediaContent,
     TimeSlot? timeSlot,
     Map<String, dynamic>? planProperties,
-    String? travelTime,
-    String? travelMode,
   }) {
     return PlanBlock(
       id: id,
@@ -224,8 +203,6 @@ class PlanBlock {
       mediaContent: mediaContent,
       timeSlot: timeSlot,
       planProperties: planProperties ?? {},
-      travelTime: travelTime,
-      travelMode: travelMode,
       source: ContentSource(
         isFromSavedContent: true,
         savedContentId: mediaContent.id,
@@ -248,9 +225,11 @@ class PlanBlock {
       sequence: sequence,
       instruction: instruction ?? 'Travel to next destination',
       icon: _getTravelIcon(travelMode),
-      travelTime: travelTime,
-      travelMode: travelMode,
-      distanceKm: distanceKm,
+      planProperties: {
+        'travelTime': travelTime,
+        if (travelMode != null) 'travelMode': travelMode,
+        if (distanceKm != null) 'distanceKm': distanceKm,
+      },
     );
   }
 

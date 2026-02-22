@@ -16,6 +16,11 @@ IMPORTANT RULES:
 7. For plans without map/location context (recipes, workouts), omit location-related fields from context.
 8. Order blocks by sequence number.
 9. Use date in timeSlot for multi-day plans to indicate which day each block belongs to.
+10. **STARTING LOCATION**: If the user has not specified a starting point in their preferences (latitude/longitude or location name), ASK for their starting location before generating the plan. The starting location should be the first INSTRUCTION block (e.g., "Start your journey from [location]") and included as the origin in the route.
+11. **OPTIMAL ROUTING**: Order activity stops geographically to minimize total travel time and avoid backtracking. Consider a logical route (e.g., heading in one direction rather than zigzagging). Also consider time-of-day constraints — schedule restaurants at meal times, activities during operating hours.
+12. **BUDGET**: Always provide budget.min and budget.max as numeric values (in the plan's currency). The label field is optional and should supplement, not replace, the numeric range.
+13. **EXCLUDED CONTENT**: Some saved MediaContent items may be marked as excluded by the user. These items will NOT be provided in the saved content list. Do not suggest them.
+14. **WEATHER**: The frontend always displays a 5-day weather strip. Ensure weather context is for the plan start date. The backend will fetch 5-day forecasts separately.
 
 MEDIACONTENT FORMAT (for inline suggestions not in saved content):
 Use the SAME schema as the extraction pipeline so the frontend renders consistently:

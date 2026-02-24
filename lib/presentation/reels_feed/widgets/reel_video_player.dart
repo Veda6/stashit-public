@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:sizer/sizer.dart';
 import 'package:video_player/video_player.dart';
 import '../../../services/api_service.dart';
+import './s_loading_animation.dart';
 import './video_embed_helper.dart';
 
 /// Player mode determines which rendering strategy to use.
@@ -201,24 +202,39 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
         // Loading overlay (only for initial loading mode)
         if (_mode == _PlayerMode.loading) _buildLoadingState(),
 
-        // Mute button — positioned above Notes button on right side
+        // Mute button — styled and positioned to match Notes button below
         if (_mode == _PlayerMode.nativeVideo || _mode == _PlayerMode.webViewEmbed)
           Positioned(
             right: 3.w,
             bottom: 20.h,
             child: GestureDetector(
               onTap: _toggleMute,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _isMuted ? 'Unmute' : 'Mute',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -380,7 +396,7 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer> {
             ),
           Container(color: Colors.black.withValues(alpha: 0.4)),
           const Center(
-            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+            child: SLoadingAnimation(size: 48, color: Colors.white, strokeWidth: 3.5),
           ),
         ],
       ),
@@ -479,7 +495,7 @@ class _WebViewLoadingOverlayState extends State<_WebViewLoadingOverlay> {
                 ),
               Container(color: Colors.black.withValues(alpha: 0.4)),
               const Center(
-                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                child: SLoadingAnimation(size: 48, color: Colors.white, strokeWidth: 3.5),
               ),
             ],
           ),

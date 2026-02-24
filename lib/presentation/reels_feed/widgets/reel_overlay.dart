@@ -7,23 +7,21 @@ import '../../../models/media_content.dart';
 import './video_embed_helper.dart';
 
 /// Overlay displayed on top of each reel video.
-/// Shows title, source platform badge, extracted MediaContent links, and action buttons.
+/// Shows title, source platform badge, extracted MediaContent links (pills), and Notes button.
 class ReelOverlay extends StatelessWidget {
   final MediaContent content;
-  final List<MediaContent> relatedContent;
-  final bool isLoadingRelated;
+  final List<MediaContent> siblingContent;
   final VoidCallback onNotesTap;
   final VoidCallback onContentTap;
-  final Function(MediaContent) onRelatedContentTap;
+  final Function(MediaContent) onSiblingTap;
 
   const ReelOverlay({
     super.key,
     required this.content,
-    required this.relatedContent,
-    required this.isLoadingRelated,
+    required this.siblingContent,
     required this.onNotesTap,
     required this.onContentTap,
-    required this.onRelatedContentTap,
+    required this.onSiblingTap,
   });
 
   @override
@@ -34,7 +32,7 @@ class ReelOverlay extends StatelessWidget {
 
     return Stack(
       children: [
-        // Right side action buttons (like YouTube Shorts)
+        // Right side action buttons
         Positioned(
           right: 3.w,
           bottom: 12.h,
@@ -48,21 +46,14 @@ class ReelOverlay extends StatelessWidget {
                 onTap: onNotesTap,
                 showDot: hasNotes,
               ),
-              SizedBox(height: 2.5.h),
-              // Content detail button
-              _ActionButton(
-                icon: Icons.info_outline_rounded,
-                label: 'Details',
-                onTap: onContentTap,
-              ),
             ],
           ),
         ),
 
-        // Bottom section: title, source badge, extracted content
+        // Bottom section: title, source badge, content link
         Positioned(
           left: 0,
-          right: 16.w, // Leave room for action buttons
+          right: 16.w,
           bottom: 2.h,
           child: SafeArea(
             child: Padding(
@@ -113,99 +104,77 @@ class ReelOverlay extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 0.5.h),
-
-                  // Description (truncated)
-                  if (content.description != null && content.description!.isNotEmpty)
-                    Text(
-                      content.description!,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        shadows: const [
-                          Shadow(color: Colors.black54, blurRadius: 6),
-                        ],
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   SizedBox(height: 1.h),
 
-                  // Extracted content links
-                  if (isLoadingRelated)
-                    Padding(
-                      padding: EdgeInsets.only(top: 0.5.h),
-                      child: SizedBox(
-                        height: 14,
-                        width: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.5,
-                          color: Colors.white.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    )
-                  else if (relatedContent.isNotEmpty)
-                    SizedBox(
-                      height: 4.h,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: relatedContent.length,
-                        separatorBuilder: (_, __) => SizedBox(width: 2.w),
-                        itemBuilder: (context, index) {
-                          final related = relatedContent[index];
-                          return GestureDetector(
-                            onTap: () => onRelatedContentTap(related),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.3),
-                                  width: 0.5,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _getContentTypeIcon(related.contentType),
-                                    color: Colors.white,
-                                    size: 14,
-                                  ),
-                                  SizedBox(width: 1.5.w),
-                                  ConstrainedBox(
-                                    constraints: BoxConstraints(maxWidth: 40.w),
-                                    child: Text(
-                                      related.title ?? 'View',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  SizedBox(width: 1.w),
-                                  Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    size: 10,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                  // Content links — all MediaContent extracted from this video
+                  _buildContentPills(),
                 ],
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildContentPills() {
+    // Build a list of all content items: current + siblings
+    final allContent = <MediaContent>[content, ...siblingContent];
+
+    return SizedBox(
+      height: 3.5.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: allContent.length,
+        separatorBuilder: (_, __) => SizedBox(width: 2.w),
+        itemBuilder: (context, index) {
+          final item = allContent[index];
+          return GestureDetector(
+            onTap: () {
+              if (index == 0) {
+                onContentTap();
+              } else {
+                onSiblingTap(item);
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  width: 0.5,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getContentTypeIcon(item.contentType),
+                    color: Colors.white,
+                    size: 13,
+                  ),
+                  SizedBox(width: 1.5.w),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 40.w),
+                    child: Text(
+                      item.title ?? 'Content',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -287,5 +256,3 @@ class _ActionButton extends StatelessWidget {
     );
   }
 }
-
-

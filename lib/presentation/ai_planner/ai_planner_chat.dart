@@ -1,8 +1,10 @@
 // lib/presentation/ai_planner/ai_planner_chat.dart
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sizer/sizer.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
@@ -35,6 +37,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   late TabController _tabController;
+  late StreamSubscription _intentDataStreamSubscription;
 
   List<ChatMessage> _messages = [];
   bool _isLoading = false;
@@ -53,6 +56,13 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     _tabController = TabController(length: 5, vsync: this, initialIndex: 4);
     _initializeChat();
     _getCurrentLocation();
+
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    });
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    }, onError: (err) {});
   }
 
   @override
@@ -64,7 +74,22 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
     _scrollController.dispose();
     _focusNode.dispose();
     _tabController.dispose();
+    _intentDataStreamSubscription.cancel();
     super.dispose();
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> sharedFiles) {
+    if (sharedFiles.isEmpty) return;
+    final firstFile = sharedFiles.first;
+    final Map<String, String> routeArguments = {};
+    if (firstFile.type == SharedMediaType.text || firstFile.type == SharedMediaType.url) {
+      if (firstFile.path.isNotEmpty) routeArguments["url"] = firstFile.path;
+    } else if (firstFile.type == SharedMediaType.image || firstFile.type == SharedMediaType.video || firstFile.type == SharedMediaType.file) {
+      if (firstFile.path.isNotEmpty) routeArguments["filePath"] = firstFile.path;
+    }
+    if (routeArguments.isNotEmpty) {
+      Navigator.of(context).pushNamed(AppRoutes.shareExtensionInterface, arguments: routeArguments);
+    }
   }
 
   @override
@@ -964,7 +989,7 @@ class _AIPlannerChatState extends State<AIPlannerChat> with TickerProviderStateM
                 color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
-              text: 'Favorites',
+              text: 'Favs',
             ),
             Tab(
               icon: CustomIconWidget(

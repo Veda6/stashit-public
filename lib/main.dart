@@ -21,8 +21,9 @@ Future<void> main() async {
   await dotenv.load();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Suppress verbose InAppWebView logging (e.g. "VideoTime" spam from YouTube player)
-  await InAppWebViewController.setWebContentsDebuggingEnabled(kDebugMode);
+  // Disable WebView debugging to suppress AndroidInAppWebViewController log spam
+  // (mali_winsys GPU errors are Android driver-level and can only be filtered via adb logcat)
+  await InAppWebViewController.setWebContentsDebuggingEnabled(false);
 
   bool _hasShownError = false;
 

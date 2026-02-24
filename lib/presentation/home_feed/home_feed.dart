@@ -421,7 +421,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                 color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
-              text: 'Favorites',
+
+              text: 'Favs',
             ),
             Tab(
               icon: CustomIconWidget(

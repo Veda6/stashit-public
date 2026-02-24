@@ -1,10 +1,13 @@
 // lib/presentation/explore_map/explore_map.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import '../../core/app_export.dart';
 import '../../models/media_content.dart';
@@ -26,6 +29,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
   final MapService _mapService = MapConfig.getService();
   final MapController _mapController = MapController();
   late TabController _tabController;
+  late StreamSubscription _intentDataStreamSubscription;
 
   List<MediaContent> _contentWithLocation = [];
   MediaContent? _selectedContent;
@@ -47,13 +51,35 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
     _tabController = TabController(length: 5, vsync: this, initialIndex: 3);
     _getCurrentLocation();
     _fetchContentWithLocation();
+
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    });
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    }, onError: (err) {});
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _mapController.dispose();
+    _intentDataStreamSubscription.cancel();
     super.dispose();
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> sharedFiles) {
+    if (sharedFiles.isEmpty) return;
+    final firstFile = sharedFiles.first;
+    final Map<String, String> routeArguments = {};
+    if (firstFile.type == SharedMediaType.text || firstFile.type == SharedMediaType.url) {
+      if (firstFile.path.isNotEmpty) routeArguments["url"] = firstFile.path;
+    } else if (firstFile.type == SharedMediaType.image || firstFile.type == SharedMediaType.video || firstFile.type == SharedMediaType.file) {
+      if (firstFile.path.isNotEmpty) routeArguments["filePath"] = firstFile.path;
+    }
+    if (routeArguments.isNotEmpty) {
+      Navigator.of(context).pushNamed(AppRoutes.shareExtensionInterface, arguments: routeArguments);
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -416,7 +442,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
                 color: _currentTabIndex == 2 ? AppTheme.lightTheme.colorScheme.primary : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
-              text: 'Favorites',
+              text: 'Favs',
             ),
             Tab(
               icon: CustomIconWidget(

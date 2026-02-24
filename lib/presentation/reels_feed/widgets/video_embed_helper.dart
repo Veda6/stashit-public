@@ -3,11 +3,31 @@
 /// Detects video platform and generates embeddable HTML for InAppWebView.
 class VideoEmbedHelper {
   /// Supported platforms
-  static const _youtubeHosts = ['youtube.com', 'www.youtube.com', 'youtu.be', 'm.youtube.com', 'youtube.com'];
+  static const _youtubeHosts = [
+    'youtube.com',
+    'www.youtube.com',
+    'youtu.be',
+    'm.youtube.com',
+  ];
   static const _instagramHosts = ['instagram.com', 'www.instagram.com'];
-  static const _facebookHosts = ['facebook.com', 'www.facebook.com', 'fb.watch', 'm.facebook.com'];
-  static const _twitterHosts = ['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com'];
-  static const _tiktokHosts = ['tiktok.com', 'www.tiktok.com', 'vm.tiktok.com'];
+  static const _facebookHosts = [
+    'facebook.com',
+    'www.facebook.com',
+    'fb.watch',
+    'm.facebook.com',
+  ];
+  static const _twitterHosts = [
+    'twitter.com',
+    'www.twitter.com',
+    'x.com',
+    'www.x.com',
+  ];
+  static const _tiktokHosts = [
+    'tiktok.com',
+    'www.tiktok.com',
+    'vm.tiktok.com',
+    'vt.tiktok.com',
+  ];
 
   static VideoPlatform detectPlatform(String url) {
     final uri = Uri.tryParse(url);
@@ -15,10 +35,18 @@ class VideoEmbedHelper {
 
     final host = uri.host.toLowerCase();
     if (_youtubeHosts.any((h) => host.contains(h))) return VideoPlatform.youtube;
-    if (_instagramHosts.any((h) => host.contains(h))) return VideoPlatform.instagram;
-    if (_facebookHosts.any((h) => host.contains(h))) return VideoPlatform.facebook;
-    if (_twitterHosts.any((h) => host.contains(h))) return VideoPlatform.twitter;
-    if (_tiktokHosts.any((h) => host.contains(h))) return VideoPlatform.tiktok;
+    if (_instagramHosts.any((h) => host.contains(h))) {
+      return VideoPlatform.instagram;
+    }
+    if (_facebookHosts.any((h) => host.contains(h))) {
+      return VideoPlatform.facebook;
+    }
+    if (_twitterHosts.any((h) => host.contains(h))) {
+      return VideoPlatform.twitter;
+    }
+    if (_tiktokHosts.any((h) => host.contains(h))) {
+      return VideoPlatform.tiktok;
+    }
     return VideoPlatform.unknown;
   }
 
@@ -49,7 +77,7 @@ class VideoEmbedHelper {
 
     switch (platform) {
       case VideoPlatform.youtube:
-        return _youtubeEmbedHtml(videoUrl);
+        return generateYoutubeEmbedHtml(videoUrl);
       case VideoPlatform.instagram:
         return _instagramEmbedHtml(videoUrl);
       case VideoPlatform.facebook:
@@ -69,12 +97,20 @@ class VideoEmbedHelper {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
     .container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
     iframe { border: none; }
   </style>
+  <script>
+    // Suppress all console output to prevent bridge spam
+    console.log = function(){};
+    console.warn = function(){};
+    console.info = function(){};
+    console.debug = function(){};
+  </script>
 </head>
 <body>
   <div class="container">
@@ -85,12 +121,35 @@ class VideoEmbedHelper {
 ''';
   }
 
-  static String _youtubeEmbedHtml(String url) {
-    // YouTube videos are loaded directly via URL in ReelVideoPlayer.
-    // This is only called as a fallback if video ID extraction fails.
+  /// YouTube embed HTML — uses youtube-nocookie.com iframe with proper referrer
+  /// policy. Primary YouTube playback is handled in ReelVideoPlayer directly.
+  /// This fallback is only used when going through generateEmbedHtml().
+  static String generateYoutubeEmbedHtml(String url) {
     final videoId = extractYoutubeVideoId(url);
     if (videoId == null) return _fallbackEmbedHtml(url);
-    return _fallbackEmbedHtml('https://www.youtube.com/embed/$videoId?autoplay=1&mute=1&playsinline=1');
+
+    const origin = 'https://saveitai.app';
+    final embedUrl =
+        'https://www.youtube-nocookie.com/embed/$videoId'
+        '?autoplay=1&mute=1&playsinline=1&controls=0'
+        '&rel=0&modestbranding=1&showinfo=0&fs=0'
+        '&iv_load_policy=3&disablekb=1'
+        '&loop=1&playlist=$videoId'
+        '&enablejsapi=1'
+        '&origin=${Uri.encodeComponent(origin)}'
+        '&widget_referrer=${Uri.encodeComponent(origin)}';
+
+    return _wrapHtml('''
+    <iframe 
+      width="100%" 
+      height="100%" 
+      src="$embedUrl"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="autoplay; encrypted-media; accelerometer; gyroscope; picture-in-picture"
+      allowfullscreen
+      style="position:absolute;top:0;left:0;width:100%;height:100%;">
+    </iframe>
+    ''');
   }
 
   static String _instagramEmbedHtml(String url) {
@@ -101,19 +160,6 @@ class VideoEmbedHelper {
       width="100%" 
       height="100%" 
       src="$embedUrl"
-      allowfullscreen
-      style="position:absolute;top:0;left:0;width:100%;height:100%;">
-    </iframe>
-    ''');
-  }
-
-  static String _facebookEmbedHtml(String url) {
-    final encodedUrl = Uri.encodeComponent(url);
-    return _wrapHtml('''
-    <iframe 
-      width="100%" 
-      height="100%" 
-      src="https://www.facebook.com/plugins/video.php?href=$encodedUrl&show_text=false&autoplay=true&mute=true"
       allow="autoplay; encrypted-media"
       allowfullscreen
       style="position:absolute;top:0;left:0;width:100%;height:100%;">
@@ -121,8 +167,25 @@ class VideoEmbedHelper {
     ''');
   }
 
+  static String _facebookEmbedHtml(String url) {
+    // Use Facebook's Video Plugin for public videos
+    return _wrapHtml('''
+    <div id="fb-root"></div>
+    <script async defer crossorigin="anonymous" 
+      src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v18.0"></script>
+    <div class="fb-video" data-href="$url" data-width="auto" data-show-text="false"
+         data-autoplay="true" data-allowfullscreen="true"
+         style="width:100%;height:100%;">
+    </div>
+    <style>
+      .fb-video, .fb-video > span, .fb-video > span > iframe {
+        width: 100vw !important; height: 100vh !important;
+      }
+    </style>
+    ''');
+  }
+
   static String _twitterEmbedHtml(String url) {
-    // Twitter/X doesn't have a clean iframe embed, use a webview with the tweet URL
     return _wrapHtml('''
     <blockquote class="twitter-tweet" data-media-max-width="100%">
       <a href="$url"></a>
@@ -132,15 +195,42 @@ class VideoEmbedHelper {
   }
 
   static String _tiktokEmbedHtml(String url) {
+    // Extract video ID from full TikTok URLs (e.g. tiktok.com/@user/video/7582817760699354388)
+    String? videoId;
+    final uri = Uri.tryParse(url);
+    if (uri != null) {
+      final segments = uri.pathSegments;
+      final videoIdx = segments.indexOf('video');
+      if (videoIdx >= 0 && videoIdx + 1 < segments.length) {
+        videoId = segments[videoIdx + 1].split('?').first;
+      }
+    }
+
+    if (videoId != null) {
+      // Use TikTok's official embed with video ID (most reliable)
+      return _wrapHtml('''
+      <blockquote class="tiktok-embed" cite="$url" data-video-id="$videoId"
+        style="max-width:100%;min-width:100%;">
+      </blockquote>
+      <script async src="https://www.tiktok.com/embed.js"></script>
+      <style>
+        .tiktok-embed { max-width: 100% !important; min-width: 100% !important; }
+        .tiktok-embed iframe { width: 100% !important; height: 100vh !important; }
+      </style>
+      ''');
+    }
+
+    // Fallback for short URLs (vt.tiktok.com, vm.tiktok.com) — use blockquote with cite
     return _wrapHtml('''
-    <iframe 
-      width="100%" 
-      height="100%" 
-      src="https://www.tiktok.com/embed/v2/?url=$url"
-      allow="autoplay; encrypted-media"
-      allowfullscreen
-      style="position:absolute;top:0;left:0;width:100%;height:100%;">
-    </iframe>
+    <blockquote class="tiktok-embed" cite="$url"
+      style="max-width:100%;min-width:100%;">
+      <a href="$url"></a>
+    </blockquote>
+    <script async src="https://www.tiktok.com/embed.js"></script>
+    <style>
+      .tiktok-embed { max-width: 100% !important; min-width: 100% !important; }
+      .tiktok-embed iframe { width: 100% !important; height: 100vh !important; }
+    </style>
     ''');
   }
 
@@ -202,6 +292,5 @@ enum VideoPlatform {
   tiktok,
   unknown,
 }
-
 
 

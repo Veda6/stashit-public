@@ -1,7 +1,10 @@
 // lib/presentation/reels_feed/reels_feed.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
@@ -9,7 +12,7 @@ import '../../models/media_content.dart';
 import '../../services/api_service.dart';
 import './widgets/reel_video_player.dart';
 import './widgets/reel_overlay.dart';
-import './widgets/reel_notes_page.dart';
+import './widgets/reel_notes_sheet.dart';
 import './widgets/video_embed_helper.dart';
 
 class ReelsFeed extends StatefulWidget {
@@ -22,11 +25,12 @@ class ReelsFeed extends StatefulWidget {
 class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
   late TabController _tabController;
   late PageController _pageController;
+  late StreamSubscription _intentDataStreamSubscription;
   final ApiService _apiService = ApiService();
 
   final List<MediaContent> _reels = [];
-  final Map<String, List<MediaContent>> _relatedContentCache = {};
-  final Map<String, bool> _loadingRelated = {};
+  final Map<String, List<MediaContent>> _siblingsCache = {};
+  final Map<String, bool> _loadingSiblings = {};
 
   bool _isLoading = true;
   bool _isLoadingMore = false;
@@ -42,13 +46,35 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
     _tabController = TabController(length: 5, vsync: this, initialIndex: 1);
     _pageController = PageController();
     _fetchReels(isRefresh: true);
+
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    });
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    }, onError: (err) {});
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
+    _intentDataStreamSubscription.cancel();
     super.dispose();
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> sharedFiles) {
+    if (sharedFiles.isEmpty) return;
+    final firstFile = sharedFiles.first;
+    final Map<String, String> routeArguments = {};
+    if (firstFile.type == SharedMediaType.text || firstFile.type == SharedMediaType.url) {
+      if (firstFile.path.isNotEmpty) routeArguments["url"] = firstFile.path;
+    } else if (firstFile.type == SharedMediaType.image || firstFile.type == SharedMediaType.video || firstFile.type == SharedMediaType.file) {
+      if (firstFile.path.isNotEmpty) routeArguments["filePath"] = firstFile.path;
+    }
+    if (routeArguments.isNotEmpty) {
+      Navigator.of(context).pushNamed(AppRoutes.shareExtensionInterface, arguments: routeArguments);
+    }
   }
 
   Future<void> _fetchReels({bool isRefresh = false}) async {
@@ -61,7 +87,6 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
         _currentPage = 0;
         _hasNextPage = true;
         _reels.clear();
-        _relatedContentCache.clear();
         _errorMessage = null;
       });
     } else {
@@ -70,50 +95,26 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
     }
 
     try {
-      // Fetch all content and filter for video items on the client side
-      final allContent = await _apiService.listMediaByCategory(
-        'All',
+      final videoReels = await _apiService.getVideoReels(
         page: isRefresh ? 0 : _currentPage + 1,
         size: 20,
       );
-
-      final videoContent = allContent
-          .where((mc) =>
-              (mc.videoUrl != null && mc.videoUrl!.isNotEmpty) ||
-              _isVideoSourceUrl(mc.sourceUrl))
-          .toList();
-
-      // Deduplicate by source video — for YouTube normalize to video ID,
-      // since the same video can appear as youtube.com/watch?v=X, /shorts/X, youtu.be/X
-      final seen = <String>{};
-      if (!isRefresh) {
-        for (final mc in _reels) {
-          final key = _deduplicationKey(mc);
-          if (key.isNotEmpty) seen.add(key);
-        }
-      }
-      final deduped = <MediaContent>[];
-      for (final mc in videoContent) {
-        final key = _deduplicationKey(mc);
-        if (key.isNotEmpty && seen.add(key)) {
-          deduped.add(mc);
-        }
-      }
 
       setState(() {
         if (isRefresh) {
           _reels.clear();
         }
-        _reels.addAll(deduped);
+        _reels.addAll(videoReels);
         _currentPage = isRefresh ? 0 : _currentPage + 1;
-        _hasNextPage = allContent.length >= 20;
+        _hasNextPage = videoReels.length >= 20;
         _isLoading = false;
         _isLoadingMore = false;
       });
 
-      // Pre-fetch related content for first few reels
-      for (int i = 0; i < _reels.length && i < 3; i++) {
-        _fetchRelatedContent(_reels[i]);
+      // Pre-fetch siblings for first reels
+      if (isRefresh && _reels.isNotEmpty) {
+        _fetchSiblingsFor(0);
+        if (_reels.length > 1) _fetchSiblingsFor(1);
       }
     } catch (e) {
       setState(() {
@@ -124,114 +125,82 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
     }
   }
 
-  bool _isVideoSourceUrl(String? url) {
-    if (url == null || url.isEmpty) return false;
-    final lower = url.toLowerCase();
-    return lower.contains('youtube.com') ||
-        lower.contains('youtu.be') ||
-        lower.contains('instagram.com/reel') ||
-        lower.contains('instagram.com/p/') ||
-        lower.contains('tiktok.com') ||
-        lower.contains('facebook.com/watch') ||
-        lower.contains('fb.watch') ||
-        lower.contains('twitter.com') && lower.contains('/video') ||
-        lower.contains('x.com') && lower.contains('/status');
-  }
-
-  Future<void> _fetchRelatedContent(MediaContent content) async {
-    if (_relatedContentCache.containsKey(content.id)) return;
-    if (_loadingRelated[content.id] == true) return;
-
-    _loadingRelated[content.id] = true;
-    if (mounted) setState(() {});
-
-    try {
-      final related = await _apiService.getRelatedContent(content.id, limit: 5);
-      _relatedContentCache[content.id] = related;
-    } catch (_) {
-      _relatedContentCache[content.id] = [];
-    } finally {
-      _loadingRelated[content.id] = false;
-      if (mounted) setState(() {});
-    }
-  }
-
   String _getVideoUrl(MediaContent content) {
-    // For YouTube: prefer sourceUrl (the page URL) since videoUrl might be
-    // a direct stream URL that doesn't work with embed
     final sourceUrl = content.sourceUrl ?? '';
-    if (_isVideoSourceUrl(sourceUrl)) {
+    if (sourceUrl.isNotEmpty && VideoEmbedHelper.detectPlatform(sourceUrl) != VideoPlatform.unknown) {
       return sourceUrl;
     }
-    // Fallback to videoUrl
     if (content.videoUrl != null && content.videoUrl!.isNotEmpty) {
       return content.videoUrl!;
     }
     return sourceUrl;
   }
 
-  /// Normalize video URL to a dedup key.
-  /// For YouTube, extract video ID so youtube.com/watch?v=X, /shorts/X, youtu.be/X all map to same key.
-  String _deduplicationKey(MediaContent content) {
-    final url = _getVideoUrl(content);
-    final platform = VideoEmbedHelper.detectPlatform(url);
-    if (platform == VideoPlatform.youtube) {
-      final videoId = VideoEmbedHelper.extractYoutubeVideoId(url);
-      return videoId != null ? 'yt:$videoId' : url.toLowerCase().trim();
-    }
-    return url.toLowerCase().trim();
-  }
-
   void _onPageChanged(int index) {
     setState(() => _currentReelIndex = index);
-
-    // Pre-fetch related content for nearby reels
-    for (int i = index; i < _reels.length && i < index + 3; i++) {
-      _fetchRelatedContent(_reels[i]);
-    }
 
     // Load more when nearing the end
     if (index >= _reels.length - 3 && _hasNextPage && !_isLoadingMore) {
       _fetchReels();
     }
+
+    // Fetch siblings for current and next reel
+    _fetchSiblingsFor(index);
+    if (index + 1 < _reels.length) _fetchSiblingsFor(index + 1);
   }
 
-  void _openNotesPage(MediaContent content) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ReelNotesPage(
-          content: content,
-          onNotesSaved: (newNotes) {
-            // Update the local content's personalMessage
-            final index = _reels.indexWhere((r) => r.id == content.id);
-            if (index != -1) {
-              setState(() {
-                _reels[index] = MediaContent(
-                  id: content.id,
-                  sourceUrl: content.sourceUrl,
-                  personalMessage: newNotes.isEmpty ? null : newNotes,
-                  schemaVersion: content.schemaVersion,
-                  title: content.title,
-                  description: content.description,
-                  imageUrl: content.imageUrl,
-                  videoUrl: content.videoUrl,
-                  city: content.city,
-                  categories: content.categories,
-                  tags: content.tags,
-                  mapUrl: content.mapUrl,
-                  contentType: content.contentType,
-                  metadata: content.metadata,
-                  createdBy: content.createdBy,
-                  createdAt: content.createdAt,
-                  metaDataText: content.metaDataText,
-                  location: content.location,
-                  isFavorite: content.isFavorite,
-                );
-              });
-            }
-          },
-        ),
+  void _fetchSiblingsFor(int index) {
+    if (index < 0 || index >= _reels.length) return;
+    final content = _reels[index];
+    if (_siblingsCache.containsKey(content.id) || _loadingSiblings[content.id] == true) return;
+    _loadingSiblings[content.id] = true;
+    _apiService.getSiblingContent(content.id).then((siblings) {
+      if (mounted) {
+        setState(() {
+          _siblingsCache[content.id] = siblings;
+          _loadingSiblings[content.id] = false;
+        });
+      }
+    }).catchError((_) {
+      if (mounted) setState(() => _loadingSiblings[content.id] = false);
+    });
+  }
+
+  void _openNotesSheet(MediaContent content) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => ReelNotesSheet(
+        content: content,
+        onNotesSaved: (newNotes) {
+          final index = _reels.indexWhere((r) => r.id == content.id);
+          if (index != -1) {
+            setState(() {
+              _reels[index] = MediaContent(
+                id: content.id,
+                sourceUrl: content.sourceUrl,
+                personalMessage: newNotes.isEmpty ? null : newNotes,
+                schemaVersion: content.schemaVersion,
+                title: content.title,
+                description: content.description,
+                imageUrl: content.imageUrl,
+                videoUrl: content.videoUrl,
+                city: content.city,
+                categories: content.categories,
+                tags: content.tags,
+                mapUrl: content.mapUrl,
+                contentType: content.contentType,
+                metadata: content.metadata,
+                createdBy: content.createdBy,
+                createdAt: content.createdAt,
+                metaDataText: content.metaDataText,
+                location: content.location,
+                isFavorite: content.isFavorite,
+              );
+            });
+          }
+        },
       ),
     );
   }
@@ -285,12 +254,22 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
               SizedBox(height: 2.h),
               Text(
                 'Failed to load reels',
-                style: TextStyle(color: Colors.white70, fontSize: 16),
+                style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 1.h),
-              TextButton(
+              Text(
+                _errorMessage!,
+                style: TextStyle(color: Colors.white38, fontSize: 12),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 2.h),
+              ElevatedButton(
                 onPressed: () => _fetchReels(isRefresh: true),
-                child: Text('Retry'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white24,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Retry'),
               ),
             ],
           ),
@@ -335,8 +314,7 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
       itemBuilder: (context, index) {
         final content = _reels[index];
         final videoUrl = _getVideoUrl(content);
-        final related = _relatedContentCache[content.id] ?? [];
-        final isLoadingRelated = _loadingRelated[content.id] == true;
+        final siblings = _siblingsCache[content.id] ?? [];
 
         return Stack(
           fit: StackFit.expand,
@@ -345,6 +323,8 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
             ReelVideoPlayer(
               videoUrl: videoUrl,
               isActive: index == _currentReelIndex,
+              thumbnailUrl: content.imageUrl,
+              contentId: content.id,
             ),
 
             // Gradient overlay for readability at bottom
@@ -352,7 +332,7 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
               bottom: 0,
               left: 0,
               right: 0,
-              height: 40.h,
+              height: 30.h,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -372,11 +352,10 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
             // Content overlay
             ReelOverlay(
               content: content,
-              relatedContent: related,
-              isLoadingRelated: isLoadingRelated,
-              onNotesTap: () => _openNotesPage(content),
+              siblingContent: siblings,
+              onNotesTap: () => _openNotesSheet(content),
               onContentTap: () => _navigateToContentDetail(content),
-              onRelatedContentTap: (related) => _navigateToContentDetail(related),
+              onSiblingTap: (sibling) => _navigateToContentDetail(sibling),
             ),
           ],
         );
@@ -435,7 +414,7 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
                 color: _currentTabIndex == 2 ? Colors.white : Colors.white54,
                 size: 24,
               ),
-              child: Text('Favorites', style: TextStyle(color: _currentTabIndex == 2 ? Colors.white : Colors.white54, fontSize: 10)),
+              child: Text('Favs', style: TextStyle(color: _currentTabIndex == 2 ? Colors.white : Colors.white54, fontSize: 10)),
             ),
             Tab(
               icon: CustomIconWidget(
@@ -464,11 +443,4 @@ class _ReelsFeedState extends State<ReelsFeed> with TickerProviderStateMixin {
     );
   }
 }
-
-
-
-
-
-
-
 

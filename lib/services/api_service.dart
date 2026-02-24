@@ -165,6 +165,47 @@ class ApiService {
     }
   }
 
+  /// Fetch all MediaContent items extracted from the same source video.
+  Future<List<MediaContent>> getSiblingContent(String id) async {
+    try {
+      final response = await _apiClient.get('/content/$id/siblings', isAuthenticated: true);
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+        return data.map((e) => MediaContent.fromJson(e as Map<String, dynamic>)).toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// Fetch deduplicated video reels from the backend.
+  /// The backend handles video platform detection and YouTube deduplication.
+  Future<List<MediaContent>> getVideoReels({int page = 0, int size = 20}) async {
+    final response = await _apiClient.get('/content/reels?page=$page&size=$size', isAuthenticated: true);
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+      return data.map((e) => MediaContent.fromJson(e as Map<String, dynamic>)).toList();
+    } else {
+      throw Exception('Failed to load video reels: ${response.body}');
+    }
+  }
+
+  /// Extract a direct CDN stream URL for non-YouTube content.
+  /// The backend uses yt-dlp to resolve the sourceUrl to a direct playable video URL.
+  /// The video streams directly from the platform's CDN — zero bandwidth cost on backend.
+  /// Returns null if extraction fails (e.g. YouTube content, unavailable video).
+  Future<Map<String, dynamic>?> getStreamUrl(String contentId, {bool refresh = false}) async {
+    try {
+      final queryParam = refresh ? '?refresh=true' : '';
+      final response = await _apiClient.get('/content/$contentId/stream-url$queryParam', isAuthenticated: true);
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+    } catch (_) {
+      // Stream URL extraction failed — caller should fall back
+    }
+    return null;
+  }
+
   Future<void> sendLocationToServer(Position position) async {
     try {
       final response = await _apiClient.post(

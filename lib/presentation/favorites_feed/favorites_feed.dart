@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sizer/sizer.dart';
 import 'package:saveitai/models/media_content.dart';
 import 'package:saveitai/services/api_service.dart';
@@ -27,6 +28,7 @@ class FavoritesFeed extends StatefulWidget {
 class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
+  late StreamSubscription _intentDataStreamSubscription;
 
   final ApiService _apiService = ApiService();
   final List<MediaContent> _favoritesList = [];
@@ -47,15 +49,36 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
     super.initState();
     _tabController = TabController(length: 5, vsync: this, initialIndex: 2);
     _scrollController.addListener(_onScroll);
-
     _fetchFavorites(isRefresh: true);
+
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    });
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty) _handleSharedMedia(value);
+    }, onError: (err) {});
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
     _tabController.dispose();
+    _intentDataStreamSubscription.cancel();
     super.dispose();
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> sharedFiles) {
+    if (sharedFiles.isEmpty) return;
+    final firstFile = sharedFiles.first;
+    final Map<String, String> routeArguments = {};
+    if (firstFile.type == SharedMediaType.text || firstFile.type == SharedMediaType.url) {
+      if (firstFile.path.isNotEmpty) routeArguments["url"] = firstFile.path;
+    } else if (firstFile.type == SharedMediaType.image || firstFile.type == SharedMediaType.video || firstFile.type == SharedMediaType.file) {
+      if (firstFile.path.isNotEmpty) routeArguments["filePath"] = firstFile.path;
+    }
+    if (routeArguments.isNotEmpty) {
+      Navigator.of(context).pushNamed(AppRoutes.shareExtensionInterface, arguments: routeArguments);
+    }
   }
 
   Future<void> _fetchFavorites({bool isRefresh = false}) async {
@@ -378,7 +401,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
                     : AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                 size: 24,
               ),
-              text: 'Favorites',
+              text: 'Favs',
             ),
             Tab(
               icon: CustomIconWidget(

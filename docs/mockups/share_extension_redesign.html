@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stash-It — Redesigned Share Extension + User Categories Mockup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #E8ECF0;
+            padding: 30px;
+        }
+        h1 { text-align: center; font-size: 22px; color: #1a1a1a; margin-bottom: 6px; }
+        h2 { text-align: center; font-size: 14px; color: #666; margin-bottom: 30px; font-weight: 400; }
+        .mockup-row {
+            display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; margin-bottom: 50px;
+        }
+        .section-title {
+            width: 100%; text-align: center; font-size: 18px; font-weight: 700;
+            color: #3021B1; margin-bottom: 10px; padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .section-subtitle {
+            width: 100%; text-align: center; font-size: 13px; color: #888;
+            margin-bottom: 20px;
+        }
+
+        /* Phone frame */
+        .phone {
+            width: 375px; height: 780px; background: #fff; border-radius: 40px;
+            overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            position: relative; border: 8px solid #1a1a1a;
+        }
+        .phone-status-bar {
+            height: 44px; background: #fff; display: flex; align-items: center;
+            justify-content: center; font-size: 14px; font-weight: 600; color: #000;
+        }
+
+        /* Share sheet overlay */
+        .overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: rgba(0,0,0,0.45); top: 0;
+            display: flex; align-items: flex-end;
+        }
+        .sheet {
+            background: #FAFBFC; border-radius: 20px 20px 0 0; width: 100%;
+            max-height: 92%; overflow-y: auto;
+        }
+
+        /* Sheet header */
+        .sheet-handle {
+            width: 36px; height: 4px; background: #D1D5DB; border-radius: 2px;
+            margin: 10px auto 0;
+        }
+        .sheet-header {
+            display: flex; align-items: center; padding: 14px 16px 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        .sheet-logo {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: linear-gradient(135deg, #E84393, #6C5CE7, #0984E3);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: #fff; font-size: 18px;
+        }
+        .sheet-app-name { margin-left: 10px; font-size: 16px; font-weight: 700; color: #1a1a1a; flex: 1; }
+        .sheet-cancel { font-size: 14px; color: #888; cursor: pointer; }
+
+        /* Input section */
+        .input-section { padding: 12px 16px; }
+        .url-input {
+            display: flex; align-items: center; gap: 8px;
+            background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 10px;
+            padding: 10px 12px; font-size: 13px; color: #111;
+        }
+        .url-input .icon { color: #9CA3AF; font-size: 16px; }
+        .url-input .url-text { flex: 1; color: #374151; font-size: 13px; }
+        .url-input .clear-btn { color: #9CA3AF; font-size: 14px; cursor: pointer; }
+
+        /* URL Preview */
+        .url-preview {
+            margin: 10px 16px 0; display: flex; gap: 10px;
+            background: #F8F9FA; border: 1px solid #E8ECF0; border-radius: 10px;
+            padding: 10px; align-items: center;
+        }
+        .url-preview-thumb {
+            width: 56px; height: 56px; border-radius: 8px; background: #ddd;
+            flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .url-preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .url-preview-info { flex: 1; min-width: 0; }
+        .url-preview-title { font-size: 13px; font-weight: 600; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .url-preview-domain { font-size: 11px; color: #888; margin-top: 2px; }
+        .url-preview-badge {
+            display: inline-block; margin-top: 4px; padding: 2px 8px;
+            background: #EEF2FF; border-radius: 10px; font-size: 10px;
+            color: #4338CA; font-weight: 600;
+        }
+
+        /* Processing Tier Selector */
+        .tier-section { padding: 8px 16px; }
+        .tier-label { font-size: 12px; font-weight: 600; color: #6B7280; margin-bottom: 6px; letter-spacing: 0.3px; }
+        .tier-pills { display: flex; gap: 6px; }
+        .tier-pill {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            padding: 8px 4px; border-radius: 10px; border: 1.5px solid #E5E7EB;
+            background: #fff; cursor: pointer; transition: all 0.2s;
+        }
+        .tier-pill.active {
+            border-color: #3021B1; background: #EEF2FF;
+        }
+        .tier-pill .tier-icon { font-size: 18px; margin-bottom: 2px; }
+        .tier-pill .tier-name { font-size: 10px; font-weight: 600; color: #374151; }
+        .tier-pill .tier-desc { font-size: 9px; color: #9CA3AF; margin-top: 1px; text-align: center; }
+        .tier-pill.active .tier-name { color: #3021B1; }
+        .tier-pill.active .tier-desc { color: #6366F1; }
+        .auto-badge {
+            font-size: 8px; background: #3021B1; color: #fff; padding: 1px 5px;
+            border-radius: 6px; margin-top: 2px; font-weight: 600;
+        }
+
+        /* User Category Section */
+        .category-section { padding: 8px 16px; }
+        .category-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .category-header-icon { font-size: 16px; }
+        .category-header-text { font-size: 13px; font-weight: 600; color: #374151; }
+        .category-header-optional { font-size: 11px; color: #9CA3AF; margin-left: auto; }
+
+        .category-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .category-chip {
+            padding: 5px 12px; border-radius: 16px; font-size: 12px;
+            font-weight: 500; cursor: pointer; border: 1px solid #E5E7EB;
+            background: #fff; color: #4B5563; transition: all 0.15s;
+        }
+        .category-chip.selected {
+            background: #3021B1; color: #fff; border-color: #3021B1;
+        }
+        .category-chip.user-custom {
+            background: #FFF7ED; color: #C2410C; border-color: #FDBA74;
+        }
+        .category-chip.user-custom.selected {
+            background: #EA580C; color: #fff; border-color: #EA580C;
+        }
+
+        .add-custom-chip {
+            padding: 5px 12px; border-radius: 16px; font-size: 12px;
+            font-weight: 500; cursor: pointer; border: 1.5px dashed #9CA3AF;
+            background: transparent; color: #6B7280; display: flex;
+            align-items: center; gap: 4px;
+        }
+
+        /* Custom category input */
+        .custom-input-row {
+            display: flex; gap: 6px; align-items: center; margin-top: 6px;
+        }
+        .custom-input {
+            flex: 1; background: #F3F4F6; border: 1px solid #D1D5DB;
+            border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #111;
+        }
+        .custom-add-btn {
+            padding: 6px 14px; background: #3021B1; color: #fff;
+            border-radius: 8px; font-size: 12px; font-weight: 600; border: none;
+        }
+
+        /* Notes section */
+        .notes-section { padding: 8px 16px; }
+        .notes-container {
+            background: #F8F9FA; border: 1px solid #E8ECF0; border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .notes-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .notes-icon { font-size: 16px; color: #3021B1; }
+        .notes-label { font-size: 13px; font-weight: 600; color: #374151; }
+        .notes-count { font-size: 10px; color: #9CA3AF; margin-left: auto; }
+        .notes-input {
+            width: 100%; background: transparent; border: none; font-size: 13px;
+            color: #6B7280; outline: none; resize: none; min-height: 32px;
+        }
+
+        /* Save button */
+        .save-section { padding: 12px 16px 28px; }
+        .save-btn {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .save-btn.primary { background: #3021B1; color: #fff; }
+        .save-btn.success { background: #059669; color: #fff; }
+        .save-btn.disabled { background: #E5E7EB; color: #9CA3AF; }
+
+        /* ======== Content Card Mockup ======== */
+        .card-container { padding: 12px; background: #F0F2F5; }
+        .content-card {
+            background: #fff; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .card-image {
+            width: 100%; height: 180px; background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex; align-items: center; justify-content: center; color: #fff;
+            font-size: 40px; position: relative;
+        }
+        .card-body { padding: 14px; }
+        .card-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+
+        /* AI category badge */
+        .badge-ai {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 14px; font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-ai.food { background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; }
+        .badge-ai.travel { background: #EEF2FF; color: #4338CA; border: 1px solid #A5B4FC; }
+        .badge-ai.recipe { background: #FDF2F8; color: #BE185D; border: 1px solid #F9A8D4; }
+        .badge-ai.event { background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+
+        /* User category badge */
+        .badge-user {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 14px; font-size: 11px;
+            font-weight: 600; background: #FFF7ED; color: #9A3412;
+            border: 1px solid #FDBA74;
+        }
+        .badge-user .user-icon { font-size: 10px; }
+
+        .badge-separator {
+            width: 1px; height: 14px; background: #E5E7EB;
+        }
+
+        .card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .card-desc { font-size: 12px; color: #6B7280; line-height: 1.4; margin-bottom: 10px; }
+        .card-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 11px; color: #9CA3AF;
+        }
+        .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+        .card-tag {
+            padding: 2px 8px; background: #F3F4F6; border-radius: 10px;
+            font-size: 10px; color: #6B7280;
+        }
+
+        /* Smart suggestions */
+        .smart-suggestion {
+            display: flex; align-items: center; gap: 6px; margin-top: 8px;
+            padding: 8px 10px; background: #FFFBEB; border: 1px solid #FDE68A;
+            border-radius: 8px; font-size: 11px; color: #92400E;
+        }
+        .smart-suggestion .bulb { font-size: 14px; }
+
+        /* Content Detail badges section */
+        .detail-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 14px; }
+        .detail-ai-label { font-size: 9px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; width: 100%; margin-bottom: 2px; }
+        .detail-user-label { font-size: 9px; color: #EA580C; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; width: 100%; margin-bottom: 2px; margin-top: 6px; }
+
+        /* Annotations */
+        .annotation {
+            position: absolute; background: #FEF3C7; border: 1px solid #F59E0B;
+            border-radius: 6px; padding: 4px 8px; font-size: 10px; color: #92400E;
+            font-weight: 500; white-space: nowrap; z-index: 10;
+        }
+        .annotation::before {
+            content: ''; position: absolute; width: 8px; height: 8px;
+            background: #FEF3C7; border-left: 1px solid #F59E0B;
+            border-bottom: 1px solid #F59E0B; transform: rotate(-45deg);
+            bottom: -5px; left: 20px;
+        }
+
+        .label-badge {
+            font-size: 9px; background: #F3F4F6; color: #6B7280; padding: 1px 5px;
+            border-radius: 4px; font-weight: 600; display: inline-block; vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🔖 Stash-It — Redesigned Share Extension Interface</h1>
+<h2>Option 3: Hybrid (Smart Default + User Override) + User Categorization</h2>
+
+<!-- ============ SECTION 1: SHARE SHEET MOCKUPS ============ -->
+
+<div class="mockup-row">
+    <div class="section-title">1. Share Sheet — URL Shared from YouTube</div>
+    <div class="section-subtitle">AI auto-detects "Full Extract" for video content. User can change tier + add personal categories.</div>
+</div>
+
+<div class="mockup-row">
+
+    <!-- Mockup A: Default State (YouTube URL) -->
+    <div class="phone">
+        <div class="phone-status-bar">9:41</div>
+        <div class="overlay">
+            <div class="sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <div class="sheet-logo">S</div>
+                    <div class="sheet-app-name">Stash-It</div>
+                    <div class="sheet-cancel">Cancel</div>
+                </div>
+
+                <!-- URL Input -->
+                <div class="input-section">
+                    <div class="url-input">
+                        <span class="icon">🔗</span>
+                        <span class="url-text">https://youtube.com/shorts/xK8f...</span>
+                        <span class="clear-btn">✕</span>
+                    </div>
+                </div>
+
+                <!-- URL Preview -->
+                <div class="url-preview">
+                    <div class="url-preview-thumb" style="background: #C4302B;">
+                        <span style="color: #fff; font-size: 24px;">▶</span>
+                    </div>
+                    <div class="url-preview-info">
+                        <div class="url-preview-title">Best Ramen in Melbourne CBD</div>
+                        <div class="url-preview-domain">youtube.com • 0:58</div>
+                        <span class="url-preview-badge">📹 Video detected</span>
+                    </div>
+                </div>
+
+                <!-- Processing Tier -->
+                <div class="tier-section">
+                    <div class="tier-label">PROCESSING LEVEL</div>
+                    <div class="tier-pills">
+                        <div class="tier-pill">
+                            <span class="tier-icon">🔖</span>
+                            <span class="tier-name">Save Only</span>
+                            <span class="tier-desc">No AI</span>
+                        </div>
+                        <div class="tier-pill">
+                            <span class="tier-icon">🏷️</span>
+                            <span class="tier-name">Categorize</span>
+                            <span class="tier-desc">Title + Tags</span>
+                        </div>
+                        <div class="tier-pill active">
+                            <span class="tier-icon">🔍</span>
+                            <span class="tier-name">Full Extract</span>
+                            <span class="tier-desc">Deep analysis</span>
+                            <span class="auto-badge">AUTO</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Category -->
+                <div class="category-section">
+                    <div class="category-header">
+                        <span class="category-header-icon">📂</span>
+                        <span class="category-header-text">Your Collection</span>
+                        <span class="category-header-optional">Optional</span>
+                    </div>
+                    <div class="category-chips">
+                        <div class="category-chip">🍕 Eat List</div>
+                        <div class="category-chip selected">🎯 Must Try</div>
+                        <div class="category-chip">📍 Melbourne</div>
+                        <div class="category-chip user-custom">🏷️ Date Night</div>
+                        <div class="category-chip">💼 Work Lunch</div>
+                        <div class="add-custom-chip">+ New</div>
+                    </div>
+                    <div class="smart-suggestion">
+                        <span class="bulb">💡</span>
+                        Suggested: <strong style="margin-left: 3px;">Eat List</strong>, <strong>Melbourne</strong> — based on your past saves
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="notes-section">
+                    <div class="notes-container">
+                        <div class="notes-header">
+                            <span class="notes-icon">📝</span>
+                            <span class="notes-label">Personal Notes</span>
+                            <span class="notes-count">0/200</span>
+                        </div>
+                        <div class="notes-input">James recommended this place...</div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="save-section">
+                    <button class="save-btn primary">
+                        🔍 Save & Extract
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mockup B: Save Only (Article URL) -->
+    <div class="phone">
+        <div class="phone-status-bar">9:41</div>
+        <div class="overlay">
+            <div class="sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <div class="sheet-logo">S</div>
+                    <div class="sheet-app-name">Stash-It</div>
+                    <div class="sheet-cancel">Cancel</div>
+                </div>
+
+                <!-- URL Input -->
+                <div class="input-section">
+                    <div class="url-input">
+                        <span class="icon">🔗</span>
+                        <span class="url-text">https://medium.com/flutter-tips...</span>
+                        <span class="clear-btn">✕</span>
+                    </div>
+                </div>
+
+                <!-- URL Preview -->
+                <div class="url-preview">
+                    <div class="url-preview-thumb" style="background: #292929;">
+                        <span style="color: #fff; font-size: 18px; font-weight: 800;">M</span>
+                    </div>
+                    <div class="url-preview-info">
+                        <div class="url-preview-title">10 Flutter Tips Every Dev Should Know</div>
+                        <div class="url-preview-domain">medium.com • Article</div>
+                        <span class="url-preview-badge">📄 Article detected</span>
+                    </div>
+                </div>
+
+                <!-- Processing Tier — Save Only selected for article -->
+                <div class="tier-section">
+                    <div class="tier-label">PROCESSING LEVEL</div>
+                    <div class="tier-pills">
+                        <div class="tier-pill active">
+                            <span class="tier-icon">🔖</span>
+                            <span class="tier-name">Save Only</span>
+                            <span class="tier-desc">Instant</span>
+                            <span class="auto-badge">AUTO</span>
+                        </div>
+                        <div class="tier-pill">
+                            <span class="tier-icon">🏷️</span>
+                            <span class="tier-name">Categorize</span>
+                            <span class="tier-desc">Title + Tags</span>
+                        </div>
+                        <div class="tier-pill">
+                            <span class="tier-icon">📝</span>
+                            <span class="tier-name">Summarize</span>
+                            <span class="tier-desc">Key points</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Category — with custom input shown -->
+                <div class="category-section">
+                    <div class="category-header">
+                        <span class="category-header-icon">📂</span>
+                        <span class="category-header-text">Your Collection</span>
+                        <span class="category-header-optional">Optional</span>
+                    </div>
+                    <div class="category-chips">
+                        <div class="category-chip selected">💻 Dev Resources</div>
+                        <div class="category-chip">📚 Read Later</div>
+                        <div class="category-chip">🎓 Learning</div>
+                        <div class="category-chip user-custom">🚀 Flutter</div>
+                        <div class="add-custom-chip">+ New</div>
+                    </div>
+                    <div class="custom-input-row">
+                        <input class="custom-input" placeholder="e.g., Interview Prep" value="Mobile Dev">
+                        <button class="custom-add-btn">Add</button>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="notes-section">
+                    <div class="notes-container">
+                        <div class="notes-header">
+                            <span class="notes-icon">📝</span>
+                            <span class="notes-label">Personal Notes</span>
+                            <span class="notes-count">0/200</span>
+                        </div>
+                        <div class="notes-input" style="color: #D1D5DB;">Add personal notes...</div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="save-section">
+                    <button class="save-btn primary">
+                        🔖 Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mockup C: Success State -->
+    <div class="phone">
+        <div class="phone-status-bar">9:41</div>
+        <div class="overlay">
+            <div class="sheet" style="max-height: 50%;">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <div class="sheet-logo">S</div>
+                    <div class="sheet-app-name">Stash-It</div>
+                    <div class="sheet-cancel">Cancel</div>
+                </div>
+
+                <div style="padding: 30px 16px; text-align: center;">
+                    <div style="width: 60px; height: 60px; background: #ECFDF5; border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                        ✅
+                    </div>
+                    <div style="font-size: 17px; font-weight: 700; color: #111827; margin-bottom: 4px;">
+                        Saved to your stash!
+                    </div>
+                    <div style="font-size: 13px; color: #6B7280; margin-bottom: 4px;">
+                        We're extracting the details — you'll be notified when ready.
+                    </div>
+                    <div style="display: flex; gap: 6px; justify-content: center; margin-top: 12px;">
+                        <span style="padding: 3px 10px; background: #EEF2FF; border-radius: 10px; font-size: 11px; color: #4338CA; font-weight: 600;">🔍 Full Extract</span>
+                        <span style="padding: 3px 10px; background: #FFF7ED; border-radius: 10px; font-size: 11px; color: #C2410C; font-weight: 600;">🎯 Must Try</span>
+                    </div>
+                </div>
+
+                <div class="save-section">
+                    <button class="save-btn success">✓ Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SECTION 2: CONTENT CARD WITH DUAL CATEGORIES ============ -->
+
+<div class="mockup-row">
+    <div class="section-title">2. Content Card — Dual Category Display</div>
+    <div class="section-subtitle">AI category (auto-detected) shown alongside the user's personal collection tag. User tag only shows when provided.</div>
+</div>
+
+<div class="mockup-row">
+
+    <!-- Card A: Both AI + User Category -->
+    <div style="width: 375px;">
+        <div style="padding: 4px 0; font-size: 12px; color: #888; text-align: center; margin-bottom: 8px;">Card with AI + User categories</div>
+        <div class="content-card">
+            <div class="card-image">🍜</div>
+            <div class="card-body">
+                <div class="card-badges">
+                    <span class="badge-ai food">🤖 Food</span>
+                    <span class="badge-separator"></span>
+                    <span class="badge-user">👤 Must Try</span>
+                    <span class="badge-user">👤 Date Night</span>
+                </div>
+                <div class="card-title">Best Ramen in Melbourne CBD</div>
+                <div class="card-desc">A cozy ramen shop in Chinatown serving authentic tonkotsu broth with handmade noodles.</div>
+                <div class="card-tags">
+                    <span class="card-tag">ramen</span>
+                    <span class="card-tag">japanese</span>
+                    <span class="card-tag">melbourne</span>
+                    <span class="card-tag">chinatown</span>
+                </div>
+                <div class="card-footer">
+                    <span>📍 0.8 km away • Saved 2h ago</span>
+                    <span>❤️</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card B: Only AI Category (user didn't add any) -->
+    <div style="width: 375px;">
+        <div style="padding: 4px 0; font-size: 12px; color: #888; text-align: center; margin-bottom: 8px;">Card with AI category only (no user tag)</div>
+        <div class="content-card">
+            <div class="card-image" style="background: linear-gradient(135deg, #059669, #34D399);">✈️</div>
+            <div class="card-body">
+                <div class="card-badges">
+                    <span class="badge-ai travel">🤖 Travel</span>
+                </div>
+                <div class="card-title">Hidden Waterfall Hike near Blue Mountains</div>
+                <div class="card-desc">A stunning 3km trail through lush rainforest leading to an untouched waterfall.</div>
+                <div class="card-tags">
+                    <span class="card-tag">hiking</span>
+                    <span class="card-tag">waterfall</span>
+                    <span class="card-tag">blue mountains</span>
+                </div>
+                <div class="card-footer">
+                    <span>📍 85 km away • Saved 1d ago</span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card C: Save Only (no AI, user category only) -->
+    <div style="width: 375px;">
+        <div style="padding: 4px 0; font-size: 12px; color: #888; text-align: center; margin-bottom: 8px;">Save Only — user category only, no AI processing</div>
+        <div class="content-card">
+            <div class="card-image" style="background: #374151; font-size: 20px;">📄 medium.com</div>
+            <div class="card-body">
+                <div class="card-badges">
+                    <span class="badge-user">👤 Dev Resources</span>
+                    <span class="badge-user">👤 Flutter</span>
+                </div>
+                <div class="card-title">10 Flutter Tips Every Dev Should Know</div>
+                <div class="card-desc" style="color: #9CA3AF; font-style: italic;">No AI processing — saved as bookmark</div>
+                <div class="card-footer">
+                    <span>Saved 5m ago</span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SECTION 3: CONTENT DETAIL VIEW — BADGES ============ -->
+
+<div class="mockup-row">
+    <div class="section-title">3. Content Detail View — Category Badges</div>
+    <div class="section-subtitle">Both AI and User categories visible in the detail view with clear labeling</div>
+</div>
+
+<div class="mockup-row">
+    <div style="width: 375px; background: #fff; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden;">
+        <!-- Hero image -->
+        <div style="height: 200px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 48px;">
+            🍜
+        </div>
+        <!-- Badges area -->
+        <div class="detail-badges">
+            <span class="detail-ai-label">🤖 AI CATEGORIZED</span>
+            <span class="badge-ai food" style="font-size: 12px; padding: 4px 12px;">🍕 Food</span>
+            <span class="badge-ai food" style="font-size: 12px; padding: 4px 12px;">Fine Dining</span>
+            <span class="badge-ai food" style="font-size: 12px; padding: 4px 12px;">Japanese</span>
+
+            <span class="detail-user-label">👤 YOUR COLLECTIONS</span>
+            <span class="badge-user" style="font-size: 12px; padding: 4px 12px;">🎯 Must Try</span>
+            <span class="badge-user" style="font-size: 12px; padding: 4px 12px;">🌙 Date Night</span>
+        </div>
+        <!-- Title -->
+        <div style="padding: 0 14px 14px;">
+            <div style="font-size: 20px; font-weight: 700; color: #111827;">Best Ramen in Melbourne CBD</div>
+            <div style="font-size: 13px; color: #6B7280; margin-top: 4px; line-height: 1.5;">
+                A cozy ramen shop in Chinatown serving authentic tonkotsu broth with handmade noodles. Known for their 18-hour slow-cooked pork bone broth.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SECTION 4: SMART FEATURES ============ -->
+
+<div class="mockup-row">
+    <div class="section-title">4. Smart Features — How Smarts Work</div>
+    <div class="section-subtitle">Intelligent suggestions, auto-detection, and learning from user behavior</div>
+</div>
+
+<div class="mockup-row" style="max-width: 900px; margin: 0 auto;">
+    <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+
+        <div style="background: #fff; border-radius: 12px; padding: 16px; border-left: 4px solid #3021B1;">
+            <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 6px;">💡 Smart Tier Auto-Detection</div>
+            <div style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                • YouTube / Instagram / TikTok → <strong>Full Extract</strong><br>
+                • News / Blog / Medium → <strong>Save Only</strong><br>
+                • PDF / Document → <strong>Summarize</strong><br>
+                • Unknown URL → <strong>Quick Categorize</strong><br>
+                • Image file → <strong>Full Extract</strong>
+            </div>
+        </div>
+
+        <div style="background: #fff; border-radius: 12px; padding: 16px; border-left: 4px solid #EA580C;">
+            <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 6px;">📂 Smart Category Suggestions</div>
+            <div style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                • Show user's <strong>most-used categories</strong> first<br>
+                • Suggest categories based on <strong>URL domain</strong><br>
+                • Suggest based on <strong>past similar saves</strong><br>
+                • Recently used categories appear at top<br>
+                • "Melbourne" auto-suggested for .com.au URLs
+            </div>
+        </div>
+
+        <div style="background: #fff; border-radius: 12px; padding: 16px; border-left: 4px solid #059669;">
+            <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 6px;">🔀 Dual Category System</div>
+            <div style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                • <span class="label-badge">🤖 AI</span> categories = content type (Food, Travel, etc.)<br>
+                • <span class="label-badge" style="background:#FFF7ED; color:#9A3412;">👤 User</span> categories = personal organization<br>
+                • Both stored independently, both searchable<br>
+                • Filter by either or both on home feed<br>
+                • User categories persist across saves as suggestions
+            </div>
+        </div>
+
+        <div style="background: #fff; border-radius: 12px; padding: 16px; border-left: 4px solid #7C3AED;">
+            <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 6px;">⚡ Processing Button Adapts</div>
+            <div style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                • Save Only → button shows "🔖 Save" (instant)<br>
+                • Quick Categorize → "🏷️ Save & Categorize"<br>
+                • Full Extract → "🔍 Save & Extract"<br>
+                • Summarize → "📝 Save & Summarize"<br>
+                • Clear visual feedback for each tier
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ============ SECTION 5: TIER COMPARISON ============ -->
+
+<div class="mockup-row" style="margin-top: 30px;">
+    <div class="section-title">5. Processing Tier Comparison</div>
+</div>
+
+<div class="mockup-row" style="max-width: 800px; margin: 0 auto;">
+    <table style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
+        <thead>
+            <tr style="background: #F8F9FA;">
+                <th style="padding: 12px 16px; text-align: left; font-size: 12px; color: #6B7280; font-weight: 600;">Feature</th>
+                <th style="padding: 12px; text-align: center; font-size: 12px; color: #6B7280; font-weight: 600;">🔖 Save Only</th>
+                <th style="padding: 12px; text-align: center; font-size: 12px; color: #6B7280; font-weight: 600;">🏷️ Categorize</th>
+                <th style="padding: 12px; text-align: center; font-size: 12px; color: #6B7280; font-weight: 600;">🔍 Full Extract</th>
+                <th style="padding: 12px; text-align: center; font-size: 12px; color: #6B7280; font-weight: 600;">📝 Summarize</th>
+            </tr>
+        </thead>
+        <tbody style="font-size: 12px;">
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Speed</td>
+                <td style="padding: 8px; text-align: center; color: #059669; font-weight: 600;">Instant</td>
+                <td style="padding: 8px; text-align: center; color: #D97706;">~3s</td>
+                <td style="padding: 8px; text-align: center; color: #DC2626;">~10-15s</td>
+                <td style="padding: 8px; text-align: center; color: #D97706;">~5s</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Title & Description</td>
+                <td style="padding: 8px; text-align: center;">OG tags</td>
+                <td style="padding: 8px; text-align: center;">✅ AI</td>
+                <td style="padding: 8px; text-align: center;">✅ AI</td>
+                <td style="padding: 8px; text-align: center;">✅ AI</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Auto Category & Tags</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Full Metadata</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Summary / Key Points</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Location / Map</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">❌</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">Gemini API Cost</td>
+                <td style="padding: 8px; text-align: center; color: #059669; font-weight: 600;">$0</td>
+                <td style="padding: 8px; text-align: center; color: #D97706;">Low</td>
+                <td style="padding: 8px; text-align: center; color: #DC2626;">High</td>
+                <td style="padding: 8px; text-align: center; color: #D97706;">Medium</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0;">
+                <td style="padding: 8px 16px; color: #374151;">User Categories</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+                <td style="padding: 8px; text-align: center;">✅</td>
+            </tr>
+            <tr style="border-top: 1px solid #F0F0F0; background: #F8F9FA;">
+                <td style="padding: 8px 16px; color: #374151; font-weight: 600;">Best For</td>
+                <td style="padding: 8px; text-align: center; font-size: 11px;">Quick bookmarks, articles</td>
+                <td style="padding: 8px; text-align: center; font-size: 11px;">Random links, tweets</td>
+                <td style="padding: 8px; text-align: center; font-size: 11px;">Videos, restaurants, events</td>
+                <td style="padding: 8px; text-align: center; font-size: 11px;">PDFs, long articles</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
+

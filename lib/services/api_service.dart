@@ -114,6 +114,20 @@ class ApiService {
     }
   }
 
+  /// Reprocess existing content with AI. Returns 202 Accepted (async).
+  Future<void> reprocessContent(String contentId, String processingLevel) async {
+    final response = await _apiClient.post(
+      '/content/$contentId/reprocess',
+      body: jsonEncode({'processingLevel': processingLevel}),
+      isAuthenticated: true,
+    );
+    if (response.statusCode == 202) {
+      return;
+    } else {
+      throw Exception('Failed to reprocess content: ${response.body}');
+    }
+  }
+
   /// Save an AI-suggested MediaContent directly via /content/create
   Future<MediaContent> saveMediaContentDirect(MediaContent content) async {
     final body = content.toJson();

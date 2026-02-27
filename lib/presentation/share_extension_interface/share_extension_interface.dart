@@ -1,19 +1,17 @@
-import 'dart:async'; // Import async for the Timer
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
-import 'package:saveitai/models/media_content.dart';
 import 'package:saveitai/services/gemini/gemini_input_handler.dart';
 
 import '../../core/app_export.dart';
-import '../../data/mock_data.dart';
 import '../../widgets/snackbar_helper.dart';
-import './widgets/content_preview_widget.dart';
 import './widgets/notes_input_widget.dart';
-import './widgets/processing_indicator_widget.dart';
+import './widgets/processing_tier_widget.dart';
+import './widgets/user_categories_widget.dart';
 
 class ShareExtensionInterface extends StatefulWidget {
   final String? initialUrl;
@@ -39,12 +37,13 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
 
   // Processing state
   bool _isProcessing = false;
-  String? _processingMessage;
-  String? _errorMessage;
-  // CHANGE: _processedContent is no longer needed here as we are not waiting for the result.
-  // List<MediaContent> _processedContent = [];
-  bool _showProcessingResultIndicator = false;
-  bool _isSuccess = false; // CHANGE: Added a new state to track success
+  bool _isSuccess = false;
+
+  // Processing tier and user categories
+  ProcessingTier _selectedTier = ProcessingTier.full;
+  ProcessingTier? _autoDetectedTier;
+  bool _showSummarize = false;
+  List<String> _userCategories = [];
 
   @override
   void initState() {
@@ -52,11 +51,23 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
 
     if (widget.initialUrl != null && widget.initialUrl!.isNotEmpty) {
       _urlController.text = widget.initialUrl!;
+      _autoDetectTier(widget.initialUrl);
     } else if (widget.initialFilePath != null && widget.initialFilePath!.isNotEmpty) {
-      // If a file path was passed, create the File object for it
       _selectedFile = File(widget.initialFilePath!);
+      _showSummarize = true;
+      _autoDetectedTier = ProcessingTier.full;
+      _selectedTier = ProcessingTier.full;
     }
     _initializeAnimations();
+  }
+
+  void _autoDetectTier(String? url) {
+    final detected = ProcessingTierWidget.detectTierForUrl(url);
+    setState(() {
+      _autoDetectedTier = detected;
+      _selectedTier = detected;
+      _showSummarize = ProcessingTierWidget.shouldShowSummarize(url, _selectedFile != null);
+    });
   }
 
   void _initializeAnimations() {
@@ -116,9 +127,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
 
     setState(() {
       _isProcessing = true;
-      _showProcessingResultIndicator = true;
-      _processingMessage = "Saving your content...";
-      _errorMessage = null;
+      _isSuccess = false;
     });
 
     try {
@@ -129,22 +138,19 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         _urlController.text.isNotEmpty ? _urlController.text : null,
         _selectedFile,
         personalMessage: personalMessage,
+        processingLevel: ProcessingTierWidget.tierToApiString(_selectedTier),
+        userCategories: _userCategories.isNotEmpty ? _userCategories : null,
       );
 
       // Success Path
       setState(() {
         _isProcessing = false;
         _isSuccess = true;
-        _errorMessage = null;
       });
-      // Show a success snackbar using the centralized helper (5s default + Close)
-      showSuccessSnackBar(context, 'Saved', "Saved to your stash! We’re getting it ready for you — stay tuned!");
     } catch (e) {
       // Error Path
       setState(() {
-        _errorMessage = "Failed to save: ${e.toString()}";
         _isProcessing = false;
-        _showProcessingResultIndicator = true;
       });
       // Show error toast for the failed save
       showErrorSnackBar(context, 'Failed', 'Failed to save: ${e.toString()}');
@@ -172,7 +178,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.5),
+      backgroundColor: Colors.black.withValues(alpha: 0.5),
       body: GestureDetector(
         onTap: _cancel,
         child: Container(
@@ -212,12 +218,25 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
                                 SizedBox(height: 2.h),
                                 _buildInputSection(),
                                 SizedBox(height: 2.h),
-                                ProcessingIndicatorWidget(
-                                  isVisible: _showProcessingResultIndicator, // Controlled by new state
-                                  message: _errorMessage ?? _processingMessage,
-                                  isLoading: _isProcessing,
-                                  isError: _errorMessage != null,
-                                  isSuccess: _isSuccess,
+                                ProcessingTierWidget(
+                                  selectedTier: _selectedTier,
+                                  autoDetectedTier: _autoDetectedTier,
+                                  showSummarize: _showSummarize,
+                                  onTierChanged: (tier) {
+                                    setState(() {
+                                      _selectedTier = tier;
+                                    });
+                                  },
+                                ),
+                                SizedBox(height: 2.h),
+                                UserCategoriesWidget(
+                                  selectedCategories: _userCategories,
+                                  sourceUrl: _urlController.text,
+                                  onCategoriesChanged: (categories) {
+                                    setState(() {
+                                      _userCategories = categories;
+                                    });
+                                  },
                                 ),
                                 SizedBox(height: 2.h),
                                 NotesInputWidget(
@@ -251,7 +270,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         color: AppTheme.lightTheme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
+          color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -312,7 +331,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.lightTheme.colorScheme.shadow.withOpacity(0.1),
+            color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -325,49 +344,29 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
             width: 12.w,
             height: 0.5.h,
             decoration: BoxDecoration(
-              color: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
+              color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          SizedBox(height: 2.h),
+          SizedBox(height: 1.5.h),
           Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              // App logo
-              Container(
-                width: 10.w,
-                height: 10.w,
-                decoration: BoxDecoration(
-                  color: AppTheme.lightTheme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: CustomIconWidget(
-                    iconName: 'bookmark',
-                    color: Colors.white,
-                    size: 24,
+              GestureDetector(
+                onTap: _cancel,
+                child: Container(
+                  width: 9.w,
+                  height: 9.w,
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightTheme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    shape: BoxShape.circle,
                   ),
-                ),
-              ),
-              SizedBox(width: 3.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Stash-It',
-                      style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  child: Center(
+                    child: Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                     ),
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: _cancel,
-                child: Text(
-                  'Cancel',
-                  style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -409,7 +408,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         onPressed: null, // Disabled
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.lightTheme.colorScheme.primary,
-          disabledBackgroundColor: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
+          disabledBackgroundColor: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -443,8 +442,8 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.lightTheme.colorScheme.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppTheme.lightTheme.colorScheme.outline.withOpacity(0.3),
-          disabledForegroundColor: AppTheme.lightTheme.colorScheme.onSurface.withOpacity(0.5),
+          disabledBackgroundColor: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+          disabledForegroundColor: AppTheme.lightTheme.colorScheme.onSurface.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -454,14 +453,14 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
           children: [
             CustomIconWidget(
               iconName: 'save',
-              color: canSave ? Colors.white : AppTheme.lightTheme.colorScheme.onSurface.withOpacity(0.5),
+              color: canSave ? Colors.white : AppTheme.lightTheme.colorScheme.onSurface.withValues(alpha: 0.5),
               size: 20,
             ),
             SizedBox(width: 2.w),
             Text(
-              'Save Content',
+              _getButtonLabel(),
               style: AppTheme.lightTheme.textTheme.labelLarge?.copyWith(
-                color: canSave ? Colors.white : AppTheme.lightTheme.colorScheme.onSurface.withOpacity(0.5),
+                color: canSave ? Colors.white : AppTheme.lightTheme.colorScheme.onSurface.withValues(alpha: 0.5),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -477,7 +476,7 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         color: AppTheme.lightTheme.scaffoldBackgroundColor,
         boxShadow: [
           BoxShadow(
-            color: AppTheme.lightTheme.colorScheme.shadow.withOpacity(0.1),
+            color: AppTheme.lightTheme.colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -495,5 +494,18 @@ class _ShareExtensionInterfaceState extends State<ShareExtensionInterface> with 
         ),
       ),
     );
+  }
+
+  String _getButtonLabel() {
+    switch (_selectedTier) {
+      case ProcessingTier.none:
+        return 'Save';
+      case ProcessingTier.quick:
+        return 'Save & Categorize';
+      case ProcessingTier.full:
+        return 'Save & Extract';
+      case ProcessingTier.summarize:
+        return 'Save & Summarize';
+    }
   }
 }

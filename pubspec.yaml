@@ -62,8 +62,6 @@ dependencies:
       url: https://github.com/KasemJaffer/receive_sharing_intent
       ref: 2cea396843cd3ab1b5ec4334be4233864637874e
 
-  # Snackbar UI
-  awesome_snackbar_content: ^0.1.8
 
   # Map dependencies
   flutter_map: ^6.1.0

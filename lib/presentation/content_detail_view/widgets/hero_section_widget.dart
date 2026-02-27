@@ -8,13 +8,17 @@ import '../../../image_and_icon_data.dart';
 class HeroSectionWidget extends StatefulWidget {
   final String imageUrl;
   final String? youtubeUrl;
-  final String category; // Added category
+  final String category;
+  final String? sourceUrl;
+  final String? processingLevel;
 
   const HeroSectionWidget({
     super.key,
     required this.imageUrl,
     this.youtubeUrl,
-    required this.category, // Required category
+    required this.category,
+    this.sourceUrl,
+    this.processingLevel,
   });
 
   @override
@@ -32,26 +36,32 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
   }
 
   List<Widget> _buildCarouselItems() {
-    final items = <Widget>[
-      ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Image.network(
-          widget.imageUrl,
-          width: double.infinity,
-          height: 25.h,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            final assetPath = getCategoryAssetImage(widget.category);
-            return Image.asset(
-              assetPath,
-              width: double.infinity,
-              height: 25.h,
-              fit: BoxFit.cover,
-            );
-          },
+    final hasValidImage = widget.imageUrl.isNotEmpty && widget.imageUrl.startsWith('http');
+    final isNoneLevel = widget.processingLevel == 'NONE';
+
+    final items = <Widget>[];
+
+    if (hasValidImage) {
+      items.add(
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.network(
+            widget.imageUrl,
+            width: double.infinity,
+            height: 25.h,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return _buildFallbackHero();
+            },
+          ),
         ),
-      ),
-    ];
+      );
+    } else if (isNoneLevel && widget.sourceUrl != null) {
+      // For NONE-level bookmarks, show a styled domain card
+      items.add(_buildBookmarkHero());
+    } else {
+      items.add(_buildFallbackHero());
+    }
     if (widget.youtubeUrl != null && widget.youtubeUrl!.isNotEmpty) {
       final videoId = YoutubePlayer.convertUrlToId(widget.youtubeUrl!);
       if (videoId != null) {
@@ -79,6 +89,69 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
       }
     }
     return items;
+  }
+
+  Widget _buildFallbackHero() {
+    final assetPath = getCategoryAssetImage(widget.category);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.asset(
+        assetPath,
+        width: double.infinity,
+        height: 25.h,
+        fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  Widget _buildBookmarkHero() {
+    String domain = '';
+    try {
+      domain = Uri.parse(widget.sourceUrl!).host;
+    } catch (_) {}
+
+    final faviconUrl = domain.isNotEmpty
+        ? 'https://www.google.com/s2/favicons?domain=$domain&sz=128'
+        : '';
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        height: 25.h,
+        color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.08),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (faviconUrl.isNotEmpty)
+              Image.network(
+                faviconUrl,
+                width: 64,
+                height: 64,
+                errorBuilder: (_, __, ___) => Icon(
+                  Icons.bookmark_rounded,
+                  size: 64,
+                  color: AppTheme.lightTheme.colorScheme.primary,
+                ),
+              )
+            else
+              Icon(
+                Icons.bookmark_rounded,
+                size: 64,
+                color: AppTheme.lightTheme.colorScheme.primary,
+              ),
+            SizedBox(height: 1.h),
+            Text(
+              domain.isNotEmpty ? domain : 'Bookmark',
+              style: AppTheme.lightTheme.textTheme.bodyLarge?.copyWith(
+                color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override

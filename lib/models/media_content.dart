@@ -35,6 +35,7 @@ class MediaContent {
   final String? city;
   final List<String>? categories;
   final List<String>? tags;
+  final List<String>? userCategories; // User's personal collection tags
   final String? mapUrl;
   final ContentType? contentType;
   final dynamic metadata;
@@ -44,6 +45,7 @@ class MediaContent {
   final GeoJsonPoint? location;
   bool isFavorite;
   bool excludeFromSuggestions;
+  final String? processingLevel; // NONE, QUICK, FULL, SUMMARIZE
 
   MediaContent({
     required this.id,
@@ -57,6 +59,7 @@ class MediaContent {
     this.videoUrl,
     this.categories,
     this.tags,
+    this.userCategories,
     this.mapUrl,
     this.contentType,
     this.metadata,
@@ -66,6 +69,7 @@ class MediaContent {
     this.location,
     this.isFavorite = false,
     this.excludeFromSuggestions = false,
+    this.processingLevel,
   });
 
   factory MediaContent.fromJson(Map<String, dynamic> json) {
@@ -81,6 +85,7 @@ class MediaContent {
       videoUrl: json['videoUrl']?.toString(),
       categories: json['categories'] != null ? List<String>.from((json['categories'] as List).map((e) => e.toString())) : null,
       tags: json['tags'] != null ? List<String>.from((json['tags'] as List).map((e) => e.toString())) : null,
+      userCategories: json['userCategories'] != null ? List<String>.from((json['userCategories'] as List).map((e) => e.toString())) : null,
       mapUrl: json['mapUrl']?.toString(),
       contentType: json['contentType'] != null
           ? ContentType.values.firstWhere(
@@ -95,6 +100,7 @@ class MediaContent {
       isFavorite: json['favorite'] ?? json['isFavorite'] ?? false,
       excludeFromSuggestions: json['excludeFromSuggestions'] ?? false,
       location: _tryParseLocation(json['location']),
+      processingLevel: json['processingLevel']?.toString(),
     );
   }
 
@@ -129,6 +135,7 @@ class MediaContent {
         'videoUrl': videoUrl,
         'categories': categories,
         'tags': tags,
+        'userCategories': userCategories,
         'mapUrl': mapUrl,
         'contentType': contentType?.toString().split('.').last,
         'metadata': metadata,
@@ -138,5 +145,13 @@ class MediaContent {
         'location': location?.toJson(),
         'isFavorite': isFavorite,
         'excludeFromSuggestions': excludeFromSuggestions,
+        'processingLevel': processingLevel,
       };
+
+  /// Whether this content was saved without AI processing
+  bool get isNoneLevel => processingLevel == 'NONE';
+
+  /// Whether this content has a valid image URL
+  bool get hasValidImage =>
+      imageUrl != null && imageUrl!.isNotEmpty && imageUrl!.startsWith('http');
 }

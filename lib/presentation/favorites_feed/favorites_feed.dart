@@ -77,6 +77,7 @@ class _FavoritesFeedState extends State<FavoritesFeed> with TickerProviderStateM
       if (firstFile.path.isNotEmpty) routeArguments["filePath"] = firstFile.path;
     }
     if (routeArguments.isNotEmpty) {
+      ReceiveSharingIntent.instance.reset();
       Navigator.of(context).pushNamed(AppRoutes.shareExtensionInterface, arguments: routeArguments);
     }
   }

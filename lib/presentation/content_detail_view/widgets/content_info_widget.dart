@@ -211,6 +211,41 @@ class _ContentInfoWidgetState extends State<ContentInfoWidget> {
             ],
           ),
           SizedBox(height: 2.h),
+          // User categories (if any)
+          if (widget.contentData["userCategories"] != null &&
+              (widget.contentData["userCategories"] as List).isNotEmpty) ...[
+            Wrap(
+              spacing: 2.w,
+              runSpacing: 0.5.h,
+              children: [
+                ...(widget.contentData["userCategories"] as List).map((uc) =>
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFFDBA74)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person_outline, size: 12, color: const Color(0xFF9A3412)),
+                        SizedBox(width: 1.w),
+                        Text(
+                          uc.toString(),
+                          style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF9A3412),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 1.h),
+          ],
           Text(
             widget.contentData["title"] as String,
             style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(

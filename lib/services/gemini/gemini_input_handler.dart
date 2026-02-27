@@ -61,7 +61,11 @@ class GeminiInputHandler {
   //   return mediaContentList;
   // }
 
-  Future<void> handleAndSendToGemini(String? sourceUrl, File? sourceFile, {String? personalMessage}) async {
+  Future<void> handleAndSendToGemini(String? sourceUrl, File? sourceFile, {
+    String? personalMessage,
+    String? processingLevel,
+    List<String>? userCategories,
+  }) async {
     if ((sourceUrl == null || sourceUrl.isEmpty) && sourceFile == null) {
       throw Exception('No input provided.');
     }
@@ -71,9 +75,11 @@ class GeminiInputHandler {
         gcsFileUri: null,
         gcsFileMimeType: null,
         personalMessage: personalMessage,
+        processingLevel: processingLevel,
+        userCategories: userCategories,
       )); // Fire and forget
     } else if (sourceFile != null) {
-      final tempPath = await copyToTempFile(file: sourceFile, prefix: 'temp'); // Copy to temp to ensure consistent file extension
+      final tempPath = await copyToTempFile(file: sourceFile, prefix: 'temp');
       final fileBytes = await File(tempPath).readAsBytes();
       final mimeType = lookupMimeType(tempPath, headerBytes: fileBytes);
       if (mimeType == null || !supportedMimeTypes.contains(mimeType)) {
@@ -90,6 +96,8 @@ class GeminiInputHandler {
           gcsFileUri: gsFileUri,
           gcsFileMimeType: mimeType,
           personalMessage: personalMessage,
+          processingLevel: processingLevel,
+          userCategories: userCategories,
         )); // Fire and forget
       } else {
         throw Exception('Unsuccessful file upload.');

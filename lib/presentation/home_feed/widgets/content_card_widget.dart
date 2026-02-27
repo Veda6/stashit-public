@@ -124,13 +124,32 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (imageUrl.isNotEmpty) _buildImageSection(imageUrl),
+              if (content.hasValidImage)
+                _buildImageSection(imageUrl)
+              else if (content.isNoneLevel && content.sourceUrl != null)
+                _buildBookmarkHeader(content.sourceUrl!)
+              else if (imageUrl.isEmpty)
+                const SizedBox.shrink()
+              else
+                _buildImageSection(imageUrl),
               Padding(
                 padding: EdgeInsets.all(4.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildCategoryBadge(category),
+                    // Dual category badges
+                    Wrap(
+                      spacing: 2.w,
+                      runSpacing: 0.5.h,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _buildCategoryBadge(category),
+                        if (content.userCategories != null && content.userCategories!.isNotEmpty) ...[
+                          Container(width: 1, height: 14, color: AppTheme.borderLight),
+                          ...content.userCategories!.map((uc) => _buildUserCategoryBadge(uc)),
+                        ],
+                      ],
+                    ),
                     SizedBox(height: 1.h),
                     _buildTitle(title),
                     if (description.isNotEmpty) ...[
@@ -183,6 +202,69 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
             fit: BoxFit.cover,
           ),
         ),
+      ),
+    );
+  }
+
+  /// Compact header for NONE-level bookmarks that have no image.
+  /// Shows a favicon from the domain + site name indicator.
+  Widget _buildBookmarkHeader(String sourceUrl) {
+    String domain = '';
+    try {
+      domain = Uri.parse(sourceUrl).host;
+    } catch (_) {}
+
+    final faviconUrl = domain.isNotEmpty
+        ? 'https://www.google.com/s2/favicons?domain=$domain&sz=64'
+        : '';
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+      decoration: BoxDecoration(
+        color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.06),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      child: Row(
+        children: [
+          if (faviconUrl.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.network(
+                faviconUrl,
+                width: 24,
+                height: 24,
+                errorBuilder: (_, __, ___) => Icon(Icons.bookmark_outline,
+                    size: 24, color: AppTheme.lightTheme.colorScheme.primary),
+              ),
+            )
+          else
+            Icon(Icons.bookmark_outline,
+                size: 24, color: AppTheme.lightTheme.colorScheme.primary),
+          SizedBox(width: 2.w),
+          Expanded(
+            child: Text(
+              domain.isNotEmpty ? domain : 'Bookmark',
+              style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.3.h),
+            decoration: BoxDecoration(
+              color: AppTheme.lightTheme.colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              'Bookmark',
+              style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+                color: AppTheme.lightTheme.colorScheme.primary,
+                fontSize: 10,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -247,6 +329,32 @@ class _ContentCardWidgetState extends State<ContentCardWidget> {
     if (icon == Icons.event) return 'event';
     if (icon == Icons.school) return 'school';
     return 'bookmark';
+  }
+
+  Widget _buildUserCategoryBadge(String category) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.4.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFFDBA74)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.person_outline, size: 11, color: const Color(0xFF9A3412)),
+          SizedBox(width: 0.8.w),
+          Text(
+            category,
+            style: AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF9A3412),
+              fontWeight: FontWeight.w600,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTitle(String title) {

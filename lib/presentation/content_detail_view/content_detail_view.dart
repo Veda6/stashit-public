@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_export.dart';
 import '../../models/media_content.dart';
 import '../../services/api_service.dart';
+import '../../widgets/snackbar_helper.dart';
 import './widgets/action_buttons_widget.dart';
 import './widgets/content_info_widget.dart';
 import './widgets/enriched_metadata_widget.dart';
@@ -29,6 +30,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
   late List<MediaContent> relatedContent;
   bool _showRecategorizeModal = false;
   bool _isDeleting = false; // CHANGE: Track deletion state
+  bool _isReprocessing = false;
   late bool _excludeFromSuggestions;
 
   final ApiService _apiService = ApiService();
@@ -70,6 +72,7 @@ class _ContentDetailViewState extends State<ContentDetailView> {
       "contentType": content.contentType?.name ?? 'OTHER',
       "categories": content.categories ?? [],
       "tags": content.tags ?? [],
+      "userCategories": content.userCategories ?? [],
       "sourceUrl": content.sourceUrl,
       "createdAt": content.createdAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
       "metadata": content.metadata ?? <String, dynamic>{},
@@ -81,6 +84,138 @@ class _ContentDetailViewState extends State<ContentDetailView> {
     if (Navigator.canPop(context)) {
       Navigator.pop(context);
     }
+  }
+
+  Widget _buildProcessWithAiButton() {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 1.h),
+      child: ElevatedButton.icon(
+        onPressed: _showReprocessBottomSheet,
+        icon: Icon(Icons.auto_awesome, size: 20),
+        label: Text('Process with AI'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.lightTheme.colorScheme.primary,
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.symmetric(vertical: 1.5.h),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    );
+  }
+
+  void _showReprocessBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.lightTheme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.all(4.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 12.w, height: 0.5.h,
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text('Process with AI',
+                  style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              SizedBox(height: 0.5.h),
+              Text('Choose how you want AI to process this content',
+                  style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                  )),
+              SizedBox(height: 2.h),
+              _buildReprocessOption(
+                icon: Icons.bolt,
+                title: 'Quick Categorize',
+                description: 'Auto-categorize and add tags',
+                level: 'QUICK',
+              ),
+              SizedBox(height: 1.h),
+              _buildReprocessOption(
+                icon: Icons.auto_awesome,
+                title: 'Full Extraction',
+                description: 'Deep AI analysis — extract all details',
+                level: 'FULL',
+              ),
+              SizedBox(height: 1.h),
+              _buildReprocessOption(
+                icon: Icons.summarize,
+                title: 'Summarize',
+                description: 'Get a concise summary of the content',
+                level: 'SUMMARIZE',
+              ),
+              SizedBox(height: 2.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildReprocessOption({
+    required IconData icon,
+    required String title,
+    required String description,
+    required String level,
+  }) {
+    return InkWell(
+      onTap: () => _triggerReprocess(level),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppTheme.lightTheme.colorScheme.outline.withValues(alpha: 0.3)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: AppTheme.lightTheme.colorScheme.primary, size: 28),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(description, style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                  )),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: AppTheme.lightTheme.colorScheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _triggerReprocess(String level) {
+    Navigator.of(context).pop(); // Close bottom sheet
+    setState(() => _isReprocessing = true);
+
+    _apiService.reprocessContent(widget.content.id, level).then((_) {
+      if (mounted) {
+        setState(() => _isReprocessing = false);
+        showSuccessSnackBar(context, 'Processing', 'AI is processing your content. You\'ll be notified when ready.');
+      }
+    }).catchError((e) {
+      if (mounted) {
+        setState(() => _isReprocessing = false);
+        showErrorSnackBar(context, 'Failed', 'Failed to start processing: ${e.toString()}');
+      }
+    });
   }
 
   void _handleSharePressed() {
@@ -712,9 +847,32 @@ class _ContentDetailViewState extends State<ContentDetailView> {
                     imageUrl: imageUrl,
                     youtubeUrl: youtubeUrl,
                     category: contentData['categories'].isNotEmpty ? contentData['categories'].first.toString().toLowerCase() : 'miscellaneous',
+                    sourceUrl: widget.content.sourceUrl,
+                    processingLevel: widget.content.processingLevel,
                   ),
                 ),
                 SizedBox(height: 2.h),
+                // Process with AI button for NONE-level content
+                if (widget.content.isNoneLevel && !_isReprocessing)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    child: _buildProcessWithAiButton(),
+                  ),
+                if (_isReprocessing)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 20, height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: 3.w),
+                        Text('Processing with AI...', style: AppTheme.lightTheme.textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
                 ContentInfoWidget(
                   contentData: contentData,
                 ),

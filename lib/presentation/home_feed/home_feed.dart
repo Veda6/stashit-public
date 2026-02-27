@@ -93,6 +93,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     }
 
     if (routeArguments.isNotEmpty) {
+      ReceiveSharingIntent.instance.reset();
       Navigator.of(context).pushNamed(
         AppRoutes.shareExtensionInterface,
         arguments: routeArguments,
@@ -459,6 +460,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       backgroundColor: AppTheme.lightTheme.colorScheme.primary,
       foregroundColor: Colors.white,
       elevation: 4,
+      shape: const CircleBorder(),
       child: CustomIconWidget(
         iconName: 'add',
         color: Colors.white,

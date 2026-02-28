@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stash-It — UI/UX Redesign Requirements Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #3021B1;
+    --primary-light: #EDE9FE;
+    --secondary: #64748B;
+    --success: #059669;
+    --warning: #D97706;
+    --error: #DC2626;
+    --surface: #F8FAFC;
+    --bg: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --border: #E2E8F0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-primary);
+    background: var(--bg);
+    line-height: 1.7;
+    font-size: 14px;
+  }
+
+  .page-break { page-break-after: always; }
+
+  /* Cover Page */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #3021B1 0%, #1E1B4B 50%, #0F172A 100%);
+    color: white;
+    text-align: center;
+    padding: 60px 40px;
+  }
+  .cover .logo {
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 800;
+    margin-bottom: 40px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .cover h1 {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 8px;
+  }
+  .cover .subtitle {
+    font-size: 20px;
+    font-weight: 300;
+    opacity: 0.85;
+    margin-bottom: 48px;
+  }
+  .cover .meta {
+    font-size: 13px;
+    opacity: 0.6;
+    line-height: 2;
+  }
+  .cover .meta strong { opacity: 1; font-weight: 500; }
+  .cover .version-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 32px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Content Pages */
+  .content { max-width: 900px; margin: 0 auto; padding: 60px 40px; }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--primary);
+    margin-bottom: 8px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid var(--primary);
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 40px;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 28px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 6px;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  p { margin-bottom: 12px; color: var(--text-secondary); }
+
+  ul, ol { margin-bottom: 16px; padding-left: 24px; color: var(--text-secondary); }
+  li { margin-bottom: 6px; }
+  li strong { color: var(--text-primary); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 13px;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--surface); }
+  tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+  tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+  /* Info boxes */
+  .info-box {
+    background: var(--surface);
+    border-left: 4px solid var(--primary);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .info-box.warning {
+    border-left-color: var(--warning);
+    background: #FFFBEB;
+  }
+  .info-box.success {
+    border-left-color: var(--success);
+    background: #ECFDF5;
+  }
+  .info-box.error {
+    border-left-color: var(--error);
+    background: #FEF2F2;
+  }
+  .info-box p { margin: 0; font-size: 13px; }
+  .info-box strong { color: var(--text-primary); }
+
+  /* Color swatches */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .color-swatch {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .color-swatch .preview {
+    height: 56px;
+  }
+  .color-swatch .label {
+    padding: 8px 10px;
+    font-size: 11px;
+    background: white;
+  }
+  .color-swatch .label .name {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: block;
+  }
+  .color-swatch .label .hex {
+    color: var(--secondary);
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+  }
+
+  /* Spacing scale */
+  .spacing-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0;
+  }
+  .spacing-bar {
+    height: 20px;
+    background: var(--primary-light);
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    opacity: 0.6;
+  }
+  .spacing-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--secondary);
+    min-width: 80px;
+  }
+
+  /* Component cards */
+  .component-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .component-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--surface);
+  }
+  .component-card h4 {
+    margin-top: 0;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 15px;
+  }
+  .component-card p {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .component-card .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Screen spec cards */
+  .screen-spec {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .screen-spec-header {
+    background: var(--surface);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .screen-spec-header h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .screen-spec-header .route {
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .screen-spec-body { padding: 20px; }
+
+  /* Flow diagram */
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    margin: 12px 0;
+    gap: 16px;
+  }
+  .flow-step .circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .flow-step .desc {
+    flex: 1;
+    padding-top: 6px;
+  }
+  .flow-step .desc strong {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .flow-step .desc span {
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .flow-connector {
+    width: 2px;
+    height: 16px;
+    background: var(--border);
+    margin-left: 17px;
+  }
+
+  /* Priority matrix */
+  .priority-high { color: var(--error); font-weight: 600; }
+  .priority-medium { color: var(--warning); font-weight: 600; }
+  .priority-low { color: var(--success); font-weight: 600; }
+
+  /* TOC */
+  .toc { margin: 32px 0; }
+  .toc a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .toc a:hover { background: var(--surface); }
+  .toc a .sec-num {
+    color: var(--primary);
+    font-weight: 700;
+    margin-right: 12px;
+  }
+  .toc a .dots {
+    flex: 1;
+    border-bottom: 1px dotted var(--border);
+    margin: 0 12px;
+    height: 1px;
+  }
+  .toc a .page {
+    color: var(--secondary);
+    font-size: 13px;
+  }
+
+  /* Footer */
+  .page-footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    font-size: 11px;
+    color: var(--secondary);
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+
+  @media print {
+    .page-break { page-break-after: always; }
+    body { font-size: 12px; }
+    .content { padding: 40px 30px; }
+    .cover { min-height: 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <div class="logo">S</div>
+  <h1>Stash-It</h1>
+  <p class="subtitle">UI/UX Redesign Requirements Document</p>
+  <div class="meta">
+    <strong>Prepared for:</strong> Stash-It Mobile Application<br>
+    <strong>Document Type:</strong> Product Requirements & Design Specification<br>
+    <strong>Date:</strong> February 27, 2026<br>
+    <strong>Version:</strong> 1.0<br>
+    <strong>Platform:</strong> Flutter (Android — iOS planned)<br>
+    <strong>Status:</strong> Draft for Review
+  </div>
+  <div class="version-badge">Confidential — Internal Use Only</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="content">
+  <h1>Table of Contents</h1>
+  <nav class="toc">
+    <a href="#sec1"><span class="sec-num">01</span> Executive Summary <span class="dots"></span> <span class="page">§1</span></a>
+    <a href="#sec2"><span class="sec-num">02</span> Design Principles & Goals <span class="dots"></span> <span class="page">§2</span></a>
+    <a href="#sec3"><span class="sec-num">03</span> Current State Audit <span class="dots"></span> <span class="page">§3</span></a>
+    <a href="#sec4"><span class="sec-num">04</span> Design System Specification <span class="dots"></span> <span class="page">§4</span></a>
+    <a href="#sec5"><span class="sec-num">05</span> User Flow Diagrams <span class="dots"></span> <span class="page">§5</span></a>
+    <a href="#sec6"><span class="sec-num">06</span> Screen-by-Screen Specifications <span class="dots"></span> <span class="page">§6</span></a>
+    <a href="#sec7"><span class="sec-num">07</span> Component Library <span class="dots"></span> <span class="page">§7</span></a>
+    <a href="#sec8"><span class="sec-num">08</span> Motion & Interaction Spec <span class="dots"></span> <span class="page">§8</span></a>
+    <a href="#sec9"><span class="sec-num">09</span> Accessibility Requirements <span class="dots"></span> <span class="page">§9</span></a>
+    <a href="#sec10"><span class="sec-num">10</span> Implementation Priority Matrix <span class="dots"></span> <span class="page">§10</span></a>
+    <a href="#sec11"><span class="sec-num">11</span> Technical Constraints & Recommendations <span class="dots"></span> <span class="page">§11</span></a>
+  </nav>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 1: EXECUTIVE SUMMARY ==================== -->
+<div class="content" id="sec1">
+  <h1>1. Executive Summary</h1>
+
+  <h2><span class="num">1.1</span> Purpose</h2>
+  <p>This document defines the complete UI/UX requirements for the redesign of the <strong>Stash-It</strong> mobile application — an AI-powered content bookmarking and curation platform built with Flutter. The redesign aims to modernize the visual language, standardize the component system, improve user experience consistency across all screens, and prepare the app for scalable growth.</p>
+
+  <h2><span class="num">1.2</span> Product Overview</h2>
+  <p>Stash-It allows users to save, categorize, and rediscover content from across the web. Users share URLs or files from any app, and the platform uses AI (Google Gemini) to extract, categorize, and enrich the content automatically. Key capabilities include:</p>
+  <ul>
+    <li><strong>Smart Bookmarking</strong> — Save URLs and files with configurable AI processing levels (Save Only, Categorize, Full Extract, Summarize)</li>
+    <li><strong>Content Feed</strong> — Browse saved content organized by AI-detected and user-defined categories</li>
+    <li><strong>Reels Player</strong> — Watch saved video content from YouTube, Instagram, Facebook, TikTok in a shorts-style vertical feed</li>
+    <li><strong>AI Planner</strong> — Generate plans (day trips, workout routines, meal plans) based exclusively on saved content</li>
+    <li><strong>Explore Map</strong> — View location-tagged content on an interactive map</li>
+    <li><strong>Favourites</strong> — Quick access to starred content</li>
+    <li><strong>Smart Notifications</strong> — Context-aware reminders and content recommendations</li>
+  </ul>
+
+  <h2><span class="num">1.3</span> Redesign Objectives</h2>
+  <table>
+    <tr><th>Objective</th><th>Measure of Success</th></tr>
+    <tr><td><strong>Visual Consistency</strong> — Unify all screens under a single design system</td><td>Zero inconsistencies in spacing, typography, border radii, and color usage</td></tr>
+    <tr><td><strong>Modern Aesthetic</strong> — Align with 2026 mobile design trends</td><td>User perception score improvement in A/B testing</td></tr>
+    <tr><td><strong>Performance Perception</strong> — Reduce perceived loading times with skeleton states, animations</td><td>Loading state coverage on 100% of async screens</td></tr>
+    <tr><td><strong>Accessibility</strong> — Meet WCAG 2.1 AA standards</td><td>All contrast ratios ≥ 4.5:1, touch targets ≥ 48dp</td></tr>
+    <tr><td><strong>Dark Mode Parity</strong> — Full dark mode support across all screens</td><td>Every screen uses <code>Theme.of(context)</code> instead of hardcoded light theme</td></tr>
+    <tr><td><strong>Scalability</strong> — Component-based architecture for new feature additions</td><td>New screens use only existing design system tokens and components</td></tr>
+  </table>
+
+  <div class="info-box">
+    <p><strong>Key Constraint:</strong> The redesign must be implementable incrementally alongside the existing Flutter codebase. No full rewrite — screen-by-screen migration.</p>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 2: DESIGN PRINCIPLES ==================== -->
+<div class="content" id="sec2">
+  <h1>2. Design Principles & Goals</h1>
+
+  <h2><span class="num">2.1</span> Core Design Principles</h2>
+
+  <h3>Principle 1: Content-Forward Minimalism</h3>
+  <p>The UI should recede behind the content. Stash-It is a content curation app — the user's saved articles, videos, recipes, and places are the hero, not the chrome. Every decorative element must justify its existence.</p>
+
+  <h3>Principle 2: Progressive Disclosure</h3>
+  <p>Surface only what's needed at each moment. The share extension should guide the user from simplest (paste URL) to most complex (custom categories + processing level) without overwhelming on first impression.</p>
+
+  <h3>Principle 3: Tactile Responsiveness</h3>
+  <p>Every interaction should have immediate feedback — haptic pulses on tap, micro-animations on state changes, smooth transitions between screens. The app should feel alive and responsive.</p>
+
+  <h3>Principle 4: Contextual Adaptation</h3>
+  <p>The interface should adapt based on context. Video content gets a different treatment than recipes. The explore map should feel spatial. The AI planner should feel conversational. Each feature has its own optimal interaction pattern.</p>
+
+  <h3>Principle 5: Zero-State Delight</h3>
+  <p>Empty states, loading states, and error states are first-class design citizens. A user encountering an empty favourites list should feel invited, not lost.</p>
+
+  <h2><span class="num">2.2</span> Design Goals</h2>
+  <table>
+    <tr><th>Goal</th><th>Description</th><th>Impact Area</th></tr>
+    <tr><td><strong>Reduce Visual Noise</strong></td><td>Decrease the number of borders, shadows, and competing elements on each screen</td><td>All screens</td></tr>
+    <tr><td><strong>Standardize Interactions</strong></td><td>Every swipe, tap, and long-press should follow predictable patterns</td><td>Navigation, Cards, Lists</td></tr>
+    <tr><td><strong>Improve Scan-ability</strong></td><td>Users should identify content type, category, and status within 200ms of seeing a card</td><td>Home Feed, Favourites</td></tr>
+    <tr><td><strong>Elevate Video Experience</strong></td><td>The Reels feed should rival native short-form video experiences in quality and smoothness</td><td>Reels Feed</td></tr>
+    <tr><td><strong>Unify Theming</strong></td><td>Replace all <code>AppTheme.lightTheme.*</code> hardcoded references with context-aware <code>Theme.of(context)</code></td><td>Entire codebase</td></tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 3: CURRENT STATE AUDIT ==================== -->
+<div class="content" id="sec3">
+  <h1>3. Current State Audit</h1>
+
+  <h2><span class="num">3.1</span> Design System Inconsistencies</h2>
+
+  <div class="info-box error">
+    <p><strong>Critical Finding:</strong> The codebase uses <code>AppTheme.lightTheme.colorScheme.*</code> throughout all screens instead of <code>Theme.of(context).colorScheme.*</code>, making dark mode support impossible without touching every widget.</p>
+  </div>
+
+  <h3>Border Radius Inconsistencies</h3>
+  <table>
+    <tr><th>Radius Value</th><th>Usage</th><th>Count (Approx.)</th></tr>
+    <tr><td>8px</td><td>Text inputs, buttons, small containers</td><td>~40</td></tr>
+    <tr><td>10px</td><td>Processing tier cards, activity cards</td><td>~15</td></tr>
+    <tr><td>12px</td><td>Section containers, main cards, card theme default</td><td>~30</td></tr>
+    <tr><td>16px</td><td>Category chips (UserCategoriesWidget)</td><td>~8</td></tr>
+    <tr><td>20px</td><td>Bottom sheets, filter chips (home page), user category chips</td><td>~12</td></tr>
+    <tr><td>24px</td><td>Logo container (cover/splash)</td><td>~2</td></tr>
+  </table>
+
+  <div class="info-box warning">
+    <p><strong>Recommendation:</strong> Standardize to 3 tiers: <strong>sm=8px</strong> (inputs, small elements), <strong>md=12px</strong> (cards, containers), <strong>lg=20px</strong> (sheets, modals, prominent chips). Remove 10px and 16px usage.</p>
+  </div>
+
+  <h3>Spacing Inconsistencies</h3>
+  <p>The app mixes absolute pixel values with <code>sizer</code> responsive units (<code>1.h</code>, <code>2.w</code>, etc.) inconsistently. Some screens use <code>SizedBox(height: 16)</code> while others use <code>SizedBox(height: 2.h)</code> for similar gaps.</p>
+
+  <h2><span class="num">3.2</span> Screen-by-Screen Audit</h2>
+
+  <table>
+    <tr><th>Screen</th><th>Current State</th><th>Key Issues</th><th>Severity</th></tr>
+    <tr>
+      <td><strong>Home Feed</strong></td>
+      <td>Content cards with swipe actions, filter chips, bottom nav</td>
+      <td>
+        • Bottom nav label truncation ("Favourites" → "Favs" workaround)<br>
+        • Filter chips and card chips use different styles<br>
+        • No visual differentiation for processing states (pending/processed/failed)
+      </td>
+      <td><span class="priority-medium">Medium</span></td>
+    </tr>
+    <tr>
+      <td><strong>Share Extension</strong></td>
+      <td>Bottom sheet with URL input, processing tier, categories, notes</td>
+      <td>
+        • Background container pattern now consistent (recently fixed)<br>
+        • Processing tier buttons are dense with 3-4 options side by side<br>
+        • Success/error states use snackbars that may conflict with dark backgrounds
+      </td>
+      <td><span class="priority-medium">Medium</span></td>
+    </tr>
+    <tr>
+      <td><strong>Content Detail</strong></td>
+      <td>Scrollable page with media carousel, metadata, enriched data</td>
+      <td>
+        • Blank state for unprocessed content (Save Only tier) — no metadata shown<br>
+        • "Process with AI" button flow not visually clear<br>
+        • YouTube player feels primitive inside the detail view
+      </td>
+      <td><span class="priority-high">High</span></td>
+    </tr>
+    <tr>
+      <td><strong>Reels Feed</strong></td>
+      <td>YouTube iframe + native video player hybrid, vertical scroll</td>
+      <td>
+        • YouTube video quality feels "primitive and dodgy" (user feedback)<br>
+        • Facebook videos have no audio<br>
+        • TikTok playback unreliable (403 errors, blank screens)<br>
+        • Excessive console logging from WebView and Mali GPU<br>
+        • Loading state inconsistency between video types
+      </td>
+      <td><span class="priority-high">High</span></td>
+    </tr>
+    <tr>
+      <td><strong>AI Planner</strong></td>
+      <td>Chat interface with plan detail bottom sheet, map integration</td>
+      <td>
+        • Plan detail sheet uses hardcoded colors (Colors.grey[900], Color(0xFF3B82F6)) instead of theme tokens<br>
+        • Dense information layout in expanded activity cards<br>
+        • Map within bottom sheet can feel cramped
+      </td>
+      <td><span class="priority-medium">Medium</span></td>
+    </tr>
+    <tr>
+      <td><strong>Explore Map</strong></td>
+      <td>Flutter Map with content pins and preview cards</td>
+      <td>
+        • Preview card design differs from home feed content cards<br>
+        • No cluster grouping for overlapping pins<br>
+        • Limited interaction patterns on map markers
+      </td>
+      <td><span class="priority-low">Low</span></td>
+    </tr>
+    <tr>
+      <td><strong>Favourites</strong></td>
+      <td>Same layout as home feed with favourites filter</td>
+      <td>
+        • Nearly identical to home feed — questionable as separate tab<br>
+        • Label was being truncated in bottom nav
+      </td>
+      <td><span class="priority-low">Low</span></td>
+    </tr>
+    <tr>
+      <td><strong>Onboarding</strong></td>
+      <td>PageView with permission requests</td>
+      <td>
+        • No explanation of AI processing tiers<br>
+        • No showcase of key features (reels, planner, categories)<br>
+        • Feels generic
+      </td>
+      <td><span class="priority-medium">Medium</span></td>
+    </tr>
+  </table>
+
+  <h2><span class="num">3.3</span> Typography Audit</h2>
+  <p>The app uses <strong>Google Fonts — Inter</strong> consistently, which is a strong foundation. However, the text theme defines 13 text styles (displayLarge through labelSmall), and many widgets override these with inline <code>.copyWith()</code> calls, defeating the purpose of the type scale.</p>
+
+  <div class="info-box">
+    <p><strong>Observation:</strong> The <code>content_card_widget.dart</code> uses <code>fontSize: 13.sp</code> via sizer for description text, while <code>plan_detail_sheet.dart</code> uses raw <code>fontSize: 17</code> for titles. These should map to named text styles from the design system.</p>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 4: DESIGN SYSTEM SPECIFICATION ==================== -->
+<div class="content" id="sec4">
+  <h1>4. Design System Specification</h1>
+
+  <h2><span class="num">4.1</span> Color Palette — Adaptive Intelligence</h2>
+  <p>The existing color system is well-structured. The redesign should preserve the core palette while formalizing semantic naming and ensuring all references are theme-context-aware.</p>
+
+  <h4>Primary Colors</h4>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="preview" style="background: #3021B1;"></div>
+      <div class="label"><span class="name">Primary Light</span><span class="hex">#3021B1</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #3B82F6;"></div>
+      <div class="label"><span class="name">Primary Dark</span><span class="hex">#3B82F6</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #64748B;"></div>
+      <div class="label"><span class="name">Secondary Light</span><span class="hex">#64748B</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #94A3B8;"></div>
+      <div class="label"><span class="name">Secondary Dark</span><span class="hex">#94A3B8</span></div>
+    </div>
+  </div>
+
+  <h4>Semantic Colors</h4>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="preview" style="background: #059669;"></div>
+      <div class="label"><span class="name">Success</span><span class="hex">#059669</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #D97706;"></div>
+      <div class="label"><span class="name">Warning</span><span class="hex">#D97706</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #DC2626;"></div>
+      <div class="label"><span class="name">Error</span><span class="hex">#DC2626</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #F8FAFC;"></div>
+      <div class="label"><span class="name">Surface</span><span class="hex">#F8FAFC</span></div>
+    </div>
+  </div>
+
+  <h4>Surface & Background</h4>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="preview" style="background: #FFFFFF; border: 1px solid #E2E8F0;"></div>
+      <div class="label"><span class="name">Background Light</span><span class="hex">#FFFFFF</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #0F172A;"></div>
+      <div class="label"><span class="name">Background Dark</span><span class="hex">#0F172A</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #1E293B;"></div>
+      <div class="label"><span class="name">Surface Dark</span><span class="hex">#1E293B</span></div>
+    </div>
+    <div class="color-swatch">
+      <div class="preview" style="background: #E2E8F0;"></div>
+      <div class="label"><span class="name">Border Light</span><span class="hex">#E2E8F0</span></div>
+    </div>
+  </div>
+
+  <h2><span class="num">4.2</span> Typography Scale</h2>
+  <p>Font family: <strong>Inter</strong> (via Google Fonts). All text styles must be referenced by their semantic name — never by raw font size in widget code.</p>
+
+  <table>
+    <tr><th>Token Name</th><th>Size</th><th>Weight</th><th>Line Height</th><th>Usage</th></tr>
+    <tr><td>displayLarge</td><td>57px</td><td>400</td><td>1.12</td><td>Splash/hero text only</td></tr>
+    <tr><td>displayMedium</td><td>45px</td><td>400</td><td>1.16</td><td>Onboarding headings</td></tr>
+    <tr><td>displaySmall</td><td>36px</td><td>400</td><td>1.22</td><td>Section hero text</td></tr>
+    <tr><td>headlineLarge</td><td>32px</td><td>600</td><td>1.25</td><td>Page titles</td></tr>
+    <tr><td>headlineMedium</td><td>28px</td><td>600</td><td>1.29</td><td>Section headers</td></tr>
+    <tr><td>headlineSmall</td><td>24px</td><td>600</td><td>1.33</td><td>Card titles (expanded)</td></tr>
+    <tr><td>titleLarge</td><td>22px</td><td>600</td><td>1.27</td><td>App bar titles</td></tr>
+    <tr><td>titleMedium</td><td>16px</td><td>500</td><td>1.5</td><td>Section titles, modal headers</td></tr>
+    <tr><td>titleSmall</td><td>14px</td><td>500</td><td>1.43</td><td>Card titles, subsection headers</td></tr>
+    <tr><td>bodyLarge</td><td>16px</td><td>400</td><td>1.5</td><td>Primary body text</td></tr>
+    <tr><td>bodyMedium</td><td>14px</td><td>400</td><td>1.43</td><td>Default body text, inputs</td></tr>
+    <tr><td>bodySmall</td><td>12px</td><td>400</td><td>1.33</td><td>Supporting text, captions</td></tr>
+    <tr><td>labelLarge</td><td>14px</td><td>500</td><td>1.43</td><td>Button labels, nav items</td></tr>
+    <tr><td>labelMedium</td><td>12px</td><td>500</td><td>1.33</td><td>Chip labels, metadata tags</td></tr>
+    <tr><td>labelSmall</td><td>11px</td><td>500</td><td>1.45</td><td>Timestamps, status indicators</td></tr>
+  </table>
+
+  <div class="info-box warning">
+    <p><strong>Redesign Rule:</strong> No widget should use raw <code>fontSize</code> values. All text must reference <code>Theme.of(context).textTheme.[tokenName]</code>. The <code>.copyWith()</code> modifier is allowed ONLY for <code>color</code> and <code>fontWeight</code> overrides.</p>
+  </div>
+
+  <h2><span class="num">4.3</span> Spacing System</h2>
+  <p>Adopt a strict <strong>4px base grid</strong>. All spacing values must be multiples of 4. Replace arbitrary <code>sizer</code> values with named spacing tokens.</p>
+
+  <table>
+    <tr><th>Token</th><th>Value</th><th>Usage Example</th></tr>
+    <tr><td><code>spacing.xxs</code></td><td>2px</td><td>Inline icon-to-text gap</td></tr>
+    <tr><td><code>spacing.xs</code></td><td>4px</td><td>Dense list item padding</td></tr>
+    <tr><td><code>spacing.sm</code></td><td>8px</td><td>Between related elements</td></tr>
+    <tr><td><code>spacing.md</code></td><td>12px</td><td>Card internal padding</td></tr>
+    <tr><td><code>spacing.base</code></td><td>16px</td><td>Standard section spacing, screen edge padding</td></tr>
+    <tr><td><code>spacing.lg</code></td><td>20px</td><td>Between sections</td></tr>
+    <tr><td><code>spacing.xl</code></td><td>24px</td><td>Major section separation</td></tr>
+    <tr><td><code>spacing.xxl</code></td><td>32px</td><td>Page top/bottom margins</td></tr>
+    <tr><td><code>spacing.xxxl</code></td><td>48px</td><td>Hero spacing, cover areas</td></tr>
+  </table>
+
+  <h2><span class="num">4.4</span> Border Radius Tokens</h2>
+  <table>
+    <tr><th>Token</th><th>Value</th><th>Usage</th></tr>
+    <tr><td><code>radius.sm</code></td><td>8px</td><td>Inputs, small buttons, inner containers</td></tr>
+    <tr><td><code>radius.md</code></td><td>12px</td><td>Cards, section containers, dialogs</td></tr>
+    <tr><td><code>radius.lg</code></td><td>20px</td><td>Bottom sheets, modals, prominent chips</td></tr>
+    <tr><td><code>radius.full</code></td><td>999px</td><td>Pills, circular buttons, avatars</td></tr>
+  </table>
+
+  <h2><span class="num">4.5</span> Elevation & Shadow Tokens</h2>
+  <table>
+    <tr><th>Level</th><th>Light Mode Shadow</th><th>Usage</th></tr>
+    <tr><td><code>elevation.none</code></td><td>No shadow</td><td>Flat elements, inline containers</td></tr>
+    <tr><td><code>elevation.low</code></td><td><code>0 1px 3px rgba(0,0,0,0.04)</code></td><td>Cards at rest, input fields</td></tr>
+    <tr><td><code>elevation.medium</code></td><td><code>0 4px 12px rgba(0,0,0,0.08)</code></td><td>Bottom sheet, sticky headers, floating action button</td></tr>
+    <tr><td><code>elevation.high</code></td><td><code>0 8px 24px rgba(0,0,0,0.12)</code></td><td>Modals, dialogs, overlays</td></tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 5: USER FLOWS ==================== -->
+<div class="content" id="sec5">
+  <h1>5. User Flow Diagrams</h1>
+
+  <h2><span class="num">5.1</span> Primary Flow: Save Content</h2>
+  <p>The core user journey — saving a piece of content from an external app into Stash-It.</p>
+
+  <div class="flow-step">
+    <div class="circle">1</div>
+    <div class="desc">
+      <strong>External Share Trigger</strong>
+      <span>User taps "Share" in YouTube, Instagram, Chrome, etc. and selects Stash-It from the share sheet.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">2</div>
+    <div class="desc">
+      <strong>Share Extension Interface Opens</strong>
+      <span>Bottom sheet slides up with pre-filled URL. Auto-detection selects the recommended processing tier. User sees: URL field, processing level selector, collection chips, personal notes.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">3</div>
+    <div class="desc">
+      <strong>User Configures (Optional)</strong>
+      <span>User can change processing level, add/select personal collection categories, type personal notes. All optional — can proceed immediately with defaults.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">4</div>
+    <div class="desc">
+      <strong>Save & Process</strong>
+      <span>User taps save button (label changes by tier: "Save", "Save & Categorize", "Save & Extract", "Save & Summarize"). Button shows processing spinner.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">5</div>
+    <div class="desc">
+      <strong>Success / Done</strong>
+      <span>Button turns green with "Done" label. User taps Done or X to close. Top snackbar confirms save. Content appears in Home Feed (with processing indicator if AI is still working).</span>
+    </div>
+  </div>
+
+  <h2><span class="num">5.2</span> Discovery Flow: Browse & Explore</h2>
+  <div class="flow-step">
+    <div class="circle">1</div>
+    <div class="desc">
+      <strong>Home Feed</strong>
+      <span>User browses content cards. Can filter by category chips at the top. Infinite scroll loads more content. Pull-to-refresh available.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">2</div>
+    <div class="desc">
+      <strong>Content Card Interaction</strong>
+      <span>Tap → Content Detail View. Swipe left → Delete. Swipe right → Share. Long press → Context menu (Archive, Recategorize).</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">3</div>
+    <div class="desc">
+      <strong>Content Detail View</strong>
+      <span>Full content display with media carousel, AI-extracted metadata, enriched details, source link, personal notes. Actions: Share, Edit, Delete, Open Source, Process with AI (for Save Only items).</span>
+    </div>
+  </div>
+
+  <h2><span class="num">5.3</span> Consumption Flow: Reels</h2>
+  <div class="flow-step">
+    <div class="circle">1</div>
+    <div class="desc">
+      <strong>Reels Tab</strong>
+      <span>User taps Reels in bottom navigation. Unique video sources from saved content load in vertical feed. First 3 pre-loaded, next 3 pre-fetched as user scrolls.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">2</div>
+    <div class="desc">
+      <strong>Video Playback</strong>
+      <span>Videos auto-play on scroll (YouTube via iframe, others via native/streamed). Mute/unmute button available. Content links shown as pills at bottom overlay.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">3</div>
+    <div class="desc">
+      <strong>Content Discovery from Video</strong>
+      <span>User taps content pill → navigates to Content Detail View. User taps notes icon → half-screen drawer for personal notes. Source video may have multiple MediaContent extractions.</span>
+    </div>
+  </div>
+
+  <h2><span class="num">5.4</span> Planning Flow: AI Planner</h2>
+  <div class="flow-step">
+    <div class="circle">1</div>
+    <div class="desc">
+      <strong>AI Chat Interface</strong>
+      <span>User asks for plan suggestions (e.g., "Plan a day trip", "Suggest workout routine"). AI generates plans exclusively from the user's saved content.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">2</div>
+    <div class="desc">
+      <strong>Plan Detail Sheet</strong>
+      <span>Full-screen draggable bottom sheet shows plan with map, day-by-day breakdown, activity timeline, weather forecast, and embedded content references.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">3</div>
+    <div class="desc">
+      <strong>Content Navigation</strong>
+      <span>User taps any content reference in the plan → navigates to Content Detail View. Can save inline suggestions directly from the plan sheet.</span>
+    </div>
+  </div>
+
+  <h2><span class="num">5.5</span> In-App Save Flow</h2>
+  <div class="flow-step">
+    <div class="circle">1</div>
+    <div class="desc">
+      <strong>FAB / + Button</strong>
+      <span>User taps the floating action button (round + button) from any screen with bottom navigation.</span>
+    </div>
+  </div>
+  <div class="flow-connector"></div>
+  <div class="flow-step">
+    <div class="circle">2</div>
+    <div class="desc">
+      <strong>Share Extension Interface (Manual)</strong>
+      <span>Same bottom sheet opens but with empty URL field. User can manually paste a URL or pick a file to upload.</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 6: SCREEN SPECIFICATIONS ==================== -->
+<div class="content" id="sec6">
+  <h1>6. Screen-by-Screen Specifications</h1>
+
+  <!-- Screen 1: Home Feed -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>📱 Home Feed</h3>
+      <span class="route">/home-feed</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Information Hierarchy</h4>
+      <ol>
+        <li><strong>App Header</strong> — "Saveit AI" title + search icon + profile avatar</li>
+        <li><strong>Category Filter Chips</strong> — Horizontally scrollable, "All" selected by default, with count badges</li>
+        <li><strong>Content Card List</strong> — Primary content area, infinite scroll</li>
+        <li><strong>Bottom Navigation</strong> — Home, Reels, Favs, Explore, AI Plan</li>
+        <li><strong>FAB</strong> — Round + button to trigger share extension</li>
+      </ol>
+
+      <h4>State Variations</h4>
+      <table>
+        <tr><th>State</th><th>Display</th></tr>
+        <tr><td>Loading (initial)</td><td>3 skeleton card placeholders with shimmer animation</td></tr>
+        <tr><td>Empty (no content)</td><td>Illustrated empty state with "Start saving content" CTA</td></tr>
+        <tr><td>Empty (filtered)</td><td>"No [category] content yet" with suggestion to save something</td></tr>
+        <tr><td>Error</td><td>Error message with retry button</td></tr>
+        <tr><td>Loading More</td><td>Single skeleton card at bottom of list</td></tr>
+        <tr><td>All Loaded</td><td>No indicator (list simply stops)</td></tr>
+      </table>
+
+      <h4>Interaction Patterns</h4>
+      <ul>
+        <li><strong>Pull-to-refresh:</strong> Refresh full content list with haptic feedback</li>
+        <li><strong>Tap card:</strong> Navigate to Content Detail View</li>
+        <li><strong>Swipe right:</strong> Share action (blue)</li>
+        <li><strong>Swipe left:</strong> Delete action (red)</li>
+        <li><strong>Tap category chip:</strong> Filter content by category, reload from API</li>
+        <li><strong>Tap Home tab when already on Home:</strong> Scroll to top</li>
+      </ul>
+
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>Content cards should show <strong>processing state badge</strong> (Pending AI, Processed, Save Only, Failed) with distinct visual treatment</li>
+        <li>User categories (collections) should be visible as subtle pills below AI categories on each card</li>
+        <li>Category filter chips should match the style used in the share extension interface (FilterChip with icon + label)</li>
+        <li>Consider replacing separate Favourites tab with a "Favourites" category in the filter chips to free up tab space</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 2: Share Extension Interface -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>📤 Share Extension Interface</h3>
+      <span class="route">/share-extension-interface</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Information Hierarchy</h4>
+      <ol>
+        <li><strong>Handle Bar + Close (X) Button</strong> — Minimal header, no title</li>
+        <li><strong>Input Section</strong> — URL text field OR file picker (boxed container)</li>
+        <li><strong>Processing Level</strong> — 3-4 tier selector cards (Save Only, Categorize, Full Extract, Summarize)</li>
+        <li><strong>Your Collection</strong> — User category chips with "+ New" option (boxed container)</li>
+        <li><strong>Personal Notes</strong> — Multi-line text input with character count (boxed container)</li>
+        <li><strong>Action Button</strong> — Context-sensitive save button (sticky at bottom)</li>
+      </ol>
+
+      <h4>State Variations</h4>
+      <table>
+        <tr><th>State</th><th>Display</th></tr>
+        <tr><td>Default (from external share)</td><td>URL pre-filled, auto-detected tier selected with "AUTO" badge</td></tr>
+        <tr><td>Default (from in-app +)</td><td>Empty URL field, file picker available</td></tr>
+        <tr><td>File Selected</td><td>URL cleared, file name shown in picker button, Summarize tier appears</td></tr>
+        <tr><td>Processing</td><td>Button shows spinner + "Saving...", all inputs disabled</td></tr>
+        <tr><td>Success</td><td>Button turns green + "Done", X button available</td></tr>
+        <tr><td>Error</td><td>Snackbar at top with error message, inputs remain enabled to retry</td></tr>
+      </table>
+
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>All sections wrapped in consistent boxed containers (surface bg, 12px radius, outline border) ✅ <em>Recently implemented</em></li>
+        <li>Header simplified to handle bar + X close button ✅ <em>Recently implemented</em></li>
+        <li>Processing tier cards should be more compact on smaller screens — consider horizontal scroll instead of forced row</li>
+        <li>Success state should auto-close after 2s with an option to stay (for adding more)</li>
+        <li>When opened from external share and user presses back/closes, ensure it doesn't re-open (known bug: re-shows after Done)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 3: Content Detail View -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>📋 Content Detail View</h3>
+      <span class="route">/content-detail-view</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Information Hierarchy</h4>
+      <ol>
+        <li><strong>Header</strong> — Back button + Share + Options (3-dot menu)</li>
+        <li><strong>Media Section</strong> — Image carousel or video player (adaptive)</li>
+        <li><strong>Content Info</strong> — Title, description, categories (AI + user), tags, source URL, date</li>
+        <li><strong>Enriched Metadata</strong> — AI-extracted data: location, rating, price, hours, etc.</li>
+        <li><strong>Personal Notes</strong> — User's personal notes section</li>
+        <li><strong>Actions</strong> — Process with AI (for Save Only), Favourite, Delete</li>
+      </ol>
+
+      <h4>State Variations</h4>
+      <table>
+        <tr><th>State</th><th>Display</th></tr>
+        <tr><td>Fully Processed (FULL/SUMMARIZE)</td><td>Complete view with all metadata sections</td></tr>
+        <tr><td>Quick Processed (QUICK)</td><td>Title, categories, tags. No enriched metadata section.</td></tr>
+        <tr><td>Save Only (NONE)</td><td>File type icon/preview, title (from metadata), "Process with AI" prominent CTA. Link/file preview only.</td></tr>
+        <tr><td>Processing</td><td>Spinner with "Processing with AI..." message</td></tr>
+        <tr><td>Failed</td><td>Error state with retry option</td></tr>
+      </table>
+
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>For <strong>Save Only content</strong>: Show URL metadata preview (favicon, domain, page title from meta tags) — not blank</li>
+        <li>For <strong>documents/files</strong>: Show file type icon, filename as title, file size, download/view button</li>
+        <li>Both <strong>AI categories</strong> and <strong>user categories</strong> displayed as distinct chip rows</li>
+        <li>Broken images should be hidden entirely (not show broken icon placeholder)</li>
+        <li>"Process with AI" button should be a prominent, inviting CTA — not a small text button</li>
+        <li>Video player in detail view needs quality improvement — consider fullscreen option</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 4: Reels Feed -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>🎬 Reels Feed</h3>
+      <span class="route">/reels</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Information Hierarchy</h4>
+      <ol>
+        <li><strong>Video Player</strong> — Full-screen vertical video (YouTube iframe or native player)</li>
+        <li><strong>Content Link Pills</strong> — Overlay at bottom showing MediaContent items extracted from this source video</li>
+        <li><strong>Mute Button</strong> — Right side, above notes button</li>
+        <li><strong>Notes Button</strong> — Right side, opens half-screen drawer for personal notes</li>
+        <li><strong>Bottom Navigation</strong> — Dark theme variant</li>
+      </ol>
+
+      <h4>State Variations</h4>
+      <table>
+        <tr><th>State</th><th>Display</th></tr>
+        <tr><td>Loading</td><td>S logo fill animation centered on black background</td></tr>
+        <tr><td>Playing</td><td>Full-screen video with overlay controls</td></tr>
+        <tr><td>Error (per video)</td><td>"Video Currently Unavailable" with source link to open externally</td></tr>
+        <tr><td>Error (feed)</td><td>"Failed to load reels" with retry button</td></tr>
+        <tr><td>Empty</td><td>"No video content saved yet" with CTA to save a video</td></tr>
+      </table>
+
+      <h4>Technical Requirements</h4>
+      <ul>
+        <li><strong>YouTube:</strong> YouTube iframe player (nocookie domain, proper referrer headers)</li>
+        <li><strong>Facebook/Instagram/TikTok:</strong> Backend resolves streaming URL via yt-dlp, frontend plays via native video_player</li>
+        <li><strong>Pre-loading:</strong> Backend pre-resolves streaming URLs for first 3 videos; next 3 pre-fetched as user scrolls</li>
+        <li><strong>Auto-play:</strong> Videos auto-play when scrolled into view, pause when scrolled away</li>
+        <li><strong>Distinct sources:</strong> Deduplicate — one reel per unique source URL regardless of how many MediaContent extractions reference it</li>
+      </ul>
+
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>Eliminate excessive logging (Mali GPU warnings, WebView console messages)</li>
+        <li>Improve YouTube player quality — explore higher-quality embed parameters</li>
+        <li>Facebook video audio must work reliably (format selection: prefer formats with audio)</li>
+        <li>Loading spinner should use the branded S logo fill animation consistently</li>
+        <li>Notes drawer should only cover bottom 50% of screen (like Instagram comments)</li>
+        <li>Keyboard should not hide the notes drawer — adjust with <code>MediaQuery.of(context).viewInsets.bottom</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 5: AI Planner -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>🤖 AI Planner</h3>
+      <span class="route">/ai-planner</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Layout</h4>
+      <p>Chat-style interface where the user asks for suggestions and the AI responds with plans generated exclusively from saved content. Plan results are displayed in a detailed bottom sheet.</p>
+
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>Replace all hardcoded colors (<code>Colors.grey[900]</code>, <code>Color(0xFF3B82F6)</code>, etc.) with theme tokens</li>
+        <li>Plan detail sheet should use the same card components as the rest of the app</li>
+        <li>Map within plan sheet should have a clear "expand to full screen" gesture/button</li>
+        <li>Activity timeline should use a cleaner vertical stepper pattern</li>
+        <li>When AI cannot find content for a request, the "not found" message should suggest what categories to save</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 6: Explore Map -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>🗺️ Explore Map</h3>
+      <span class="route">/explore-map</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>Implement pin clustering for overlapping locations</li>
+        <li>Content preview card should match home feed card styling</li>
+        <li>Category-colored pins for visual distinction (Food=orange, Travel=blue, Events=purple, etc.)</li>
+        <li>Add ability to filter map pins by category</li>
+        <li>Consider "near me" quick filter using device location</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Screen 7: Onboarding -->
+  <div class="screen-spec">
+    <div class="screen-spec-header">
+      <h3>👋 Onboarding Flow</h3>
+      <span class="route">/onboarding-flow</span>
+    </div>
+    <div class="screen-spec-body">
+      <h4>Redesign Requirements</h4>
+      <ul>
+        <li>Add feature showcase slides before permission requests:
+          <ol>
+            <li>"Save from anywhere" — show share extension concept</li>
+            <li>"AI does the work" — show processing tiers concept</li>
+            <li>"Rediscover your saves" — show reels + planner concept</li>
+          </ol>
+        </li>
+        <li>Permission requests should explain WHY (location → for map pins, notifications → for processing status)</li>
+        <li>Allow skipping — never block the user from reaching the app</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 7: COMPONENT LIBRARY ==================== -->
+<div class="content" id="sec7">
+  <h1>7. Component Library</h1>
+  <p>All reusable UI components that must be standardized across the redesign. Each component should be a standalone widget in the <code>/widgets/</code> directory (shared) or <code>/presentation/[screen]/widgets/</code> (screen-specific).</p>
+
+  <h2><span class="num">7.1</span> Shared Components</h2>
+  <div class="component-grid">
+    <div class="component-card">
+      <h4>Content Card</h4>
+      <p>Primary content display card used in Home Feed, Favourites, and Search. Shows image, title, description, category chips, metadata, timestamp. Supports swipe actions.</p>
+      <span class="tag">Shared</span>
+    </div>
+    <div class="component-card">
+      <h4>Category Chip</h4>
+      <p>Consistent chip component for both AI-detected categories and user collections. Icon + label. Supports selected/unselected states. Same component in feed filters and share extension.</p>
+      <span class="tag">Needs Unification</span>
+    </div>
+    <div class="component-card">
+      <h4>Snackbar</h4>
+      <p>Custom snackbar shown at top of screen. Variants: Success (green), Error (red), Info (blue), Warning (amber). Icon + message + optional action. Contrast-safe on both light and dark backgrounds.</p>
+      <span class="tag">Recently Redesigned</span>
+    </div>
+    <div class="component-card">
+      <h4>Skeleton Card</h4>
+      <p>Loading placeholder with shimmer animation. Matches the shape of Content Card. Used during initial load and pagination.</p>
+      <span class="tag">Shared</span>
+    </div>
+    <div class="component-card">
+      <h4>Empty State</h4>
+      <p>Illustrated empty state with icon/illustration, title, subtitle, and optional CTA button. Contextual per screen.</p>
+      <span class="tag">Needs Design</span>
+    </div>
+    <div class="component-card">
+      <h4>Common Header</h4>
+      <p>App header with title, search icon, and profile avatar. Used in Home Feed, Favourites, and potentially other screens for consistency.</p>
+      <span class="tag">Shared</span>
+    </div>
+    <div class="component-card">
+      <h4>Bottom Navigation Bar</h4>
+      <p>5-tab bar: Home, Reels, Favs, Explore, AI Plan. Consistent across all main screens. Light theme variant for most screens, dark variant for Reels.</p>
+      <span class="tag">Needs Refinement</span>
+    </div>
+    <div class="component-card">
+      <h4>Loading Animation (Branded)</h4>
+      <p>S logo fill animation. Used in Reels loading, processing states, and splash screen. The S shape fills from bottom to top with the primary color.</p>
+      <span class="tag">Recently Built</span>
+    </div>
+  </div>
+
+  <h2><span class="num">7.2</span> Screen-Specific Components</h2>
+  <div class="component-grid">
+    <div class="component-card">
+      <h4>Processing Tier Selector</h4>
+      <p>Row of 3-4 tier option cards (Save Only, Categorize, Full Extract, Summarize). Each with icon, name, subtitle. "AUTO" badge for detected tier. Boxed container.</p>
+      <span class="tag">Share Extension</span>
+    </div>
+    <div class="component-card">
+      <h4>User Categories Widget</h4>
+      <p>Chip selection for user-defined collections. Persisted to SharedPreferences. Frequency-sorted suggestions. "+ New" chip to add custom. Boxed container.</p>
+      <span class="tag">Share Extension</span>
+    </div>
+    <div class="component-card">
+      <h4>Notes Input Widget</h4>
+      <p>Multi-line text field with header (icon + title), character counter. Boxed container matching other share extension sections.</p>
+      <span class="tag">Share Extension / Reels</span>
+    </div>
+    <div class="component-card">
+      <h4>Plan Detail Sheet</h4>
+      <p>Full draggable bottom sheet for AI plan display. Hero banner, map, day tabs, activity timeline, content reference cards, action buttons.</p>
+      <span class="tag">AI Planner</span>
+    </div>
+    <div class="component-card">
+      <h4>Map Content Preview</h4>
+      <p>Compact card shown when tapping a map pin. Thumbnail, title, category, distance. Tap to navigate to Content Detail.</p>
+      <span class="tag">Explore Map</span>
+    </div>
+    <div class="component-card">
+      <h4>Video Reel Card</h4>
+      <p>Full-screen video container with overlay controls: content pills, mute button, notes button, loading spinner.</p>
+      <span class="tag">Reels Feed</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 8: MOTION & INTERACTION ==================== -->
+<div class="content" id="sec8">
+  <h1>8. Motion & Interaction Specification</h1>
+
+  <h2><span class="num">8.1</span> Animation Durations</h2>
+  <table>
+    <tr><th>Duration Token</th><th>Value</th><th>Usage</th></tr>
+    <tr><td><code>duration.instant</code></td><td>100ms</td><td>Color changes, opacity toggles</td></tr>
+    <tr><td><code>duration.fast</code></td><td>200ms</td><td>Fade in/out, chip selection, state indicators</td></tr>
+    <tr><td><code>duration.normal</code></td><td>300ms</td><td>Slide transitions, expand/collapse, bottom sheet open</td></tr>
+    <tr><td><code>duration.slow</code></td><td>500ms</td><td>Page transitions, hero animations</td></tr>
+    <tr><td><code>duration.emphasis</code></td><td>800ms</td><td>Loading animations, branded animations (S logo fill)</td></tr>
+  </table>
+
+  <h2><span class="num">8.2</span> Easing Curves</h2>
+  <table>
+    <tr><th>Curve</th><th>Flutter Value</th><th>Usage</th></tr>
+    <tr><td>Standard</td><td><code>Curves.easeInOut</code></td><td>Most UI transitions</td></tr>
+    <tr><td>Enter</td><td><code>Curves.easeOutCubic</code></td><td>Elements appearing (sheets sliding up, fade in)</td></tr>
+    <tr><td>Exit</td><td><code>Curves.easeInCubic</code></td><td>Elements disappearing (sheets sliding down)</td></tr>
+    <tr><td>Bounce</td><td><code>Curves.elasticOut</code></td><td>Success states, delightful micro-interactions (use sparingly)</td></tr>
+  </table>
+
+  <h2><span class="num">8.3</span> Transition Patterns</h2>
+  <table>
+    <tr><th>Transition</th><th>Animation</th><th>Duration</th></tr>
+    <tr><td>Tab-to-tab navigation</td><td><code>pushReplacementNamed</code> — No animation (instant switch)</td><td>0ms</td></tr>
+    <tr><td>Push to Content Detail</td><td>Slide from right (Material default)</td><td>300ms</td></tr>
+    <tr><td>Open Bottom Sheet</td><td>Slide up from bottom + fade in backdrop</td><td>300ms</td></tr>
+    <tr><td>Open Share Extension</td><td>Slide up from bottom + fade overlay</td><td>300ms</td></tr>
+    <tr><td>Close/Dismiss</td><td>Reverse of open animation</td><td>200ms</td></tr>
+    <tr><td>Content Card appear</td><td>Fade in with slight upward translation</td><td>200ms (staggered 50ms per item)</td></tr>
+    <tr><td>Filter chip selection</td><td>AnimatedContainer color change</td><td>200ms</td></tr>
+    <tr><td>Processing tier selection</td><td>AnimatedContainer border + bg color</td><td>200ms</td></tr>
+    <tr><td>Swipe action reveal</td><td>Slidable action pane (flutter_slidable)</td><td>Native gesture</td></tr>
+  </table>
+
+  <h2><span class="num">8.4</span> Haptic Feedback</h2>
+  <table>
+    <tr><th>Action</th><th>Haptic Type</th></tr>
+    <tr><td>Button tap (save, cancel, done)</td><td><code>HapticFeedback.lightImpact()</code></td></tr>
+    <tr><td>Chip selection toggle</td><td><code>HapticFeedback.selectionClick()</code></td></tr>
+    <tr><td>Pull-to-refresh trigger</td><td><code>HapticFeedback.lightImpact()</code></td></tr>
+    <tr><td>Swipe action commit</td><td><code>HapticFeedback.mediumImpact()</code></td></tr>
+    <tr><td>Error / failure</td><td><code>HapticFeedback.heavyImpact()</code></td></tr>
+    <tr><td>Success / save complete</td><td><code>HapticFeedback.lightImpact()</code></td></tr>
+  </table>
+
+  <h2><span class="num">8.5</span> Loading States</h2>
+  <table>
+    <tr><th>Context</th><th>Loading Pattern</th></tr>
+    <tr><td>Initial screen load</td><td>Skeleton cards with shimmer animation</td></tr>
+    <tr><td>Pagination (more items)</td><td>Single skeleton card at list bottom</td></tr>
+    <tr><td>Inline action (save, delete)</td><td>Button spinner within the button</td></tr>
+    <tr><td>Video loading (Reels)</td><td>Branded S logo fill animation on black background</td></tr>
+    <tr><td>AI Processing</td><td>Branded S logo animation + "Processing with AI..." text</td></tr>
+    <tr><td>Map loading</td><td>Map skeleton with shimmer overlay</td></tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 9: ACCESSIBILITY ==================== -->
+<div class="content" id="sec9">
+  <h1>9. Accessibility Requirements</h1>
+
+  <h2><span class="num">9.1</span> Touch Targets</h2>
+  <ul>
+    <li>All interactive elements must have a <strong>minimum touch target of 48×48 dp</strong></li>
+    <li>Bottom navigation tab targets must span the full width of each tab section</li>
+    <li>The X close button on share extension (currently 9.w × 9.w) — verify it meets 48dp on smallest supported screen</li>
+    <li>Chip elements must have adequate padding even when text is short</li>
+  </ul>
+
+  <h2><span class="num">9.2</span> Color Contrast</h2>
+  <table>
+    <tr><th>Element</th><th>Foreground</th><th>Background</th><th>Ratio</th><th>Status</th></tr>
+    <tr><td>Primary text on white</td><td>#0F172A</td><td>#FFFFFF</td><td>16.75:1</td><td>✅ Pass (AAA)</td></tr>
+    <tr><td>Secondary text on white</td><td>#475569</td><td>#FFFFFF</td><td>6.39:1</td><td>✅ Pass (AA)</td></tr>
+    <tr><td>Primary on white (button)</td><td>#3021B1</td><td>#FFFFFF</td><td>9.23:1</td><td>✅ Pass (AAA)</td></tr>
+    <tr><td>White on primary (button label)</td><td>#FFFFFF</td><td>#3021B1</td><td>9.23:1</td><td>✅ Pass (AAA)</td></tr>
+    <tr><td>Success text on white</td><td>#059669</td><td>#FFFFFF</td><td>4.58:1</td><td>✅ Pass (AA)</td></tr>
+    <tr><td>Warning text on white</td><td>#D97706</td><td>#FFFFFF</td><td>3.24:1</td><td>⚠️ Fail — needs darkening</td></tr>
+    <tr><td>Label on surface</td><td>#475569</td><td>#F8FAFC</td><td>5.87:1</td><td>✅ Pass (AA)</td></tr>
+  </table>
+
+  <div class="info-box warning">
+    <p><strong>Action Required:</strong> The warning color <code>#D97706</code> does not meet 4.5:1 contrast ratio on white backgrounds. Consider darkening to <code>#B45309</code> (5.07:1) for text usage, keeping the original for decorative/icon usage.</p>
+  </div>
+
+  <h2><span class="num">9.3</span> Screen Reader Support</h2>
+  <ul>
+    <li>All images must have <code>Semantics(label: ...)</code> wrappers</li>
+    <li>Content cards must expose: title, category, date as a single semantic group</li>
+    <li>Processing tier buttons must announce: name + description + selection state</li>
+    <li>Video player controls must be labeled (Mute/Unmute, Notes, Content links)</li>
+    <li>Bottom navigation items must use <code>Semantics(label: 'Navigate to [screen]')</code></li>
+  </ul>
+
+  <h2><span class="num">9.4</span> Keyboard & Focus Management</h2>
+  <ul>
+    <li>Share extension: Notes input should not be hidden by on-screen keyboard — use <code>MediaQuery.of(context).viewInsets.bottom</code> for padding</li>
+    <li>Reels notes drawer: Keyboard must push the drawer content up, not overlap it</li>
+    <li>All text fields must show clear/cancel affordance when focused</li>
+    <li>Tab order must follow visual hierarchy top-to-bottom, left-to-right</li>
+  </ul>
+
+  <h2><span class="num">9.5</span> Reduced Motion</h2>
+  <ul>
+    <li>Respect <code>MediaQuery.of(context).disableAnimations</code> — provide instant state changes when animations are disabled</li>
+    <li>S logo loading animation should show static logo when reduced motion is preferred</li>
+    <li>Shimmer loading should degrade to static gray placeholders</li>
+  </ul>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 10: IMPLEMENTATION PRIORITY ==================== -->
+<div class="content" id="sec10">
+  <h1>10. Implementation Priority Matrix</h1>
+
+  <p>Prioritized by <strong>user impact × implementation effort</strong>. The redesign should be executed in phases to allow incremental deployment.</p>
+
+  <h2><span class="num">P0</span> Critical — Phase 1 (Week 1-2)</h2>
+  <table>
+    <tr><th>#</th><th>Task</th><th>Impact</th><th>Effort</th></tr>
+    <tr><td>1</td><td><strong>Dark Mode Foundation:</strong> Replace all <code>AppTheme.lightTheme.*</code> with <code>Theme.of(context).*</code></td><td><span class="priority-high">High</span></td><td>High (touches every file)</td></tr>
+    <tr><td>2</td><td><strong>Design Tokens File:</strong> Create <code>design_tokens.dart</code> with spacing, radius, elevation, duration constants</td><td><span class="priority-high">High</span></td><td>Low</td></tr>
+    <tr><td>3</td><td><strong>Reels Stability:</strong> Fix Facebook audio, TikTok playback, reduce logging</td><td><span class="priority-high">High</span></td><td>Medium</td></tr>
+    <tr><td>4</td><td><strong>Snackbar Consistency:</strong> Ensure snackbars are visible on both light and dark backgrounds</td><td><span class="priority-high">High</span></td><td>Low</td></tr>
+  </table>
+
+  <h2><span class="num">P1</span> High — Phase 2 (Week 3-4)</h2>
+  <table>
+    <tr><th>#</th><th>Task</th><th>Impact</th><th>Effort</th></tr>
+    <tr><td>5</td><td><strong>Content Card Redesign:</strong> Add processing state badges, unify category chip style, user collection pills</td><td><span class="priority-high">High</span></td><td>Medium</td></tr>
+    <tr><td>6</td><td><strong>Content Detail — Save Only State:</strong> Show URL metadata, file info, prominent "Process with AI" CTA</td><td><span class="priority-high">High</span></td><td>Medium</td></tr>
+    <tr><td>7</td><td><strong>Category Chip Unification:</strong> Single ChipComponent used across Home filters, Share Extension, Content Detail</td><td><span class="priority-medium">Medium</span></td><td>Medium</td></tr>
+    <tr><td>8</td><td><strong>Border Radius Standardization:</strong> Replace all arbitrary radii with <code>radius.sm/md/lg/full</code> tokens</td><td><span class="priority-medium">Medium</span></td><td>Medium</td></tr>
+    <tr><td>9</td><td><strong>Bottom Navigation Refinement:</strong> Fix label spacing, ensure no truncation, consider icon-only mode for compact screens</td><td><span class="priority-medium">Medium</span></td><td>Low</td></tr>
+  </table>
+
+  <h2><span class="num">P2</span> Medium — Phase 3 (Week 5-6)</h2>
+  <table>
+    <tr><th>#</th><th>Task</th><th>Impact</th><th>Effort</th></tr>
+    <tr><td>10</td><td><strong>Empty States Design:</strong> Create illustrated empty states for every screen</td><td><span class="priority-medium">Medium</span></td><td>Medium</td></tr>
+    <tr><td>11</td><td><strong>AI Planner Theme Compliance:</strong> Replace hardcoded colors, use standard card components</td><td><span class="priority-medium">Medium</span></td><td>High</td></tr>
+    <tr><td>12</td><td><strong>Onboarding Redesign:</strong> Feature showcase slides + contextual permission requests</td><td><span class="priority-medium">Medium</span></td><td>Medium</td></tr>
+    <tr><td>13</td><td><strong>Explore Map Enhancements:</strong> Pin clustering, category-colored pins, filter by category</td><td><span class="priority-low">Low</span></td><td>High</td></tr>
+  </table>
+
+  <h2><span class="num">P3</span> Nice-to-Have — Phase 4 (Week 7+)</h2>
+  <table>
+    <tr><th>#</th><th>Task</th><th>Impact</th><th>Effort</th></tr>
+    <tr><td>14</td><td><strong>Staggered Card Animations:</strong> Fade-in with upward translation on initial load</td><td><span class="priority-low">Low</span></td><td>Low</td></tr>
+    <tr><td>15</td><td><strong>Favourites Tab Consolidation:</strong> Evaluate merging with Home Feed filter</td><td><span class="priority-low">Low</span></td><td>Medium</td></tr>
+    <tr><td>16</td><td><strong>Accessibility Audit:</strong> Full WCAG 2.1 AA compliance testing with TalkBack/VoiceOver</td><td><span class="priority-medium">Medium</span></td><td>High</td></tr>
+    <tr><td>17</td><td><strong>Motion Refinement:</strong> Page transitions, micro-interactions, reduced motion support</td><td><span class="priority-low">Low</span></td><td>Medium</td></tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ==================== SECTION 11: TECHNICAL CONSTRAINTS ==================== -->
+<div class="content" id="sec11">
+  <h1>11. Technical Constraints & Recommendations</h1>
+
+  <h2><span class="num">11.1</span> Framework & Dependencies</h2>
+  <table>
+    <tr><th>Component</th><th>Current</th><th>Recommendation</th></tr>
+    <tr><td>Framework</td><td>Flutter (Android-focused)</td><td>Maintain. Ensure iOS readiness.</td></tr>
+    <tr><td>Responsive Sizing</td><td><code>sizer</code> package (w, h, sp)</td><td>Standardize usage. Define when to use <code>sizer</code> vs fixed values. Use sizer for layout dimensions, fixed values for design tokens (spacing, radius).</td></tr>
+    <tr><td>Fonts</td><td><code>google_fonts</code> — Inter</td><td>Keep Inter. Consider pre-bundling font files for offline support and faster cold start.</td></tr>
+    <tr><td>State Management</td><td><code>setState</code> throughout</td><td>Current approach is functional. Consider Riverpod or BLoC only if complexity increases significantly.</td></tr>
+    <tr><td>Navigation</td><td>Named routes via <code>Navigator 1.0</code></td><td>Functional for current needs. Consider <code>go_router</code> only if deep linking requirements emerge.</td></tr>
+    <tr><td>Image Caching</td><td><code>cached_network_image</code></td><td>Keep. Ensure error placeholders are designed (not broken image icon).</td></tr>
+    <tr><td>Video (YouTube)</td><td><code>youtube_player_flutter</code> + <code>flutter_inappwebview</code></td><td>Evaluate quality settings. Use <code>youtube-nocookie.com</code> domain.</td></tr>
+    <tr><td>Video (Others)</td><td><code>video_player</code> with ExoPlayer backend</td><td>Add proper HTTP headers for streamed URLs. Consider <code>better_player</code> for more control.</td></tr>
+    <tr><td>Maps</td><td><code>flutter_map</code> + <code>latlong2</code></td><td>Add marker clustering via <code>flutter_map_supercluster</code>.</td></tr>
+  </table>
+
+  <h2><span class="num">11.2</span> Backend Dependencies</h2>
+  <table>
+    <tr><th>Service</th><th>Current</th><th>UI Impact</th></tr>
+    <tr><td>Content Processing</td><td>Spring Boot backend with Gemini API</td><td>Processing states (NONE, QUICK, FULL, SUMMARIZE) must be visually communicated</td></tr>
+    <tr><td>Video Streaming</td><td><code>yt-dlp</code> on backend for non-YouTube sources</td><td>Pre-resolved streaming URLs needed for smooth Reels experience. Latency impacts UX.</td></tr>
+    <tr><td>Reels Endpoint</td><td><code>/api/reels</code> returns video URLs</td><td>Must return distinct source URLs, pre-resolve first batch of streaming URLs</td></tr>
+    <tr><td>Push Notifications</td><td>Firebase Cloud Messaging</td><td>Notification tap → deep link to specific content</td></tr>
+    <tr><td>URL Accessibility</td><td><code>UrlAccessibilityService</code> with <code>yt-dlp</code></td><td>Format selection (audio+video) critical for Reels playback quality</td></tr>
+  </table>
+
+  <h2><span class="num">11.3</span> Key Technical Recommendations</h2>
+
+  <div class="info-box success">
+    <p><strong>Quick Win:</strong> Create a <code>lib/core/design_tokens.dart</code> file that exports all spacing, radius, elevation, and duration constants. Every widget imports tokens from here instead of using magic numbers.</p>
+  </div>
+
+  <div class="info-box success">
+    <p><strong>Quick Win:</strong> Create a <code>lib/core/theme_extensions.dart</code> with BuildContext extensions: <code>context.colors</code>, <code>context.text</code>, <code>context.spacing</code> for cleaner, shorter theme access throughout the codebase.</p>
+  </div>
+
+  <div class="info-box">
+    <p><strong>Architecture Note:</strong> The current widget structure with <code>/presentation/[screen]/widgets/</code> is clean. The redesign should introduce a <code>/widgets/shared/</code> directory for truly shared components (content card, category chip, snackbar, empty state) that are currently duplicated or inconsistent across screens.</p>
+  </div>
+
+  <h2><span class="num">11.4</span> Testing Requirements</h2>
+  <ul>
+    <li><strong>Visual Regression Testing:</strong> Screenshot tests for every screen in both light and dark mode</li>
+    <li><strong>Device Matrix:</strong> Test on at minimum: 5" (compact), 6.1" (standard), 6.7" (large), tablet</li>
+    <li><strong>State Testing:</strong> Every screen must be tested in all state variations (loading, empty, error, success, partial data)</li>
+    <li><strong>Accessibility Testing:</strong> TalkBack (Android) and VoiceOver (iOS) traversal for every screen</li>
+    <li><strong>Performance:</strong> 60fps scrolling in Home Feed with 100+ cards. Reels video playback start within 2 seconds.</li>
+  </ul>
+
+  <div class="page-footer">
+    <p><strong>Stash-It — UI/UX Redesign Requirements Document v1.0</strong><br>
+    February 27, 2026 · Confidential<br>
+    Prepared for internal development use. All specifications subject to iteration based on user testing feedback.</p>
+  </div>
+</div>
+
+</body>
+</html>
+

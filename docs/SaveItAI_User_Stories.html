@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaveIt AI — Complete User Stories Document</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 18mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    color: #1a1a2e;
+    background: #fff;
+    line-height: 1.6;
+    font-size: 11px;
+  }
+
+  /* ===== COVER PAGE ===== */
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 95vh;
+    text-align: center;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 0;
+  }
+  .cover-logo {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cover-subtitle {
+    font-size: 18px;
+    color: #b8b8d4;
+    margin-bottom: 50px;
+    font-weight: 300;
+  }
+  .cover h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+  .cover .doc-type {
+    font-size: 14px;
+    color: #a8a8c8;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 60px;
+  }
+  .cover-meta {
+    font-size: 12px;
+    color: #8888aa;
+    line-height: 2;
+  }
+  .cover-meta strong { color: #c8c8e8; }
+
+  /* ===== TABLE OF CONTENTS ===== */
+  .toc {
+    page-break-after: always;
+    padding: 30px 0;
+  }
+  .toc h2 {
+    font-size: 22px;
+    color: #302b63;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  .toc-list { list-style: none; }
+  .toc-list li {
+    padding: 6px 0;
+    border-bottom: 1px dotted #ddd;
+    display: flex;
+    justify-content: space-between;
+  }
+  .toc-list li a {
+    text-decoration: none;
+    color: #302b63;
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .toc-list li a:hover { color: #667eea; }
+  .toc-list .toc-num {
+    display: inline-block;
+    width: 28px;
+    color: #667eea;
+    font-weight: 700;
+  }
+  .toc-sub { padding-left: 30px; }
+  .toc-sub li { border-bottom: 1px dotted #eee; }
+  .toc-sub li a { font-weight: 400; color: #555; font-size: 11px; }
+
+  /* ===== CONTENT SECTIONS ===== */
+  .section { page-break-before: auto; margin-bottom: 25px; }
+  .section-break { page-break-before: always; }
+
+  h1.section-title {
+    font-size: 22px;
+    color: #302b63;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 6px;
+    margin: 30px 0 15px 0;
+  }
+  h2.journey-title {
+    font-size: 17px;
+    color: #1a1a2e;
+    margin: 25px 0 8px 0;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #667eea15, #764ba210);
+    border-left: 4px solid #667eea;
+    border-radius: 0 8px 8px 0;
+  }
+  h3.feature-title {
+    font-size: 13px;
+    color: #302b63;
+    margin: 18px 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e0e0f0;
+  }
+
+  /* ===== DESCRIPTION BLOCKS ===== */
+  .journey-desc {
+    background: #f8f8fc;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: #444;
+    line-height: 1.5;
+  }
+  .screens-involved {
+    margin-bottom: 12px;
+    padding: 6px 14px;
+    background: #f0f0f8;
+    border-radius: 6px;
+    font-size: 10px;
+    color: #555;
+  }
+  .screens-involved strong { color: #302b63; }
+  .screen-tag {
+    display: inline-block;
+    background: #667eea18;
+    color: #4a4a8a;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 9.5px;
+    margin: 2px 3px;
+  }
+
+  /* ===== USER STORY TABLES ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 10.5px;
+  }
+  thead th {
+    background: #302b63;
+    color: white;
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  thead th:first-child { width: 72px; border-radius: 6px 0 0 0; }
+  thead th:nth-child(2) { width: 35%; }
+  thead th:last-child { border-radius: 0 6px 0 0; }
+  tbody td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  tbody tr:nth-child(even) { background: #fafaff; }
+  tbody tr:hover { background: #f0f0ff; }
+  td:first-child {
+    font-family: 'Consolas', monospace;
+    font-size: 9.5px;
+    color: #667eea;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ===== OVERVIEW SECTION ===== */
+  .overview-box {
+    background: #f8f8fc;
+    border: 1px solid #e0e0f0;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .overview-box p {
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .overview-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .feature-pill {
+    background: linear-gradient(135deg, #667eea12, #764ba20a);
+    border: 1px solid #e0e0f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 10.5px;
+  }
+  .feature-pill strong { color: #302b63; display: block; margin-bottom: 2px; }
+  .feature-pill span { color: #666; }
+
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .tech-tag {
+    background: #302b63;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 9.5px;
+    font-weight: 500;
+  }
+
+  /* ===== APPENDIX TABLES ===== */
+  .appendix-table { margin-bottom: 18px; }
+  .appendix-table th {
+    background: #4a4a8a;
+    font-size: 9.5px;
+    padding: 6px 8px;
+  }
+  .appendix-table td {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .appendix-table td code {
+    background: #f0f0f8;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    color: #667eea;
+  }
+
+  /* ===== PRINT OPTIMIZATIONS ===== */
+  @media print {
+    body { font-size: 10px; }
+    .cover { min-height: 100vh; border-radius: 0; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    h2.journey-title { page-break-after: avoid; }
+    h3.feature-title { page-break-after: avoid; }
+  }
+
+  /* ===== FOOTER ===== */
+  .doc-footer {
+    margin-top: 30px;
+    padding-top: 12px;
+    border-top: 2px solid #302b63;
+    text-align: center;
+    font-size: 10px;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== COVER PAGE ======== -->
+<div class="cover">
+  <div class="cover-logo">SaveIt AI</div>
+  <div class="cover-subtitle">Smart Content Curation Platform</div>
+  <h1>Complete User Stories Document</h1>
+  <div class="doc-type">Product Requirements & User Stories</div>
+  <div class="cover-meta">
+    <strong>Version:</strong> 1.0<br>
+    <strong>Date:</strong> March 1, 2026<br>
+    <strong>Platform:</strong> Mobile (Android / iOS) + Backend API<br>
+    <strong>Tech Stack:</strong> Flutter • Spring Boot • MongoDB • Google Gemini AI<br>
+  </div>
+</div>
+
+<!-- ======== TABLE OF CONTENTS ======== -->
+<div class="toc">
+  <h2>📑 Table of Contents</h2>
+  <ul class="toc-list">
+    <li><a href="#overview"><span class="toc-num">§0</span> Application Overview</a></li>
+    <li><a href="#j1"><span class="toc-num">§1</span> User Journey 1: Onboarding & Authentication</a></li>
+    <li><a href="#j2"><span class="toc-num">§2</span> User Journey 2: Saving Content</a></li>
+    <li><a href="#j3"><span class="toc-num">§3</span> User Journey 3: Browsing the Home Feed</a></li>
+    <li><a href="#j4"><span class="toc-num">§4</span> User Journey 4: Content Detail & Management</a></li>
+    <li><a href="#j5"><span class="toc-num">§5</span> User Journey 5: Search & Discovery</a></li>
+    <li><a href="#j6"><span class="toc-num">§6</span> User Journey 6: Favorites</a></li>
+    <li><a href="#j7"><span class="toc-num">§7</span> User Journey 7: Reels (Video Feed)</a></li>
+    <li><a href="#j8"><span class="toc-num">§8</span> User Journey 8: Explore Map</a></li>
+    <li><a href="#j9"><span class="toc-num">§9</span> User Journey 9: AI Planner</a></li>
+    <li><a href="#j10"><span class="toc-num">§10</span> User Journey 10: Notifications</a></li>
+    <li><a href="#j11"><span class="toc-num">§11</span> User Journey 11: Profile & Settings</a></li>
+    <li><a href="#j12"><span class="toc-num">§12</span> User Journey 12: Categories Management</a></li>
+    <li><a href="#j13"><span class="toc-num">§13</span> User Journey 13: Bottom Navigation</a></li>
+    <li><a href="#appA"><span class="toc-num">§A</span> Appendix A: Content Types & Schemas</a></li>
+    <li><a href="#appB"><span class="toc-num">§B</span> Appendix B: Processing Tiers</a></li>
+    <li><a href="#appC"><span class="toc-num">§C</span> Appendix C: Supported Video Platforms</a></li>
+    <li><a href="#appD"><span class="toc-num">§D</span> Appendix D: API Endpoints Summary</a></li>
+  </ul>
+</div>
+
+<!-- ======== APPLICATION OVERVIEW ======== -->
+<div class="section section-break" id="overview">
+  <h1 class="section-title">Application Overview</h1>
+  <div class="overview-box">
+    <p><strong>SaveIt AI</strong> is a mobile bookmarking and content curation platform that enables users to save links and files from any app (YouTube, Instagram, TikTok, Facebook, Chrome, etc.), have them automatically processed and categorized by Google Gemini AI, and rediscover their saved content through multiple consumption surfaces.</p>
+    <p>The app supports <strong>4 processing tiers</strong> (Save Only, Categorize, Full Extract, Summarize), <strong>5 content types</strong> (Food, Events, Travel, Recipes, Other), and surfaces content through smart push notifications based on location proximity and user preferences.</p>
+
+    <div class="overview-features">
+      <div class="feature-pill"><strong>🏠 Home Feed</strong><span>Scrollable card-based content feed with category filtering</span></div>
+      <div class="feature-pill"><strong>🎬 Reels</strong><span>TikTok/Shorts-style vertical video player from saved links</span></div>
+      <div class="feature-pill"><strong>❤️ Favorites</strong><span>Dedicated feed for favorited content</span></div>
+      <div class="feature-pill"><strong>🗺️ Explore Map</strong><span>Geographic map view showing content with location data</span></div>
+      <div class="feature-pill"><strong>✨ AI Planner</strong><span>Chat-based AI assistant creating plans from saved content only</span></div>
+      <div class="feature-pill"><strong>📤 Share Extension</strong><span>Save from any app with multi-tier AI processing</span></div>
+    </div>
+
+    <div class="tech-stack">
+      <span class="tech-tag">Flutter (Dart)</span>
+      <span class="tech-tag">Spring Boot (Java 17)</span>
+      <span class="tech-tag">MongoDB</span>
+      <span class="tech-tag">Google Gemini AI</span>
+      <span class="tech-tag">Firebase (FCM)</span>
+      <span class="tech-tag">Google Cloud Platform</span>
+      <span class="tech-tag">yt-dlp</span>
+      <span class="tech-tag">OpenStreetMap</span>
+      <span class="tech-tag">JWT Auth + Google SSO</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 1: ONBOARDING & AUTHENTICATION                      -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j1">
+  <h2 class="journey-title">User Journey 1: Onboarding & Authentication</h2>
+  <div class="journey-desc">New user discovers the app, goes through onboarding to understand its value, registers an account, and lands on the home feed. A returning user logs in and is routed directly to the home feed.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/splash-screen</span>
+    <span class="screen-tag">/onboarding-flow</span>
+    <span class="screen-tag">/login</span>
+    <span class="screen-tag">/register</span>
+    <span class="screen-tag">/forgot-password</span>
+    <span class="screen-tag">/auth-wrapper</span>
+  </div>
+
+  <h3 class="feature-title">Feature 1.1: Splash Screen</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-1.1.1</td><td>As a user, I want to see a branded splash screen when I open the app so I know the app is loading.</td><td>Animated logo scales in with opacity transition; progress bar fills; loading text updates through stages ("Initializing…", "Checking authentication…", "Ready to go!").</td></tr>
+    <tr><td>US-1.1.2</td><td>As a user, I want the app to automatically check my authentication status at startup.</td><td>If valid JWT tokens exist → Auth Wrapper → Home Feed. If no tokens → Auth Wrapper → Login Screen.</td></tr>
+    <tr><td>US-1.1.3</td><td>As a user, I want to see a retry option if initialization fails.</td><td>Error state displays "Something went wrong" with a "Retry" button that restarts initialization.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 1.2: Onboarding Flow</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-1.2.1</td><td>As a new user, I want to see feature showcase slides so I understand what the app does.</td><td>3 horizontally swipeable pages: "Save from anywhere", "AI does the work", "Rediscover your saves" — each with title, description, image.</td></tr>
+    <tr><td>US-1.2.2</td><td>As a new user, I want to skip the showcase and jump to permissions.</td><td>"Skip" text button on each slide jumps to the permissions page.</td></tr>
+    <tr><td>US-1.2.3</td><td>As a new user, I want to grant notification, location, and share extension permissions.</td><td>Permissions page: 3 cards (Notifications, Location, Share Extension) each with "Allow" → "Granted" state transition.</td></tr>
+    <tr><td>US-1.2.4</td><td>As a new user, I want to skip permissions and proceed to the app.</td><td>"Skip for now" navigates to Home Feed. "Get Started" enabled only when all permissions granted.</td></tr>
+    <tr><td>US-1.2.5</td><td>As a new user, I want to see a page indicator showing my current step.</td><td>Dot indicators at bottom; tapping a dot navigates to that page.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 1.3: Registration</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-1.3.1</td><td>As a new user, I want to register with first name, last name, email, and password.</td><td>Form with 4 fields; validation; loading indicator; navigates to Home Feed on success; error snackbar on failure.</td></tr>
+    <tr><td>US-1.3.2</td><td>As a new user, I want to register using my Google account.</td><td>Google Sign-In → backend verifies ID token → creates user with profile data → returns JWT → Home Feed.</td></tr>
+    <tr><td>US-1.3.3</td><td>As a new user, I want to navigate to Login if I already have an account.</td><td>"Already have an account? Login" link navigates to Login Screen.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 1.4: Login</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-1.4.1</td><td>As a returning user, I want to log in with email and password.</td><td>Email + password form; JWT tokens stored in FlutterSecureStorage; navigates to Home Feed.</td></tr>
+    <tr><td>US-1.4.2</td><td>As a returning user, I want to log in with Google.</td><td>Google Sign-In; validates against existing Google-registered account; error if email registered with password.</td></tr>
+    <tr><td>US-1.4.3</td><td>As a user, I want to navigate to Forgot Password.</td><td>"Forgot Password?" link navigates to Forgot Password screen.</td></tr>
+    <tr><td>US-1.4.4</td><td>As a user, I want to navigate to Register if I don't have an account.</td><td>"Don't have an account? Register" link navigates to Register Screen.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 1.5: Token Management & Session</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-1.5.1</td><td>As a user, I want my session to persist across app restarts.</td><td>Access + refresh tokens stored in FlutterSecureStorage; checked by AuthService on startup.</td></tr>
+    <tr><td>US-1.5.2</td><td>As a user, I want my access token to be automatically refreshed when expired.</td><td>On 401 → call /api/auth/refresh → retry original request with new token.</td></tr>
+    <tr><td>US-1.5.3</td><td>As a user, I want to be redirected to Login if my refresh token is also expired.</td><td>If refresh fails → clear tokens → navigate to Login Screen.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 2: SAVING CONTENT                                   -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j2">
+  <h2 class="journey-title">User Journey 2: Saving Content</h2>
+  <div class="journey-desc">User saves content from external apps (via share intent) or directly within the app (via the + FAB button). They choose a processing tier, assign personal categories, add notes. Content is processed asynchronously on the backend.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/share-extension-interface</span>
+    <span class="screen-tag">/home-feed</span> (FAB)
+    <span class="screen-tag">All main screens</span> (share intent listener)
+  </div>
+
+  <h3 class="feature-title">Feature 2.1: External Share (Share Intent)</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.1.1</td><td>As a user, I want to share a link from any app (YouTube, Instagram, Chrome, etc.) to SaveIt AI.</td><td>Android share sheet shows SaveIt AI; opens Share Extension Interface with URL pre-filled.</td></tr>
+    <tr><td>US-2.1.2</td><td>As a user, I want to share an image or file from any app to SaveIt AI.</td><td>File path set; URL field hidden; file info displayed.</td></tr>
+    <tr><td>US-2.1.3</td><td>As a user, I want the share extension to be available from any screen in the app.</td><td>All main screens (Home, Reels, Favorites, Explore, AI Planner) listen for ReceiveSharingIntent.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.2: In-App Content Saving (+ Button)</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.2.1</td><td>As a user, I want to tap a floating + button to manually save a URL or file.</td><td>Round FAB on Home Feed opens Share Extension Interface with empty fields.</td></tr>
+    <tr><td>US-2.2.2</td><td>As a user, I want to paste or type a URL into the URL field.</td><td>Text input accepts URL; clears file selection when URL entered.</td></tr>
+    <tr><td>US-2.2.3</td><td>As a user, I want to pick a file from my device to upload.</td><td>File picker (any type); clears URL field when file selected.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.3: Processing Tier Selection</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.3.1</td><td>As a user, I want to choose how deeply AI processes my content.</td><td>3–4 tier cards: Save Only (instant), Categorize (title+tags), Full Extract (deep AI), Summarize (documents/files only).</td></tr>
+    <tr><td>US-2.3.2</td><td>As a user, I want auto-detection of the best processing tier based on URL/file type.</td><td>Video → Full Extract. Documents → Save Only. News → Categorize. Files → Full Extract + Summarize. "AUTO" badge shown.</td></tr>
+    <tr><td>US-2.3.3</td><td>As a user, I want to override the auto-detected tier.</td><td>Tapping any tier selects it. CTA label changes: "Save", "Save & Categorize", "Save & Extract", "Save & Summarize".</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.4: User Categories (Personal Collections)</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.4.1</td><td>As a user, I want to assign my own collection tags to content.</td><td>"Your Collections" section with toggleable chips from previously used categories.</td></tr>
+    <tr><td>US-2.4.2</td><td>As a user, I want to create a new collection tag while saving.</td><td>"+ New" chip opens inline input; enter adds the category to selected list.</td></tr>
+    <tr><td>US-2.4.3</td><td>As a user, I want my categories to be separate from AI-detected categories.</td><td>userCategories stored separately from categories on MediaContent; both displayed independently.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.5: Personal Notes</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.5.1</td><td>As a user, I want to add personal notes when saving content.</td><td>Multi-line text input with character count. Saved as personalMessage on MediaContent.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.6: Content Submission & Processing</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.6.1</td><td>As a user, I want to tap the save button to submit my content.</td><td>Tier-specific label; loading spinner during API call.</td></tr>
+    <tr><td>US-2.6.2</td><td>As a user, I want processing to happen in the background.</td><td>POST /api/content/process returns 202 Accepted immediately; async processing.</td></tr>
+    <tr><td>US-2.6.3</td><td>As a user, I want to be notified when processing completes.</td><td>FCM push: success with content titles; failure with retry message.</td></tr>
+    <tr><td>US-2.6.4</td><td>As a user, I want the share extension to close after submission.</td><td>Slide-down animation closes bottom sheet on success.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.7: Backend Processing Logic</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-2.7.1</td><td>As a system, Save Only tier saves as bookmark with OG metadata.</td><td>No AI; processingLevel=NONE; minimal metadata saved.</td></tr>
+    <tr><td>US-2.7.2</td><td>As a system, Categorize tier extracts title, categories, and tags via AI.</td><td>processingLevel=QUICK; lighter Gemini prompt.</td></tr>
+    <tr><td>US-2.7.3</td><td>As a system, Full Extract tier deeply analyzes content with AI.</td><td>processingLevel=FULL; full schema extraction by contentType.</td></tr>
+    <tr><td>US-2.7.4</td><td>As a system, YouTube URLs are passed directly to Gemini (no download).</td><td>Gemini processes YouTube URLs natively.</td></tr>
+    <tr><td>US-2.7.5</td><td>As a system, non-YouTube URLs are downloaded, uploaded to GCS, processed, then GCS file deleted.</td><td>Stream upload → Gemini process → GCS cleanup.</td></tr>
+    <tr><td>US-2.7.6</td><td>As a system, TikTok URLs use yt-dlp for download (TLS fingerprinting workaround).</td><td>yt-dlp handles TikTok anti-bot; lowest quality for processing.</td></tr>
+    <tr><td>US-2.7.7</td><td>As a system, a single source URL can yield multiple MediaContent entries.</td><td>Gemini returns JSON array; each item → separate MediaContent; all share same sourceUrl.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 3: HOME FEED                                        -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j3">
+  <h2 class="journey-title">User Journey 3: Browsing the Home Feed</h2>
+  <div class="journey-desc">User browses saved content cards, filters by category, scrolls infinitely, and interacts with cards (tap, favorite, swipe to share/delete).</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/home-feed</span>
+    <span class="screen-tag">/content-detail-view</span>
+  </div>
+
+  <h3 class="feature-title">Feature 3.1: Content Feed Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-3.1.1</td><td>As a user, I want to see my saved content as scrollable cards.</td><td>Cards show: AI category + user category badges, title, description, metadata, timestamp, favorite icon, share icon.</td></tr>
+    <tr><td>US-3.1.2</td><td>As a user, I want cards to show both AI and personal categories.</td><td>AI category = colored badge; user categories = separate styled badges with divider.</td></tr>
+    <tr><td>US-3.1.3</td><td>As a user, I want skeleton loading while content is fetched.</td><td>Shimmer skeleton cards during API call.</td></tr>
+    <tr><td>US-3.1.4</td><td>As a user, I want an empty state if I have no content.</td><td>"No content saved yet" illustration with CTA.</td></tr>
+    <tr><td>US-3.1.5</td><td>As a user, I want an error state with retry if loading fails.</td><td>Error message with "Try again" button.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 3.2: Category Filtering</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-3.2.1</td><td>As a user, I want to filter my feed by category.</td><td>Horizontal scrollable chips: "All", "Food", "Travel", "Events", "Recipes", etc. with count badges.</td></tr>
+    <tr><td>US-3.2.2</td><td>As a user, I want "All" selected by default.</td><td>"All" chip pre-selected; all content shown sorted by newest.</td></tr>
+    <tr><td>US-3.2.3</td><td>As a user, I want the feed to refresh on category change.</td><td>Fetches from GET /api/content/category/{category}.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 3.3: Infinite Scroll & Pull-to-Refresh</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-3.3.1</td><td>As a user, I want more content to load automatically as I scroll.</td><td>Next page fetched at 200px from bottom; skeleton at bottom during load.</td></tr>
+    <tr><td>US-3.3.2</td><td>As a user, I want to pull down to refresh the feed.</td><td>Pull-to-refresh resets to page 0; fetches fresh content.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 3.4: Content Card Actions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-3.4.1</td><td>As a user, I want to tap a card to view full details.</td><td>Navigates to Content Detail View.</td></tr>
+    <tr><td>US-3.4.2</td><td>As a user, I want to swipe right to share.</td><td>Slidable: blue "Share" button on right swipe.</td></tr>
+    <tr><td>US-3.4.3</td><td>As a user, I want to swipe left to delete.</td><td>Slidable: red "Delete" button; confirmation dialog before deletion.</td></tr>
+    <tr><td>US-3.4.4</td><td>As a user, I want to tap the heart icon to toggle favorite.</td><td>Heart toggles outlined/filled-red; POST /api/content/{id}/favorite/toggle; haptic feedback.</td></tr>
+    <tr><td>US-3.4.5</td><td>As a user, I want to tap the share icon to share externally.</td><td>Share icon triggers share functionality.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 3.5: App Header</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-3.5.1</td><td>As a user, I want to see "Saveit AI" title in the header.</td><td>Common header widget with app title.</td></tr>
+    <tr><td>US-3.5.2</td><td>As a user, I want to access search from the header.</td><td>Search icon → Search & Filter screen.</td></tr>
+    <tr><td>US-3.5.3</td><td>As a user, I want to access my profile from the header.</td><td>Profile icon → Profile & Settings.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 4: CONTENT DETAIL                                   -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j4">
+  <h2 class="journey-title">User Journey 4: Content Detail & Management</h2>
+  <div class="journey-desc">User views full content details with AI-extracted metadata, manages tags and notes, triggers AI reprocessing for unprocessed items, and performs actions (share, delete, open source).</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/content-detail-view</span>
+  </div>
+
+  <h3 class="feature-title">Feature 4.1: Content Detail Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-4.1.1</td><td>As a user, I want to see full content details on a scrollable page.</td><td>Hero media, content info, enriched metadata, recipe details (if recipe), action buttons, tags, notes, AI toggle.</td></tr>
+    <tr><td>US-4.1.2</td><td>As a user, I want to see the hero media section.</td><td>YouTube → embedded player. Image → full-width. No valid media → section hidden.</td></tr>
+    <tr><td>US-4.1.3</td><td>As a user, I want content-type specific metadata.</td><td>FOOD: address, phone, price, cuisine. EVENTS: date, venue, tickets. TRAVEL: attractions, packing list. RECIPE: ingredients, instructions.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.2: Process with AI (Reprocessing)</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-4.2.1</td><td>As a user, I want to see "Process with AI" button for unprocessed content.</td><td>Visible only when processingLevel == NONE; prominent CTA with ✨ icon.</td></tr>
+    <tr><td>US-4.2.2</td><td>As a user, I want to choose reprocessing level.</td><td>Bottom sheet: Quick Categorize, Full Extraction, Summarize.</td></tr>
+    <tr><td>US-4.2.3</td><td>As a user, I want reprocessing in the background with progress indicator.</td><td>POST /api/content/{id}/reprocess; spinner; success snackbar.</td></tr>
+    <tr><td>US-4.2.4</td><td>As a system, reprocessing preserves user's personal data.</td><td>personalMessage, userCategories, isFavorite preserved during reprocessing.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.3: Tags Management</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-4.3.1</td><td>As a user, I want to see AI-generated tags.</td><td>Tags as chips below content info.</td></tr>
+    <tr><td>US-4.3.2</td><td>As a user, I want to edit tags (add/remove).</td><td>Changes saved via PUT /api/content/{id}.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.4: Personal Notes & Actions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-4.4.1</td><td>As a user, I want to view and edit personal notes.</td><td>Notes section with edit; saved via PUT /api/content/{id} personalMessage.</td></tr>
+    <tr><td>US-4.5.1</td><td>As a user, I want to open the source URL externally.</td><td>Primary action opens sourceUrl via launchUrl.</td></tr>
+    <tr><td>US-4.5.2</td><td>As a user, I want to open map location for food/travel/event content.</td><td>mapUrl opened in Google Maps.</td></tr>
+    <tr><td>US-4.5.3</td><td>As a user, I want to call a restaurant's phone number.</td><td>tel: URI scheme.</td></tr>
+    <tr><td>US-4.5.4</td><td>As a user, I want to delete content from detail view.</td><td>Confirmation dialog; DELETE /api/content/{id}; navigate back.</td></tr>
+    <tr><td>US-4.6.1</td><td>As a user, I want to exclude content from AI suggestions.</td><td>Toggle switch; PUT /api/content/{id} with excludeFromSuggestions.</td></tr>
+    <tr><td>US-4.7.1</td><td>As a user, I want to see related content.</td><td>GET /api/content/{id}/related?limit=5; tappable cards.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 5: SEARCH                                           -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j5">
+  <h2 class="journey-title">User Journey 5: Search & Discovery</h2>
+  <div class="journey-desc">User searches saved content by text, applies filters (date, location, tags, category), sorts results, and uses voice search.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/search-and-filter</span>
+  </div>
+
+  <h3 class="feature-title">Feature 5.1: Text Search</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-5.1.1</td><td>As a user, I want to search by keywords.</td><td>Search bar; POST /api/search; results as content cards.</td></tr>
+    <tr><td>US-5.1.2</td><td>As a user, I want search terms highlighted in results.</td><td>RichText highlighting in title and description.</td></tr>
+    <tr><td>US-5.1.3</td><td>As a user, I want to see recent searches.</td><td>Up to 10 recent searches as tappable chips.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.2: Voice Search</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-5.2.1</td><td>As a user, I want to search using voice input.</td><td>Mic icon; permission request; audio → text; populates search field.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.3: Filters & Sorting</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-5.3.1</td><td>As a user, I want to filter by category.</td><td>Category chips; toggle on/off; immediate update.</td></tr>
+    <tr><td>US-5.3.2</td><td>As a user, I want to filter by date range.</td><td>Date range picker in filter sheet; filters by createdAt.</td></tr>
+    <tr><td>US-5.3.3</td><td>As a user, I want to filter by location/city.</td><td>Location input; filters by city field.</td></tr>
+    <tr><td>US-5.3.4</td><td>As a user, I want to filter by tags.</td><td>Multi-select tags from current results.</td></tr>
+    <tr><td>US-5.3.5</td><td>As a user, I want a visual indicator for active filters.</td><td>Red dot on filter icon when non-category filters active.</td></tr>
+    <tr><td>US-5.3.6</td><td>As a user, I want to reset all filters.</td><td>"Reset Filters" clears all selections.</td></tr>
+    <tr><td>US-5.4.1</td><td>As a user, I want to sort results by relevance, date, or location.</td><td>Sort dropdown; applied client-side.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 6: FAVORITES                                        -->
+<!-- ================================================================ -->
+<div class="section" id="j6">
+  <h2 class="journey-title">User Journey 6: Favorites</h2>
+  <div class="journey-desc">User views and manages their favorited content in a dedicated feed.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/favorites</span>
+  </div>
+
+  <h3 class="feature-title">Feature 6.1: Favorites Feed</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-6.1.1</td><td>As a user, I want a dedicated feed of all favorited content.</td><td>Only isFavorite==true items; GET /api/content/favorites/{category}.</td></tr>
+    <tr><td>US-6.1.2</td><td>As a user, I want to filter favorites by category.</td><td>Same filter chips as Home Feed.</td></tr>
+    <tr><td>US-6.1.3</td><td>As a user, I want to tap a favorite to view details.</td><td>Navigates to Content Detail View.</td></tr>
+    <tr><td>US-6.1.4</td><td>As a user, I want infinite scroll and pull-to-refresh.</td><td>Same pagination and refresh behavior as Home Feed.</td></tr>
+    <tr><td>US-6.1.5</td><td>As a user, I want to unfavorite content from this feed.</td><td>Toggle removes item from favorites list.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 7: REELS                                            -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j7">
+  <h2 class="journey-title">User Journey 7: Reels (Video Feed)</h2>
+  <div class="journey-desc">User consumes saved video content in a TikTok/Shorts-style vertical scrolling player with auto-play, mute, content link pills, and personal notes.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/reels</span>
+    <span class="screen-tag">/content-detail-view</span>
+  </div>
+
+  <h3 class="feature-title">Feature 7.1: Video Feed Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-7.1.1</td><td>As a user, I want a vertical scrolling video feed like Shorts.</td><td>Full-screen PageView; one video at a time; swipe up/down to navigate.</td></tr>
+    <tr><td>US-7.1.2</td><td>As a user, I want videos to auto-play when I scroll to them.</td><td>Active video plays; previous pauses on scroll.</td></tr>
+    <tr><td>US-7.1.3</td><td>As a user, I want only unique videos (deduplicated).</td><td>Backend deduplicates by sourceUrl; YouTube by video ID.</td></tr>
+    <tr><td>US-7.1.4</td><td>As a user, I want a branded loading animation.</td><td>Custom "S" logo fill animation on black background.</td></tr>
+    <tr><td>US-7.1.5</td><td>As a user, I want error state for unavailable videos.</td><td>"Video Currently Unavailable" with "Open in [Platform]" link.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 7.2: Video Playback</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-7.2.1</td><td>As a user, I want YouTube videos via embedded iframe.</td><td>InAppWebView with youtube-nocookie.com, referrer policy, autoplay.</td></tr>
+    <tr><td>US-7.2.2</td><td>As a user, I want non-YouTube videos via native player with CDN streaming.</td><td>Backend extracts stream URL; native video_player; fallback to WebView.</td></tr>
+    <tr><td>US-7.2.3</td><td>As a user, I want a mute/unmute button.</td><td>Volume icon on right side; toggles audio for both players.</td></tr>
+    <tr><td>US-7.2.4</td><td>As a user, I want tap-to-play/pause for native player.</td><td>Tap gesture toggles play/pause.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 7.3: Pre-loading & Performance</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-7.3.1</td><td>As a user, I want first 3 videos pre-loaded.</td><td>Backend pre-warms stream URLs for first 3 non-YouTube reels.</td></tr>
+    <tr><td>US-7.3.2</td><td>As a user, I want next batch to load as I scroll near the end.</td><td>Pagination; next page fetched at last 2 reels.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 7.4: Content Link Pills & Notes</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-7.4.1</td><td>As a user, I want to see content items extracted from this video.</td><td>Scrollable pills at bottom for sibling MediaContent (GET /api/content/{id}/siblings).</td></tr>
+    <tr><td>US-7.4.2</td><td>As a user, I want to tap a pill to view content details.</td><td>Navigates to Content Detail View.</td></tr>
+    <tr><td>US-7.4.3</td><td>As a user, I want to see source platform badge.</td><td>Badge: YouTube, Instagram, TikTok, Facebook.</td></tr>
+    <tr><td>US-7.5.1</td><td>As a user, I want to add personal notes to a video.</td><td>Notes button → half-screen drawer with text input; saved via API.</td></tr>
+    <tr><td>US-7.5.2</td><td>As a user, I want a dot indicator if notes already exist.</td><td>Dot on notes icon when personalMessage not empty.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 8: EXPLORE MAP                                      -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j8">
+  <h2 class="journey-title">User Journey 8: Explore Map</h2>
+  <div class="journey-desc">User explores saved content geographically on an interactive map with category-colored pins and content preview cards.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/explore-map</span>
+    <span class="screen-tag">/content-detail-view</span>
+  </div>
+
+  <h3 class="feature-title">Feature 8.1: Map Display & Markers</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-8.1.1</td><td>As a user, I want an interactive map with content pins.</td><td>OpenStreetMap via flutter_map; colored markers for items with valid location.</td></tr>
+    <tr><td>US-8.1.2</td><td>As a user, I want to see my current location.</td><td>Blue pulsing dot; Geolocator; defaults to SF if unavailable.</td></tr>
+    <tr><td>US-8.1.3</td><td>As a user, I want to center the map on my location.</td><td>"My Location" button re-centers and zooms.</td></tr>
+    <tr><td>US-8.2.1</td><td>As a user, I want pins colored by content type.</td><td>Food=orange, Travel=blue, Events=purple. Favorites=red.</td></tr>
+    <tr><td>US-8.2.2</td><td>As a user, I want content-type icons on markers.</td><td>restaurant, flight, event, school, etc.</td></tr>
+    <tr><td>US-8.3.1</td><td>As a user, I want to tap a marker to see a preview card.</td><td>Card at bottom: image, title, category, distance, timestamp.</td></tr>
+    <tr><td>US-8.3.2</td><td>As a user, I want to tap the preview to view full details.</td><td>Navigates to Content Detail View.</td></tr>
+    <tr><td>US-8.3.3</td><td>As a user, I want to dismiss the preview by tapping the map.</td><td>Tapping empty area closes preview.</td></tr>
+    <tr><td>US-8.4.1</td><td>As a user, I want to filter map pins by category.</td><td>Scrollable chips: All, Food, Travel, Events.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 9: AI PLANNER                                       -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j9">
+  <h2 class="journey-title">User Journey 9: AI Planner</h2>
+  <div class="journey-desc">User interacts with AI assistant "Sevy" to create personalized plans (day trips, dinners, workouts, recipes) using only saved content. Plans are structured as ordered blocks with timed activities.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/ai-planner</span>
+    <span class="screen-tag">/content-detail-view</span>
+  </div>
+
+  <h3 class="feature-title">Feature 9.1: Chat Interface</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-9.1.1</td><td>As a user, I want to interact with an AI assistant via chat.</td><td>Message bubbles: user (right), AI (left); auto-scroll; text input with send button.</td></tr>
+    <tr><td>US-9.1.2</td><td>As a user, I want quick action prompts to get started.</td><td>6 chips: Weekend trip, Dinner night, Day trip, Workout plan, Recipe plan, Surprise me.</td></tr>
+    <tr><td>US-9.1.3</td><td>As a user, I want the AI to use only my saved content.</td><td>System prompt enforces saved-content-only. Backend fetches up to 50 recent items for context.</td></tr>
+    <tr><td>US-9.1.4</td><td>As a user, I want the AI to inform me if content is insufficient.</td><td>Clear message explaining what's missing and suggesting what to save.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.2: Plan Generation & Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-9.2.1</td><td>As a user, I want structured plans with timed activities.</td><td>Blocks: INSTRUCTION (headers), ACTIVITY (MediaContent ref), TRANSITION (travel), NOTE (tips). TimeSlots on blocks.</td></tr>
+    <tr><td>US-9.2.2</td><td>As a user, I want the plan rendered as a visual timeline.</td><td>Styled card in chat: title, description, date range, blocks with icons/times/previews.</td></tr>
+    <tr><td>US-9.2.3</td><td>As a user, I want activity blocks to show MediaContent details.</td><td>Backend populates mediaContent on activity blocks; frontend shows image, title, category.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.3: Plan Actions & Conversations</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-9.3.1</td><td>As a user, I want to save a generated plan.</td><td>"Save Plan" → POST /api/planner/plans; success snackbar.</td></tr>
+    <tr><td>US-9.3.2</td><td>As a user, I want to view the plan on the map.</td><td>"View on Map" → Explore Map.</td></tr>
+    <tr><td>US-9.3.3</td><td>As a user, I want to tap an activity to view its detail.</td><td>Navigates to Content Detail View.</td></tr>
+    <tr><td>US-9.4.1</td><td>As a user, I want my conversation to persist across restarts.</td><td>Messages saved locally (SharedPreferences); restored on init.</td></tr>
+    <tr><td>US-9.4.2</td><td>As a user, I want to start a new conversation.</td><td>Confirmation dialog; clears messages; resets conversationId.</td></tr>
+    <tr><td>US-9.4.3</td><td>As a user, I want auto-save on background.</td><td>Lifecycle listener saves messages on paused/inactive/detached.</td></tr>
+    <tr><td>US-9.5.1</td><td>As a system, I want daily rate limiting for AI planner.</td><td>Configurable limit (default 100/day) enforced per user on backend.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 10: NOTIFICATIONS                                   -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j10">
+  <h2 class="journey-title">User Journey 10: Notifications</h2>
+  <div class="journey-desc">User receives push notifications for processing results, location proximity, and timed digests. Configures all preferences in Smart Notification Settings.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/smart-notifications-settings</span>
+    <span class="screen-tag">/home-feed</span> (tap target)
+  </div>
+
+  <h3 class="feature-title">Feature 10.1: Push Notifications</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-10.1.1</td><td>As a user, I want notification when content is processed.</td><td>FCM push: "Content Saved!" with titles on success; "Processing Failed" on error.</td></tr>
+    <tr><td>US-10.2.1</td><td>As a user, I want alerts when near saved content locations.</td><td>Background location check; geofence radius; proximity notifications.</td></tr>
+    <tr><td>US-10.2.2</td><td>As a user, I want food-specific proximity alerts.</td><td>"🍽 Nearby Restaurant: {title} is {distance}m away!"</td></tr>
+    <tr><td>US-10.2.3</td><td>As a user, I want travel attraction proximity alerts.</td><td>"📍 Nearby Attraction: {title}"</td></tr>
+    <tr><td>US-10.2.4</td><td>As a user, I want event proximity alerts.</td><td>"🎉 Event Nearby: {title}"</td></tr>
+    <tr><td>US-10.3.1</td><td>As a user, I want a morning digest notification.</td><td>Configurable time (default 8AM); curated suggestions.</td></tr>
+    <tr><td>US-10.3.2</td><td>As a user, I want weekend suggestion notifications.</td><td>Saturday/Sunday activity suggestions from saved content.</td></tr>
+    <tr><td>US-10.4.1</td><td>As a user, I want in-app notification banners.</td><td>Banner at top when FCM received in foreground; auto-dismiss.</td></tr>
+    <tr><td>US-10.4.2</td><td>As a user, I want to tap notifications to navigate to content.</td><td>Banner tap → Content Detail View.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 10.5: Smart Notification Settings</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-10.5.1</td><td>As a user, I want to configure location-based alerts.</td><td>Toggles: ON/OFF, geofence slider (0.5–5km), Travel/Food/Event sub-toggles.</td></tr>
+    <tr><td>US-10.5.2</td><td>As a user, I want to configure time-based notifications.</td><td>Morning digest ON/OFF + time picker; Weekend suggestions ON/OFF.</td></tr>
+    <tr><td>US-10.5.3</td><td>As a user, I want Do Not Disturb settings.</td><td>System DND toggle; custom quiet hours with start/end pickers.</td></tr>
+    <tr><td>US-10.5.4</td><td>As a user, I want notification sound and vibration controls.</td><td>Sound selector; vibration toggle.</td></tr>
+    <tr><td>US-10.5.5</td><td>As a user, I want to check/request permissions from settings.</td><td>Permission cards: Granted/Not Granted; "Enable" button.</td></tr>
+    <tr><td>US-10.5.6</td><td>As a user, I want unsaved changes warning.</td><td>"Save & Exit" / "Discard" dialog on back with unsaved changes.</td></tr>
+    <tr><td>US-10.5.7</td><td>As a user, I want to reset settings to defaults.</td><td>"Reset to Defaults" restores factory settings.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 11: PROFILE                                         -->
+<!-- ================================================================ -->
+<div class="section" id="j11">
+  <h2 class="journey-title">User Journey 11: Profile & Settings</h2>
+  <div class="journey-desc">User views profile, edits details, manages permissions, and signs out.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/profile-and-settings</span>
+    <span class="screen-tag">Edit Profile Page</span>
+  </div>
+
+  <h3 class="feature-title">Feature 11.1–11.5: Profile Management</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-11.1.1</td><td>As a user, I want to see my profile (name, email, picture).</td><td>Header with avatar, name, email.</td></tr>
+    <tr><td>US-11.1.2</td><td>As a user, I want to see usage stats.</td><td>Saved items count + category count from GET /api/user/profile/stats.</td></tr>
+    <tr><td>US-11.2.1</td><td>As a user, I want to edit my profile details.</td><td>Edit page: first name, last name, phone, country, pincode; PUT /api/user.</td></tr>
+    <tr><td>US-11.2.2</td><td>As a user, I want to update my profile picture.</td><td>Profile picture URL editable.</td></tr>
+    <tr><td>US-11.3.1</td><td>As a user, I want to manage location permission.</td><td>Toggle; system dialog or app settings redirect.</td></tr>
+    <tr><td>US-11.3.2</td><td>As a user, I want to manage notification settings.</td><td>Link to Smart Notifications Settings.</td></tr>
+    <tr><td>US-11.4.1</td><td>As a user, I want to see app version and about info.</td><td>About section with version, terms, privacy links.</td></tr>
+    <tr><td>US-11.5.1</td><td>As a user, I want to sign out.</td><td>Confirmation dialog; POST /api/user/sign-out (blacklist JWT); clear tokens; → Login.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 12: CATEGORIES                                      -->
+<!-- ================================================================ -->
+<div class="section" id="j12">
+  <h2 class="journey-title">User Journey 12: Categories Management</h2>
+  <div class="journey-desc">User views all content categories with statistics, toggles views, sorts, searches, and creates custom tags.</div>
+  <div class="screens-involved"><strong>Screens:</strong>
+    <span class="screen-tag">/content-categories</span>
+  </div>
+
+  <h3 class="feature-title">Feature 12.1–12.2: Categories & Tags</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-12.1.1</td><td>As a user, I want to see all categories with item counts.</td><td>GET /api/metadata/category-stats; name, count, 2 recent titles.</td></tr>
+    <tr><td>US-12.1.2</td><td>As a user, I want grid/list view toggle.</td><td>View toggle in header.</td></tr>
+    <tr><td>US-12.1.3</td><td>As a user, I want to sort categories.</td><td>Sort by count, name, or recent activity.</td></tr>
+    <tr><td>US-12.1.4</td><td>As a user, I want to search categories.</td><td>Real-time name filtering.</td></tr>
+    <tr><td>US-12.2.1</td><td>As a user, I want to create custom tags with name and color.</td><td>"+" opens dialog; name + color picker; saved locally.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- USER JOURNEY 13: BOTTOM NAVIGATION                               -->
+<!-- ================================================================ -->
+<div class="section" id="j13">
+  <h2 class="journey-title">User Journey 13: Bottom Navigation</h2>
+  <div class="journey-desc">Persistent bottom tab bar for navigating between the 5 main sections.</div>
+
+  <h3 class="feature-title">Feature 13.1: Tab Navigation</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th></tr></thead><tbody>
+    <tr><td>US-13.1.1</td><td>As a user, I want 5 bottom tabs: Home, Reels, Favs, Explore, AI Plan.</td><td>Icons + labels; active tab highlighted with primary color.</td></tr>
+    <tr><td>US-13.1.2</td><td>As a user, I want the current tab visually highlighted.</td><td>Active = primary color; inactive = muted.</td></tr>
+    <tr><td>US-13.1.3</td><td>As a user, I want tab navigation to avoid deep back stacks.</td><td>pushReplacementNamed used; back button exits app from any main tab.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- APPENDICES                                                       -->
+<!-- ================================================================ -->
+<div class="section section-break" id="appA">
+  <h1 class="section-title">Appendix A: Content Types & Schemas</h1>
+  <table class="appendix-table"><thead><tr><th>Content Type</th><th>Category</th><th>Key Metadata Fields</th></tr></thead><tbody>
+    <tr><td><code>FOOD</code></td><td>Food</td><td>address, phone, priceRange, cuisine, rating, openingHours, menuUrl, websiteUrl</td></tr>
+    <tr><td><code>EVENTS</code></td><td>Events</td><td>eventDate, venue, ticketUrl, organizer, price, eventType</td></tr>
+    <tr><td><code>TRAVEL</code></td><td>Travel</td><td>attractions (list), packingList, bestTimeToVisit, estimatedBudget</td></tr>
+    <tr><td><code>RECIPE</code></td><td>Recipes</td><td>ingredients (list), instructions (list), prepTime, cookTime, servings, difficulty, cuisine</td></tr>
+    <tr><td><code>OTHER</code></td><td>Other</td><td>Flexible key-value pairs extracted by Gemini</td></tr>
+  </tbody></table>
+</div>
+
+<div class="section" id="appB">
+  <h1 class="section-title">Appendix B: Processing Tiers</h1>
+  <table class="appendix-table"><thead><tr><th>Tier</th><th>API Value</th><th>Description</th><th>AI Involvement</th></tr></thead><tbody>
+    <tr><td><strong>Save Only</strong></td><td><code>NONE</code></td><td>Bookmark with basic OG metadata</td><td>None — instant save</td></tr>
+    <tr><td><strong>Categorize</strong></td><td><code>QUICK</code></td><td>Title, categories, tags extracted</td><td>Light AI processing</td></tr>
+    <tr><td><strong>Full Extract</strong></td><td><code>FULL</code></td><td>Deep analysis — full schema extraction</td><td>Full Gemini analysis</td></tr>
+    <tr><td><strong>Summarize</strong></td><td><code>SUMMARIZE</code></td><td>Key points summary (documents/files)</td><td>Full Gemini + summary</td></tr>
+  </tbody></table>
+</div>
+
+<div class="section" id="appC">
+  <h1 class="section-title">Appendix C: Supported Video Platforms (Reels)</h1>
+  <table class="appendix-table"><thead><tr><th>Platform</th><th>URL Patterns</th><th>Playback Method</th></tr></thead><tbody>
+    <tr><td>YouTube</td><td>youtube.com, youtu.be</td><td>WebView iframe (youtube-nocookie.com)</td></tr>
+    <tr><td>Instagram</td><td>instagram.com/reel/, /p/</td><td>Native player via CDN stream URL</td></tr>
+    <tr><td>TikTok</td><td>tiktok.com, vt.tiktok.com</td><td>WebView embed / Piped proxy</td></tr>
+    <tr><td>Facebook</td><td>facebook.com/watch, /reel, /share, fb.watch</td><td>Native player via CDN stream URL</td></tr>
+    <tr><td>Twitter/X</td><td>twitter.com/status, x.com/status</td><td>Native player via CDN stream URL</td></tr>
+    <tr><td>Vimeo</td><td>vimeo.com</td><td>Native player via CDN stream URL</td></tr>
+  </tbody></table>
+</div>
+
+<div class="section" id="appD">
+  <h1 class="section-title">Appendix D: API Endpoints Summary</h1>
+  <table class="appendix-table"><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead><tbody>
+    <tr><td>POST</td><td><code>/api/auth/register</code></td><td>Register with email/password</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Login with email/password</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/google</code></td><td>Login/Register with Google SSO</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/refresh</code></td><td>Refresh access token</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/validate</code></td><td>Validate token</td></tr>
+    <tr><td>GET</td><td><code>/api/user/me</code></td><td>Get current user profile</td></tr>
+    <tr><td>PUT</td><td><code>/api/user</code></td><td>Update user profile</td></tr>
+    <tr><td>POST</td><td><code>/api/user/sign-out</code></td><td>Sign out (blacklist token)</td></tr>
+    <tr><td>POST</td><td><code>/api/user/fcm-token</code></td><td>Update FCM device token</td></tr>
+    <tr><td>GET</td><td><code>/api/user/profile/stats</code></td><td>Get profile statistics</td></tr>
+    <tr><td>POST</td><td><code>/api/content/process</code></td><td>Submit content for AI processing</td></tr>
+    <tr><td>POST</td><td><code>/api/content/create</code></td><td>Create content directly</td></tr>
+    <tr><td>GET</td><td><code>/api/content/{id}</code></td><td>Get content by ID</td></tr>
+    <tr><td>GET</td><td><code>/api/content/category/{cat}</code></td><td>List content by category (paginated)</td></tr>
+    <tr><td>PUT</td><td><code>/api/content/{id}</code></td><td>Update content</td></tr>
+    <tr><td>DELETE</td><td><code>/api/content/{id}</code></td><td>Delete content</td></tr>
+    <tr><td>POST</td><td><code>/api/content/{id}/reprocess</code></td><td>Reprocess with different AI level</td></tr>
+    <tr><td>POST</td><td><code>/api/content/{id}/favorite/toggle</code></td><td>Toggle favorite status</td></tr>
+    <tr><td>GET</td><td><code>/api/content/favorites/{cat}</code></td><td>Get favorites by category</td></tr>
+    <tr><td>GET</td><td><code>/api/content/{id}/siblings</code></td><td>Get sibling content (same source)</td></tr>
+    <tr><td>GET</td><td><code>/api/content/{id}/related</code></td><td>Get related content</td></tr>
+    <tr><td>GET</td><td><code>/api/content/reels</code></td><td>Get deduplicated video reels</td></tr>
+    <tr><td>GET</td><td><code>/api/content/{id}/stream-url</code></td><td>Get CDN stream URL for video</td></tr>
+    <tr><td>GET</td><td><code>/api/content/cities</code></td><td>Get distinct cities</td></tr>
+    <tr><td>POST</td><td><code>/api/content/check-url</code></td><td>Check URL accessibility</td></tr>
+    <tr><td>POST</td><td><code>/api/search</code></td><td>Search content</td></tr>
+    <tr><td>GET</td><td><code>/api/metadata/categories</code></td><td>Get all categories</td></tr>
+    <tr><td>GET</td><td><code>/api/metadata/category-stats</code></td><td>Get category statistics</td></tr>
+    <tr><td>POST</td><td><code>/api/planner/chat</code></td><td>Send message to AI planner</td></tr>
+    <tr><td>POST</td><td><code>/api/planner/plans</code></td><td>Save a plan</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ======== FOOTER ======== -->
+<div class="doc-footer">
+  <strong>SaveIt AI</strong> — Complete User Stories Document v1.0 &nbsp;|&nbsp; Generated March 1, 2026 &nbsp;|&nbsp; 13 User Journeys &nbsp;|&nbsp; 100+ User Stories
+</div>
+
+</body>
+</html>
+

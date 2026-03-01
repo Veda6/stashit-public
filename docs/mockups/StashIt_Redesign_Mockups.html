@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stash-It — UI Mockups & Figma Prompt</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #3021B1;
+    --primary-10: rgba(48,33,177,0.1);
+    --primary-08: rgba(48,33,177,0.08);
+    --secondary: #64748B;
+    --success: #059669;
+    --warning: #D97706;
+    --error: #DC2626;
+    --surface: #F8FAFC;
+    --bg: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --border: #E2E8F0;
+    --border-light: rgba(226,232,240,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #F1F5F9;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  /* Page layout */
+  .page-container { max-width: 1400px; margin: 0 auto; padding: 40px 24px; }
+
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .section-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 48px 0;
+  }
+
+  /* Mockup layout */
+  .mockup-row {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .mockup-col-phone { flex: 0 0 375px; }
+  .mockup-col-notes { flex: 1; min-width: 300px; }
+
+  /* Phone frame */
+  .phone-frame {
+    width: 375px;
+    border-radius: 40px;
+    background: var(--bg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-frame::before {
+    content: '';
+    display: block;
+    width: 150px;
+    height: 28px;
+    background: #000;
+    border-radius: 0 0 16px 16px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .phone-screen {
+    padding-top: 44px; /* Status bar */
+    min-height: 812px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    font-size: 12px;
+    font-weight: 600;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+  }
+
+  /* Annotation notes */
+  .notes-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .notes-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .notes-card h3 .badge {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--primary-10);
+    color: var(--primary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .notes-card p { font-size: 13px; color: var(--text-secondary); }
+  .notes-card ul { font-size: 13px; color: var(--text-secondary); padding-left: 18px; margin-top: 6px; }
+  .notes-card li { margin-bottom: 4px; }
+  .notes-card code {
+    background: var(--surface);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--primary);
+  }
+
+  .change-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 8px;
+    margin-right: 4px;
+  }
+  .change-tag.new { background: #DCFCE7; color: #166534; }
+  .change-tag.changed { background: #FEF3C7; color: #92400E; }
+  .change-tag.removed { background: #FEE2E2; color: #991B1B; }
+
+  /* Figma prompt section */
+  .figma-prompt-box {
+    background: #1E1B4B;
+    color: #E2E8F0;
+    border-radius: 16px;
+    padding: 32px;
+    margin: 24px 0;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .figma-prompt-box h3 {
+    color: white;
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .figma-prompt-box .prompt-text {
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 20px;
+    font-family: 'Inter', monospace;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    color: #CBD5E1;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .figma-prompt-box .prompt-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #818CF8;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  /* ====== MOCKUP-SPECIFIC STYLES ====== */
+
+  /* Login Screen */
+  .login-screen { background: var(--bg); padding: 0 24px; }
+  .login-logo-area {
+    text-align: center;
+    padding-top: 60px;
+    margin-bottom: 40px;
+  }
+  .login-logo {
+    width: 72px;
+    height: 72px;
+    background: var(--primary);
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 8px 24px rgba(48,33,177,0.3);
+    margin-bottom: 20px;
+  }
+  .login-logo-ring {
+    width: 88px;
+    height: 88px;
+    background: var(--primary-10);
+    border-radius: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .login-welcome {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .login-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+  .input-field {
+    width: 100%;
+    padding: 14px 16px 14px 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    outline: none;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .input-wrapper {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .input-wrapper .icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--secondary);
+    font-size: 18px;
+  }
+  .input-wrapper input {
+    width: 100%;
+    padding: 14px 16px 14px 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    outline: none;
+  }
+  .input-wrapper input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-10);
+  }
+  .input-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .forgot-link {
+    text-align: right;
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 24px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-google {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    color: var(--text-primary);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .divider-or {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    gap: 12px;
+  }
+  .divider-or .line { flex: 1; height: 1px; background: var(--border); }
+  .divider-or span { font-size: 12px; color: var(--secondary); font-weight: 500; }
+
+  .register-prompt {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding-bottom: 40px;
+  }
+  .register-prompt a { color: var(--primary); font-weight: 600; text-decoration: none; }
+
+  /* Feed Screen */
+  .feed-screen { background: var(--bg); }
+  .feed-header {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .feed-header-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .feed-header-actions { display: flex; gap: 8px; }
+  .header-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-light);
+  }
+  .avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #6366F1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Filter chips */
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    padding: 8px 20px 12px;
+    overflow-x: auto;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text-secondary);
+  }
+  .filter-chip.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .filter-chip .count {
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 1px 6px;
+    border-radius: 8px;
+  }
+  .filter-chip.active .count {
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* Content Card */
+  .content-card {
+    margin: 0 16px 14px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border-light);
+  }
+  .card-image {
+    width: 100%;
+    height: 160px;
+    background: linear-gradient(135deg, #E0E7FF, #C7D2FE);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary);
+    font-size: 32px;
+  }
+  .card-image.food { background: linear-gradient(135deg, #FED7AA, #FDBA74); }
+  .card-image.travel { background: linear-gradient(135deg, #BFDBFE, #93C5FD); }
+  .card-image.events { background: linear-gradient(135deg, #BBF7D0, #86EFAC); }
+  .card-processing-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+  }
+  .card-processing-badge.processed {
+    background: rgba(5,150,105,0.9);
+    color: white;
+  }
+  .card-processing-badge.pending {
+    background: rgba(217,119,6,0.9);
+    color: white;
+  }
+  .card-processing-badge.save-only {
+    background: rgba(100,116,139,0.85);
+    color: white;
+  }
+  .card-body { padding: 14px 16px; }
+  .card-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .card-badge.ai {
+    background: var(--primary-10);
+    color: var(--primary);
+    border: 1px solid rgba(48,33,177,0.2);
+  }
+  .card-badge.user {
+    background: #FFF7ED;
+    color: #9A3412;
+    border: 1px solid #FDBA74;
+  }
+  .badge-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--border);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+  .card-meta-item { display: flex; align-items: center; gap: 4px; }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+  .card-time { font-size: 12px; color: var(--secondary); }
+  .card-actions { display: flex; gap: 12px; }
+  .card-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary);
+    font-size: 16px;
+  }
+
+  /* Bottom nav */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 0 20px;
+    border-top: 1px solid var(--border);
+    background: white;
+    position: relative;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--secondary);
+  }
+  .nav-item.active { color: var(--primary); font-weight: 600; }
+  .nav-icon { font-size: 22px; }
+  .fab-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 12px rgba(48,33,177,0.35);
+    position: absolute;
+    right: 20px;
+    bottom: 80px;
+  }
+
+  /* Share Extension */
+  .share-overlay { background: rgba(0,0,0,0.5); min-height: 812px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .share-sheet {
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 0;
+  }
+  .share-header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .share-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .share-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 16px;
+    color: var(--secondary);
+  }
+  .share-content { padding: 8px 20px 20px; }
+
+  .share-section {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .share-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .share-section-icon { font-size: 18px; color: var(--primary); }
+  .share-section-title { font-size: 14px; font-weight: 600; }
+  .share-section-subtitle {
+    font-size: 11px;
+    color: var(--secondary);
+    margin-left: auto;
+  }
+
+  /* Processing tier cards */
+  .tier-row { display: flex; gap: 8px; }
+  .tier-card {
+    flex: 1;
+    padding: 10px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    background: white;
+    position: relative;
+  }
+  .tier-card.active {
+    border-color: var(--primary);
+    background: var(--primary-08);
+  }
+  .tier-icon { font-size: 24px; margin-bottom: 2px; }
+  .tier-card.active .tier-icon { color: var(--primary); }
+  .tier-name { font-size: 11px; font-weight: 600; line-height: 1.3; }
+  .tier-card.active .tier-name { color: var(--primary); }
+  .tier-desc { font-size: 9px; color: var(--secondary); }
+  .tier-auto {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary);
+    color: white;
+    font-size: 7px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* Category chips in share */
+  .share-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .share-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text-primary);
+  }
+  .share-chip.selected {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .share-chip.add {
+    border-style: dashed;
+    color: var(--secondary);
+  }
+
+  /* Save button */
+  .save-btn-area { padding: 16px 20px 32px; }
+  .save-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Content Detail */
+  .detail-screen { background: var(--bg); }
+  .detail-header {
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .detail-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--text-primary);
+  }
+  .detail-hero {
+    width: 100%;
+    height: 240px;
+    background: linear-gradient(135deg, #BFDBFE, #93C5FD);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: rgba(255,255,255,0.5);
+    position: relative;
+  }
+  .detail-hero-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .dot.active { background: white; width: 18px; border-radius: 3px; }
+  .detail-body { padding: 20px; }
+  .detail-categories {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .detail-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+    line-height: 1.3;
+  }
+  .detail-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .detail-section {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .detail-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .detail-tag {
+    padding: 4px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .detail-source {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--primary-08);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .detail-notes {
+    padding: 14px;
+    background: #FFFBEB;
+    border-radius: 10px;
+    border: 1px solid #FDE68A;
+    font-size: 13px;
+    color: #92400E;
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+  .detail-process-cta {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--primary), #4338CA);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(48,33,177,0.25);
+  }
+
+  @media print {
+    .page-container { padding: 20px; }
+    .phone-frame { box-shadow: 0 0 0 1px #ccc; }
+    .mockup-row { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- ====== HEADER ====== -->
+  <h1 class="section-title">🎨 Stash-It — Redesign Mockups</h1>
+  <p class="section-subtitle">Interactive HTML mockups showing the proposed redesign changes for Login, Home Feed, Share Extension Interface, and Content Detail View.</p>
+
+  <!-- =====================================================
+       MOCKUP 1: LOGIN SCREEN
+       ===================================================== -->
+  <h2 class="section-title" style="font-size:22px; border:none;">1. Login Screen</h2>
+  <div class="mockup-row">
+    <div class="mockup-col-phone">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="login-screen">
+            <div class="login-logo-area">
+              <div class="login-logo-ring">
+                <div class="login-logo">S</div>
+              </div>
+              <div class="login-welcome">Welcome Back</div>
+              <div class="login-subtitle">Sign in to access your stash</div>
+            </div>
+
+            <div>
+              <label class="input-label">Email</label>
+              <div class="input-wrapper">
+                <span class="icon">✉</span>
+                <input type="text" placeholder="you@example.com">
+              </div>
+
+              <label class="input-label">Password</label>
+              <div class="input-wrapper">
+                <span class="icon">🔒</span>
+                <input type="password" placeholder="••••••••">
+              </div>
+
+              <div class="forgot-link">Forgot Password?</div>
+
+              <button class="btn-primary">
+                Sign In
+              </button>
+
+              <div class="divider-or">
+                <div class="line"></div>
+                <span>or continue with</span>
+                <div class="line"></div>
+              </div>
+
+              <button class="btn-google">
+                <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.53-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                Continue with Google
+              </button>
+
+              <div class="register-prompt">
+                Don't have an account? <a href="#">Register</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup-col-notes">
+      <div class="notes-card">
+        <h3>🔄 Key Changes from Current <span class="badge">Redesign</span></h3>
+        <ul>
+          <li><span class="change-tag changed">Changed</span><strong>Logo:</strong> Replace bookmark icon with branded <strong>"S" logo</strong> in primary color square with outer glow ring</li>
+          <li><span class="change-tag changed">Changed</span><strong>Title:</strong> "Welcome Back!" → "Welcome Back" (cleaner, no exclamation)</li>
+          <li><span class="change-tag changed">Changed</span><strong>Subtitle:</strong> "Sign in to your account to continue" → "Sign in to access your stash" (brand personality)</li>
+          <li><span class="change-tag new">New</span><strong>Input Labels:</strong> Add floating labels above inputs (Email, Password) for clarity</li>
+          <li><span class="change-tag changed">Changed</span><strong>Input Style:</strong> Surface background (<code>#F8FAFC</code>) fill + subtle border. Focus state shows primary border + ring shadow</li>
+          <li><span class="change-tag changed">Changed</span><strong>Google Button:</strong> Taller, cleaner, proper "Continue with Google" label instead of "Sign in with Google"</li>
+          <li><span class="change-tag changed">Changed</span><strong>Divider:</strong> Add "or continue with" divider line between login and Google buttons</li>
+          <li><span class="change-tag changed">Changed</span><strong>All theme refs:</strong> Use <code>Theme.of(context)</code> instead of <code>AppTheme.lightTheme</code></li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h3>📐 Design Tokens Used</h3>
+        <ul>
+          <li><strong>Border radius:</strong> <code>radius.md (12px)</code> for inputs/buttons, <code>radius.lg (18px)</code> for logo</li>
+          <li><strong>Spacing:</strong> <code>spacing.base (16px)</code> between form elements, <code>spacing.xl (24px)</code> horizontal padding</li>
+          <li><strong>Typography:</strong> <code>headlineMedium</code> for welcome, <code>bodyLarge</code> for subtitle, <code>labelLarge</code> for buttons</li>
+          <li><strong>Colors:</strong> Surface fill for inputs, primary for CTA, border for Google button</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- =====================================================
+       MOCKUP 2: HOME FEED
+       ===================================================== -->
+  <h2 class="section-title" style="font-size:22px; border:none;">2. Home Feed</h2>
+  <div class="mockup-row">
+    <div class="mockup-col-phone">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="feed-screen">
+            <!-- Header -->
+            <div class="feed-header">
+              <div class="feed-header-title">Saveit AI</div>
+              <div class="feed-header-actions">
+                <div class="header-icon-btn">🔔</div>
+                <div class="header-icon-btn">🔍</div>
+                <div class="avatar-circle">SK</div>
+              </div>
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="filter-chips">
+              <div class="filter-chip active">All <span class="count">24</span></div>
+              <div class="filter-chip">🍽 Food <span class="count">8</span></div>
+              <div class="filter-chip">✈️ Travel <span class="count">6</span></div>
+              <div class="filter-chip">🎫 Events <span class="count">4</span></div>
+              <div class="filter-chip">🎓 Education <span class="count">3</span></div>
+            </div>
+
+            <!-- Content Card 1 — Fully Processed -->
+            <div class="content-card">
+              <div class="card-image travel">
+                🏔
+                <span class="card-processing-badge processed">✓ Processed</span>
+              </div>
+              <div class="card-body">
+                <div class="card-badges">
+                  <span class="card-badge ai">✈️ Travel</span>
+                  <span class="badge-divider"></span>
+                  <span class="card-badge user">📁 Honeymoon</span>
+                </div>
+                <div class="card-title">Best Rooftop Restaurants in Tokyo</div>
+                <div class="card-desc">Discover amazing dining experiences with stunning city views. Perfect for romantic dinners and special occasions.</div>
+                <div class="card-meta">
+                  <span class="card-meta-item">📍 Tokyo, Japan</span>
+                  <span class="card-meta-item">⭐ 4.8</span>
+                </div>
+                <div class="card-footer">
+                  <span class="card-time">2h ago</span>
+                  <div class="card-actions">
+                    <span class="card-action-btn">❤️</span>
+                    <span class="card-action-btn">↗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Content Card 2 — Pending Processing -->
+            <div class="content-card">
+              <div class="card-image food">
+                🍕
+                <span class="card-processing-badge pending">⏳ Processing</span>
+              </div>
+              <div class="card-body">
+                <div class="card-badges">
+                  <span class="card-badge ai">🍽 Food</span>
+                </div>
+                <div class="card-title">Homemade Pasta Recipe — Nonna's Secret</div>
+                <div class="card-desc">Traditional Italian pasta recipe passed down through generations with hand-rolled techniques.</div>
+                <div class="card-footer">
+                  <span class="card-time">5m ago</span>
+                  <div class="card-actions">
+                    <span class="card-action-btn">🤍</span>
+                    <span class="card-action-btn">↗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Content Card 3 — Save Only (Bookmark style) -->
+            <div class="content-card">
+              <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--border-light);">
+                <div style="width:36px;height:36px;border-radius:8px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:16px;">🔗</div>
+                <div style="flex:1;">
+                  <div style="font-size:11px;color:var(--secondary);font-weight:500;">medium.com</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:1px;">Flutter Architecture Best Practices</div>
+                </div>
+                <span class="card-processing-badge save-only" style="position:static;">Save Only</span>
+              </div>
+              <div class="card-body" style="padding-top:10px;">
+                <div class="card-badges">
+                  <span class="card-badge user">📁 Dev Resources</span>
+                </div>
+                <div class="card-footer" style="padding-top:8px;">
+                  <span class="card-time">1d ago</span>
+                  <div class="card-actions">
+                    <span class="card-action-btn">🤍</span>
+                    <span class="card-action-btn">↗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAB -->
+            <div class="fab-btn" style="position:relative; float:right; margin-right:16px; margin-top:-20px;">+</div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav" style="margin-top:20px;">
+              <div class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+              </div>
+              <div class="nav-item">
+                <span class="nav-icon">▶</span>
+                <span>Reels</span>
+              </div>
+              <div class="nav-item">
+                <span class="nav-icon">❤️</span>
+                <span>Favs</span>
+              </div>
+              <div class="nav-item">
+                <span class="nav-icon">🗺</span>
+                <span>Explore</span>
+              </div>
+              <div class="nav-item">
+                <span class="nav-icon">🤖</span>
+                <span>AI Plan</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup-col-notes">
+      <div class="notes-card">
+        <h3>🔄 Key Changes from Current <span class="badge">Redesign</span></h3>
+        <ul>
+          <li><span class="change-tag new">New</span><strong>Processing State Badges:</strong> Each card shows its AI state — "✓ Processed", "⏳ Processing", "Save Only" — as a top-right badge on the image</li>
+          <li><span class="change-tag new">New</span><strong>Dual Category Display:</strong> AI categories (blue/primary tint) and user collections (amber tint) shown side by side with a divider</li>
+          <li><span class="change-tag new">New</span><strong>Save Only Card Variant:</strong> Bookmark-style compact card for unprocessed links showing favicon + domain + title (no large image)</li>
+          <li><span class="change-tag changed">Changed</span><strong>Filter Chips:</strong> Now include category icons and count badges, matching the share extension chip style</li>
+          <li><span class="change-tag changed">Changed</span><strong>Card Shadows:</strong> Lighter shadows (<code>elevation.low</code>) + subtle border for cleaner look</li>
+          <li><span class="change-tag changed">Changed</span><strong>Bottom Nav:</strong> Labels shortened (Favourites → "Favs") to prevent truncation. Icon + label consistent sizing.</li>
+          <li><span class="change-tag changed">Changed</span><strong>FAB:</strong> Round + button with primary color + shadow. Consistent across all tabs.</li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h3>📋 Card State Matrix</h3>
+        <table style="width:100%;font-size:12px;border-collapse:collapse;">
+          <tr style="background:var(--primary);color:white;"><th style="padding:6px 8px;text-align:left;">State</th><th style="padding:6px 8px;text-align:left;">Image</th><th style="padding:6px 8px;text-align:left;">Badge</th><th style="padding:6px 8px;text-align:left;">Metadata</th></tr>
+          <tr><td style="padding:6px 8px;border-bottom:1px solid var(--border);">FULL / Processed</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Full image</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Green "Processed"</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Full metadata row</td></tr>
+          <tr><td style="padding:6px 8px;border-bottom:1px solid var(--border);">QUICK / Processing</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Full image</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Amber "Processing"</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Category + tags only</td></tr>
+          <tr><td style="padding:6px 8px;border-bottom:1px solid var(--border);">NONE / Save Only</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Bookmark bar</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Grey "Save Only"</td><td style="padding:6px 8px;border-bottom:1px solid var(--border);">Domain only</td></tr>
+          <tr><td style="padding:6px 8px;">FAILED</td><td style="padding:6px 8px;">Category fallback</td><td style="padding:6px 8px;">Red "Failed"</td><td style="padding:6px 8px;">Retry option</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- =====================================================
+       MOCKUP 3: SHARE EXTENSION INTERFACE
+       ===================================================== -->
+  <h2 class="section-title" style="font-size:22px; border:none;">3. Share Extension Interface</h2>
+  <div class="mockup-row">
+    <div class="mockup-col-phone">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="share-overlay">
+            <div class="share-sheet">
+              <!-- Header -->
+              <div class="share-header">
+                <div class="share-handle"></div>
+                <div class="share-close">✕</div>
+              </div>
+
+              <div class="share-content">
+                <!-- URL Input Section -->
+                <div class="share-section">
+                  <div class="share-section-header">
+                    <span class="share-section-icon">🔗</span>
+                    <span class="share-section-title">URL or File</span>
+                  </div>
+                  <div class="input-wrapper" style="margin-bottom:8px;">
+                    <input type="text" value="https://youtube.com/watch?v=abc123" style="width:100%;padding:12px 14px;border:1.5px solid var(--primary);border-radius:8px;font-size:13px;background:white;box-shadow:0 0 0 3px var(--primary-10);">
+                  </div>
+                  <div style="text-align:center;font-size:11px;color:var(--secondary);margin:4px 0;">OR</div>
+                  <button style="width:100%;padding:10px;border:1.5px dashed var(--primary);border-radius:8px;background:white;color:var(--primary);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">📎 Attach a file</button>
+                </div>
+
+                <!-- Processing Level -->
+                <div class="share-section">
+                  <div class="share-section-header">
+                    <span class="share-section-icon">⚙️</span>
+                    <span class="share-section-title">Processing Level</span>
+                  </div>
+                  <div class="tier-row">
+                    <div class="tier-card">
+                      <div class="tier-icon">🔖</div>
+                      <div class="tier-name">Save Only</div>
+                      <div class="tier-desc">Instant</div>
+                    </div>
+                    <div class="tier-card">
+                      <div class="tier-icon">🏷</div>
+                      <div class="tier-name">Categorize</div>
+                      <div class="tier-desc">Tags</div>
+                    </div>
+                    <div class="tier-card active">
+                      <div class="tier-auto">AUTO</div>
+                      <div class="tier-icon">🔍</div>
+                      <div class="tier-name">Full Extract</div>
+                      <div class="tier-desc">Deep analysis</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Your Collection -->
+                <div class="share-section">
+                  <div class="share-section-header">
+                    <span class="share-section-icon">📁</span>
+                    <span class="share-section-title">Your Collection</span>
+                    <span class="share-section-subtitle">Optional</span>
+                  </div>
+                  <div class="share-chips">
+                    <span class="share-chip selected">✈️ Travel</span>
+                    <span class="share-chip">🍽 Food</span>
+                    <span class="share-chip">🎵 Music</span>
+                    <span class="share-chip">💪 Fitness</span>
+                    <span class="share-chip add">+ New</span>
+                  </div>
+                </div>
+
+                <!-- Personal Notes -->
+                <div class="share-section">
+                  <div class="share-section-header">
+                    <span class="share-section-icon">📝</span>
+                    <span class="share-section-title">Personal Notes</span>
+                    <span class="share-section-subtitle">12/200</span>
+                  </div>
+                  <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text-secondary);background:white;min-height:60px;">
+                    Must visit! 🇯🇵
+                  </div>
+                </div>
+              </div>
+
+              <!-- Save Button -->
+              <div class="save-btn-area">
+                <button class="save-btn">
+                  💾 Save & Extract
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup-col-notes">
+      <div class="notes-card">
+        <h3>🔄 Key Changes from Current <span class="badge">Redesign</span></h3>
+        <ul>
+          <li><span class="change-tag changed">Changed</span><strong>Header:</strong> Removed Stash-It title + bookmark icon. Now just handle bar + X close button (cleaner, less chrome)</li>
+          <li><span class="change-tag changed">Changed</span><strong>All Sections Boxed:</strong> Every section (URL, Processing, Collections, Notes) wrapped in consistent <code>surface</code> background containers with 12px radius and outline border</li>
+          <li><span class="change-tag changed">Changed</span><strong>Section Headers:</strong> Each box has icon + title header row inside the container for clear grouping</li>
+          <li><span class="change-tag changed">Changed</span><strong>Collection Chips:</strong> Match home feed category chip style — icon + label, selected state uses primary fill</li>
+          <li><span class="change-tag changed">Changed</span><strong>Button Label:</strong> Dynamic — "Save", "Save & Categorize", "Save & Extract", "Save & Summarize" based on tier</li>
+          <li><span class="change-tag removed">Removed</span><strong>Title/Icon:</strong> No more "Stash-It" text and bookmark icon in header (was redundant)</li>
+          <li><span class="change-tag removed">Removed</span><strong>Cancel text:</strong> Replaced with circular X button (top-right)</li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h3>💡 Interaction States</h3>
+        <ul>
+          <li><strong>Default (external share):</strong> URL pre-filled, auto-detected tier highlighted with "AUTO" badge</li>
+          <li><strong>Processing:</strong> Button → spinner + "Saving...", all inputs dimmed/disabled</li>
+          <li><strong>Success:</strong> Button turns green "Done", auto-close after 2s</li>
+          <li><strong>Error:</strong> Top snackbar with error message, form remains editable</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- =====================================================
+       MOCKUP 4: CONTENT DETAIL VIEW
+       ===================================================== -->
+  <h2 class="section-title" style="font-size:22px; border:none;">4. Content Detail View</h2>
+  <div class="mockup-row">
+    <div class="mockup-col-phone">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="detail-screen">
+            <!-- Header -->
+            <div class="detail-header">
+              <div class="detail-icon-btn">←</div>
+              <div style="display:flex;gap:8px;">
+                <div class="detail-icon-btn">↗</div>
+                <div class="detail-icon-btn">⋮</div>
+              </div>
+            </div>
+
+            <!-- Hero Image -->
+            <div class="detail-hero">
+              🏔
+              <div class="detail-hero-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+            </div>
+
+            <div class="detail-body">
+              <!-- Categories -->
+              <div class="detail-categories">
+                <span class="card-badge ai">✈️ Travel</span>
+                <span class="card-badge ai">🍽 Food</span>
+                <span class="badge-divider"></span>
+                <span class="card-badge user">📁 Honeymoon</span>
+              </div>
+
+              <!-- Title & Description -->
+              <div class="detail-title">Best Rooftop Restaurants in Tokyo</div>
+              <div class="detail-desc">Discover amazing dining experiences with stunning city views across Tokyo. From Michelin-starred sushi to casual yakitori with panoramic views of the skyline.</div>
+
+              <!-- Source Link -->
+              <div class="detail-source">
+                🔗 youtube.com/watch?v=abc123 →
+              </div>
+
+              <!-- Personal Notes -->
+              <div class="detail-notes">
+                📝 "Must visit! 🇯🇵 — planning for March trip"
+              </div>
+
+              <!-- AI Enriched Data -->
+              <div class="detail-section">
+                <div class="detail-section-title">✨ AI Extracted Details</div>
+                <div class="detail-meta-row">📍 <strong>Location:</strong> Shibuya, Tokyo, Japan</div>
+                <div class="detail-meta-row">⭐ <strong>Rating:</strong> 4.8/5</div>
+                <div class="detail-meta-row">💰 <strong>Price Range:</strong> $$$</div>
+                <div class="detail-meta-row">🕐 <strong>Best Time:</strong> Sunset (5-7 PM)</div>
+                <div class="detail-meta-row">📞 <strong>Phone:</strong> +81 3-1234-5678</div>
+              </div>
+
+              <!-- Tags -->
+              <div class="detail-section">
+                <div class="detail-section-title">🏷 Tags</div>
+                <div class="detail-tags">
+                  <span class="detail-tag">rooftop dining</span>
+                  <span class="detail-tag">tokyo</span>
+                  <span class="detail-tag">romantic</span>
+                  <span class="detail-tag">city views</span>
+                  <span class="detail-tag">japanese cuisine</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons (for Save Only state) -->
+              <!--
+              <button class="detail-process-cta">
+                ✨ Process with AI
+              </button>
+              -->
+
+              <div style="font-size:11px;color:var(--secondary);text-align:center;margin-top:8px;">
+                Saved 2 hours ago · Fully processed
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup-col-notes">
+      <div class="notes-card">
+        <h3>🔄 Key Changes from Current <span class="badge">Redesign</span></h3>
+        <ul>
+          <li><span class="change-tag new">New</span><strong>Dual Categories:</strong> AI categories (primary tint) and user collections (amber tint) displayed together with divider</li>
+          <li><span class="change-tag new">New</span><strong>Source Link Block:</strong> Prominent clickable source URL block with primary tint background</li>
+          <li><span class="change-tag new">New</span><strong>Personal Notes Block:</strong> Warm amber block for user's personal notes (distinct from AI data)</li>
+          <li><span class="change-tag new">New</span><strong>Process with AI CTA:</strong> For Save Only content — gradient primary button with sparkle icon. Prominent, inviting.</li>
+          <li><span class="change-tag changed">Changed</span><strong>Enriched Data Section:</strong> Boxed in surface container with clear section header</li>
+          <li><span class="change-tag changed">Changed</span><strong>Tags Section:</strong> Boxed container matching other sections</li>
+          <li><span class="change-tag changed">Changed</span><strong>Image Handling:</strong> Broken images hidden entirely (no broken icon placeholder)</li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h3>📱 Save Only Variant</h3>
+        <p>When content was saved with <strong>"Save Only"</strong> processing tier:</p>
+        <ul>
+          <li>No hero image — show URL metadata preview (favicon + domain + page title)</li>
+          <li>No AI metadata section</li>
+          <li>Prominent <strong>"Process with AI"</strong> gradient button as primary CTA</li>
+          <li>File uploads: Show file type icon, filename, size, download/view button</li>
+          <li>User categories and personal notes still shown</li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h3>📱 Processing Variant</h3>
+        <p>When AI is still processing the content:</p>
+        <ul>
+          <li>S logo fill animation + "Processing with AI..." text in place of metadata section</li>
+          <li>Title and basic info may already be available (from quick metadata extraction)</li>
+          <li>Auto-refresh when processing completes (via polling or push notification)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- =====================================================
+       FIGMA AI PROMPT
+       ===================================================== -->
+  <h2 class="section-title" style="font-size:22px; border:none;">5. Figma AI UI Designer Prompt</h2>
+  <p class="section-subtitle">Copy-paste this prompt into Figma AI, Galileo AI, Uizard, or similar AI UI design tools to generate high-fidelity mockups.</p>
+
+  <!-- PROMPT 1: LOGIN -->
+  <div class="figma-prompt-box">
+    <h3>🔐 Prompt 1: Login Screen</h3>
+    <div class="prompt-label">Paste into Figma AI / Galileo AI</div>
+    <div class="prompt-text">Design a modern mobile login screen for "Stash-It", an AI-powered content bookmarking app.
+
+BRAND:
+- Primary color: #3021B1 (deep indigo-blue)
+- Font: Inter
+- Logo: Letter "S" in a rounded square (18px border radius) with primary color background and white text
+- Design philosophy: Content-forward minimalism, clean, professional
+
+LAYOUT (top to bottom):
+1. LOGO AREA (centered, top third):
+   - Outer ring: primary color at 10% opacity, rounded square (22px radius)
+   - Inner logo: "S" letter, 36px bold, white on #3021B1 square (18px radius)
+   - Drop shadow on logo: 0 8px 24px rgba(48,33,177,0.3)
+   - Below logo: "Welcome Back" — 26px, weight 700, near-black
+   - Below that: "Sign in to access your stash" — 15px, weight 400, slate gray #475569
+
+2. FORM AREA:
+   - "Email" label above field — 13px, weight 500, gray
+   - Email input: rounded (12px), filled background #F8FAFC, 1.5px border #E2E8F0, mail icon left, placeholder "you@example.com"
+   - "Password" label above field
+   - Password input: same style, lock icon left, eye toggle icon right
+   - "Forgot Password?" link — right-aligned, 13px, primary color, weight 600
+   - "Sign In" button: full-width, 15px weight 600, white text on #3021B1, rounded 12px, 48px height
+
+3. DIVIDER: horizontal line with "or continue with" centered text
+
+4. GOOGLE BUTTON: full-width, white background, 1.5px border #E2E8F0, rounded 12px, Google "G" color logo + "Continue with Google" text
+
+5. FOOTER: "Don't have an account? Register" — Register in primary color
+
+STYLE: Clean, airy, generous whitespace. No heavy shadows. Subtle, modern. iOS-quality polish on Android.
+SCREEN SIZE: 375 x 812 (standard mobile)</div>
+  </div>
+
+  <!-- PROMPT 2: HOME FEED -->
+  <div class="figma-prompt-box">
+    <h3>🏠 Prompt 2: Home Feed</h3>
+    <div class="prompt-label">Paste into Figma AI / Galileo AI</div>
+    <div class="prompt-text">Design a mobile home feed screen for "Stash-It", an AI-powered content bookmarking and curation app.
+
+BRAND: Primary #3021B1, Font: Inter, Background: white #FFFFFF, Surface: #F8FAFC, Border: #E2E8F0
+
+LAYOUT (top to bottom):
+
+1. HEADER BAR:
+   - Left: "Saveit AI" title — 22px, weight 700
+   - Right: notification bell icon (40x40 rounded square, surface bg), search icon (same), user avatar circle (36px, gradient purple with initials "SK")
+
+2. CATEGORY FILTER CHIPS (horizontal scroll):
+   - Pill-shaped chips, 20px border radius
+   - Active chip: primary color fill, white text
+   - Inactive: white fill, gray border, gray text
+   - Each chip has: emoji icon + category name + count badge
+   - Categories: All (24), 🍽 Food (8), ✈️ Travel (6), 🎫 Events (4), 🎓 Education (3)
+
+3. CONTENT CARDS (vertical scroll, 3 visible):
+   Card A — FULLY PROCESSED:
+   - Top: Image area (160px height), gradient placeholder
+   - Image has a badge top-right: green pill "✓ Processed" with blur backdrop
+   - Body: AI category badge (primary tint, icon + "Travel") | divider | User collection badge (amber tint, icon + "Honeymoon")
+   - Title: "Best Rooftop Restaurants in Tokyo" — 16px bold
+   - Description: 2-line truncated gray text
+   - Metadata row: 📍 Tokyo, Japan • ⭐ 4.8
+   - Footer: "2h ago" left, heart + share icons right. Divider line above footer.
+
+   Card B — PROCESSING STATE:
+   - Same layout but badge says "⏳ Processing" in amber
+   - No metadata row (still processing)
+
+   Card C — SAVE ONLY (no image):
+   - Compact bookmark bar: favicon circle + domain "medium.com" + title + gray "Save Only" badge
+   - Body: only user collection badge + footer
+
+4. FAB: 48px circle, primary color, white "+" icon, right-aligned, shadow 0 4px 12px rgba(48,33,177,0.35)
+
+5. BOTTOM NAVIGATION (5 tabs):
+   - Home (active, primary), Reels, Favs, Explore, AI Plan
+   - Each: icon + label, 10px label text
+   - Active tab: primary color. Others: slate gray.
+
+STYLE: Minimal elevation (1px shadow + subtle border on cards). Content-first. Clean whitespace. No gradients on cards themselves. Professional.
+SCREEN SIZE: 375 x 812</div>
+  </div>
+
+  <!-- PROMPT 3: SHARE EXTENSION -->
+  <div class="figma-prompt-box">
+    <h3>📤 Prompt 3: Share Extension Interface</h3>
+    <div class="prompt-label">Paste into Figma AI / Galileo AI</div>
+    <div class="prompt-text">Design a mobile bottom sheet for "Stash-It" share extension — appears when user shares a URL from any app.
+
+BRAND: Primary #3021B1, Font: Inter, Surface: #F8FAFC, Border: #E2E8F0
+
+The sheet slides up from bottom over a 50% black overlay. Sheet has 20px top border radius.
+
+LAYOUT (top to bottom inside sheet):
+
+1. HEADER:
+   - Center: drag handle bar (40px wide, 4px height, gray rounded)
+   - Right: circular X close button (32px, surface bg, gray X icon)
+   - No title, no app icon (minimal)
+
+2. URL INPUT SECTION (boxed container: surface bg, 12px radius, 1px border):
+   - Header inside box: 🔗 icon + "URL or File" title
+   - Text input with pre-filled URL, primary border (focused state), primary ring shadow
+   - "OR" divider text centered
+   - "📎 Attach a file" dashed-border button, primary color
+
+3. PROCESSING LEVEL SECTION (boxed container, same style):
+   - Header: ⚙️ icon + "Processing Level" title
+   - 3 equal cards in a row:
+     a. 🔖 "Save Only" / "Instant"
+     b. 🏷 "Categorize" / "Tags"
+     c. 🔍 "Full Extract" / "Deep analysis" — ACTIVE state (primary border, primary tint bg)
+   - Active card has "AUTO" badge floating above it (primary bg, white text, tiny pill)
+
+4. YOUR COLLECTION SECTION (boxed container):
+   - Header: 📁 icon + "Your Collection" + "Optional" right-aligned
+   - Wrap of filter chips: ✈️ Travel (selected, primary fill), 🍽 Food, 🎵 Music, 💪 Fitness
+   - "+ New" chip with dashed border
+
+5. PERSONAL NOTES SECTION (boxed container):
+   - Header: 📝 icon + "Personal Notes" + "12/200" counter
+   - Multi-line text area with "Must visit! 🇯🇵" content
+
+6. STICKY BOTTOM BUTTON:
+   - Full-width "💾 Save & Extract" button — primary color, white text, 12px radius
+   - Slight top shadow for floating effect
+
+STYLE: Every section in its own rounded box with surface background. Clean separation. Consistent 14px spacing between sections. No heavy decoration.
+SCREEN SIZE: 375 x 812, sheet occupies ~80% of screen height</div>
+  </div>
+
+  <!-- PROMPT 4: CONTENT DETAIL -->
+  <div class="figma-prompt-box">
+    <h3>📋 Prompt 4: Content Detail View</h3>
+    <div class="prompt-label">Paste into Figma AI / Galileo AI</div>
+    <div class="prompt-text">Design a mobile content detail screen for "Stash-It", showing a fully AI-processed saved bookmark.
+
+BRAND: Primary #3021B1, Font: Inter, Surface: #F8FAFC, Border: #E2E8F0
+
+LAYOUT (scrollable, top to bottom):
+
+1. HEADER BAR (over image or separate):
+   - Left: back arrow in rounded square button (40x40, surface bg)
+   - Right: share icon + 3-dot menu, same button style
+
+2. HERO IMAGE:
+   - Full-width, 240px height, with image
+   - Page indicator dots at bottom (3 dots, first active/wider)
+
+3. CONTENT BODY (20px padding):
+
+   a. CATEGORIES ROW:
+   - AI categories: primary tint pills with icons (✈️ Travel, 🍽 Food)
+   - Divider line (1px vertical)
+   - User collections: amber tint pills with icons (📁 Honeymoon)
+
+   b. TITLE: "Best Rooftop Restaurants in Tokyo" — 22px, weight 700
+
+   c. DESCRIPTION: 14px body text, gray, 1.6 line height
+
+   d. SOURCE LINK: Rounded block with primary 8% bg, 🔗 icon + URL text + arrow. Tappable.
+
+   e. PERSONAL NOTES: Warm amber block (#FFFBEB bg, #FDE68A border), italic text with 📝 icon
+
+   f. AI EXTRACTED DETAILS (boxed container, surface bg, 12px radius):
+   - Section title: "✨ AI Extracted Details"
+   - Rows: 📍 Location: Shibuya, Tokyo | ⭐ Rating: 4.8 | 💰 Price: $$$ | 🕐 Best Time: Sunset | 📞 Phone
+
+   g. TAGS (boxed container):
+   - Section title: "🏷 Tags"
+   - Wrap of small pills: "rooftop dining", "tokyo", "romantic", "city views"
+
+   h. FOOTER: "Saved 2 hours ago · Fully processed" — centered, tiny gray text
+
+VARIANT — SAVE ONLY STATE (show as a second frame):
+   - No hero image → show compact URL metadata bar (favicon + domain + page title)
+   - No AI metadata section
+   - Prominent "✨ Process with AI" button — gradient primary to indigo, white text, sparkle icon, 12px radius, shadow
+
+STYLE: Sectioned with clear boxed containers. Warm personal notes area. Clean, readable, generous spacing. Magazine-quality layout.
+SCREEN SIZE: 375 x 812</div>
+  </div>
+
+  <!-- =====================================================
+       SCREENSHOTS NOTE
+       ===================================================== -->
+  <div class="section-divider"></div>
+  <h2 class="section-title" style="font-size:22px; border:none;">6. Current App Screenshots</h2>
+  <div class="notes-card" style="max-width:800px;">
+    <h3>📸 How to Capture Screenshots for Figma Reference</h3>
+    <p>I cannot take screenshots of the running app programmatically. To provide reference screenshots to Figma AI:</p>
+    <ul>
+      <li><strong>Android Emulator / Device:</strong> Run the app → navigate to each screen → press <code>Power + Volume Down</code> (device) or click 📷 in emulator sidebar</li>
+      <li><strong>Flutter Screenshot:</strong> Add <code>screenshot</code> package and run: <code>flutter screenshot --type=device --out=docs/screenshots/</code></li>
+      <li><strong>Integration Test Screenshots:</strong> Use <code>integration_test</code> with <code>binding.takeScreenshot('login')</code> for automated captures</li>
+    </ul>
+    <p style="margin-top:12px;"><strong>Recommended screenshots to capture:</strong></p>
+    <ol>
+      <li>Login screen (current)</li>
+      <li>Home Feed with content cards (current)</li>
+      <li>Share Extension bottom sheet open (current)</li>
+      <li>Content Detail View — fully processed item (current)</li>
+      <li>Content Detail View — Save Only item (current)</li>
+      <li>Reels feed playing a video (current)</li>
+    </ol>
+    <p style="margin-top:12px;">Upload these screenshots to Figma as reference frames alongside the AI-generated redesigns for side-by-side comparison.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- COMBINED FIGMA PROMPT -->
+  <div class="figma-prompt-box">
+    <h3>🎯 Master Figma AI Prompt (All-in-One)</h3>
+    <div class="prompt-label">For generating all 4 screens in one session</div>
+    <div class="prompt-text">Design a complete mobile app UI for "Stash-It" — an AI-powered content bookmarking and curation app. Create 4 screens: Login, Home Feed, Share Extension (bottom sheet), and Content Detail View.
+
+BRAND IDENTITY:
+- App name: Stash-It
+- Logo: Letter "S" in deep indigo rounded square
+- Primary color: #3021B1 (deep indigo-blue)
+- Success: #059669, Warning: #D97706, Error: #DC2626
+- Surface: #F8FAFC, Background: #FFFFFF, Border: #E2E8F0
+- Font: Inter (all weights 300-800)
+- Design philosophy: "Contextual Minimalism" — content-forward, clean, professional, no unnecessary decoration
+
+DESIGN SYSTEM RULES:
+- Border radius: 8px (inputs), 12px (cards/containers), 20px (sheets/chips)
+- Spacing: 4px grid system. 16px standard padding. 20px section spacing.
+- Shadows: Minimal — 0 1px 4px rgba(0,0,0,0.06) for cards, higher for FAB and sheets
+- All sections in rounded containers with surface bg + subtle border
+- Category chips: icon + text, pill-shaped, primary fill when selected
+- Cards show dual category system: AI categories (primary tint) + User collections (amber tint)
+
+SCREENS TO DESIGN:
+
+1. LOGIN: Logo with glow ring → "Welcome Back" → email/password fields with labels → Sign In button → "or continue with" divider → Google button → Register link
+
+2. HOME FEED: Header (title + search + avatar) → horizontal filter chips with counts → scrollable content cards (3 variants: fully processed with image + metadata, processing with amber badge, save-only bookmark bar style) → FAB (+) → 5-tab bottom nav
+
+3. SHARE EXTENSION: Bottom sheet (80% height) over dark overlay → handle bar + X close → boxed URL input → boxed processing tier selector (3 cards: Save Only, Categorize, Full Extract with AUTO badge) → boxed collection chips → boxed personal notes → sticky save button
+
+4. CONTENT DETAIL: Back/share/menu header → hero image with dots → dual category badges → title + description → source link block (primary tint) → personal notes block (amber warm) → boxed AI metadata section → boxed tags section
+
+GENERATE: High-fidelity mockups at 375x812 resolution. Clean, modern, iOS-quality polish. Consistent design language across all screens.</div>
+  </div>
+
+</div>
+
+</body>
+</html>
+

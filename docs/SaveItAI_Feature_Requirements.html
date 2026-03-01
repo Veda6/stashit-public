@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaveIt AI — Feature Requirements & User Stories</title>
+<style>
+  @page { size: A4; margin: 15mm 18mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    color: #1a1a2e;
+    background: #fff;
+    line-height: 1.6;
+    font-size: 11px;
+  }
+
+  /* ===== COVER PAGE ===== */
+  .cover {
+    page-break-after: always;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    min-height: 95vh; text-align: center;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    color: white; padding: 60px 40px;
+  }
+  .cover-logo { font-size: 72px; font-weight: 800; letter-spacing: -2px; margin-bottom: 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .cover-subtitle { font-size: 18px; color: #b8b8d4; margin-bottom: 50px; font-weight: 300; }
+  .cover h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; color: #fff; }
+  .cover .doc-type { font-size: 14px; color: #a8a8c8; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 60px; }
+  .cover-meta { font-size: 12px; color: #8888aa; line-height: 2; }
+  .cover-meta strong { color: #c8c8e8; }
+
+  /* ===== TABLE OF CONTENTS ===== */
+  .toc { page-break-after: always; padding: 30px 0; }
+  .toc h2 { font-size: 22px; color: #302b63; border-bottom: 3px solid #667eea; padding-bottom: 8px; margin-bottom: 20px; }
+  .toc-list { list-style: none; }
+  .toc-list li { padding: 6px 0; border-bottom: 1px dotted #ddd; }
+  .toc-list li a { text-decoration: none; color: #302b63; font-weight: 500; font-size: 12px; }
+  .toc-num { display: inline-block; width: 28px; color: #667eea; font-weight: 700; }
+
+  /* ===== CONTENT ===== */
+  .section { margin-bottom: 25px; }
+  .section-break { page-break-before: always; }
+
+  h1.section-title { font-size: 22px; color: #302b63; border-bottom: 3px solid #667eea; padding-bottom: 6px; margin: 30px 0 15px 0; }
+
+  h2.journey-title {
+    font-size: 17px; color: #1a1a2e; margin: 25px 0 8px 0;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #667eea15, #764ba210);
+    border-left: 4px solid #667eea; border-radius: 0 8px 8px 0;
+  }
+  .journey-desc { background: #f8f8fc; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 11px; color: #444; line-height: 1.6; }
+
+  h3.feature-title { font-size: 13px; color: #302b63; margin: 16px 0 6px 0; padding-bottom: 4px; border-bottom: 1px solid #e0e0f0; }
+  .feature-desc { font-size: 10.5px; color: #555; margin-bottom: 8px; padding-left: 2px; line-height: 1.5; font-style: italic; }
+
+  /* ===== USER STORY TABLES ===== */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10.5px; }
+  thead th { background: #302b63; color: white; padding: 7px 10px; text-align: left; font-weight: 600; font-size: 10px; }
+  thead th:first-child { width: 72px; border-radius: 6px 0 0 0; }
+  thead th:nth-child(2) { width: 42%; }
+  thead th:last-child { border-radius: 0 6px 0 0; }
+  tbody td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: top; line-height: 1.5; }
+  tbody tr:nth-child(even) { background: #fafaff; }
+  td:first-child { font-family: 'Consolas', monospace; font-size: 9.5px; color: #667eea; font-weight: 600; white-space: nowrap; }
+
+  /* ===== OVERVIEW ===== */
+  .overview-box { background: #f8f8fc; border: 1px solid #e0e0f0; border-radius: 8px; padding: 16px 18px; margin-bottom: 16px; }
+  .overview-box p { margin-bottom: 8px; font-size: 11px; line-height: 1.6; }
+  .overview-features { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .feature-pill { background: linear-gradient(135deg, #667eea12, #764ba20a); border: 1px solid #e0e0f0; border-radius: 6px; padding: 8px 12px; font-size: 10.5px; }
+  .feature-pill strong { color: #302b63; display: block; margin-bottom: 2px; }
+  .feature-pill span { color: #666; }
+  .tech-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tech-tag { background: #302b63; color: white; padding: 3px 10px; border-radius: 12px; font-size: 9.5px; font-weight: 500; }
+
+  /* ===== APPENDIX TABLES ===== */
+  .appendix-table { margin-bottom: 18px; }
+  .appendix-table th { background: #4a4a8a; font-size: 9.5px; padding: 6px 8px; }
+  .appendix-table td { font-size: 10px; padding: 5px 8px; }
+  .appendix-table td code { background: #f0f0f8; padding: 1px 5px; border-radius: 3px; font-size: 9.5px; color: #667eea; }
+
+  @media print {
+    body { font-size: 10px; }
+    .cover { min-height: 100vh; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    h2.journey-title, h3.feature-title { page-break-after: avoid; }
+  }
+  .doc-footer { margin-top: 30px; padding-top: 12px; border-top: 2px solid #302b63; text-align: center; font-size: 10px; color: #888; }
+</style>
+</head>
+<body>
+
+<!-- ======== COVER ======== -->
+<div class="cover">
+  <div class="cover-logo">SaveIt AI</div>
+  <div class="cover-subtitle">Smart Content Curation Platform</div>
+  <h1>Feature Requirements & User Stories</h1>
+  <div class="doc-type">Functional Requirements Specification</div>
+  <div class="cover-meta">
+    <strong>Version:</strong> 1.0<br>
+    <strong>Date:</strong> March 1, 2026<br>
+    <strong>Platform:</strong> Mobile (Android / iOS) + Backend API<br>
+  </div>
+</div>
+
+<!-- ======== TOC ======== -->
+<div class="toc">
+  <h2>📑 Table of Contents</h2>
+  <ul class="toc-list">
+    <li><a href="#overview"><span class="toc-num">§0</span> Application Overview</a></li>
+    <li><a href="#j1"><span class="toc-num">§1</span> App Launch & Session Management</a></li>
+    <li><a href="#j2"><span class="toc-num">§2</span> Onboarding</a></li>
+    <li><a href="#j3"><span class="toc-num">§3</span> Authentication</a></li>
+    <li><a href="#j4"><span class="toc-num">§4</span> Saving & Ingesting Content</a></li>
+    <li><a href="#j5"><span class="toc-num">§5</span> Content Feed</a></li>
+    <li><a href="#j6"><span class="toc-num">§6</span> Content Detail & Management</a></li>
+    <li><a href="#j7"><span class="toc-num">§7</span> Search & Discovery</a></li>
+    <li><a href="#j8"><span class="toc-num">§8</span> Favorites</a></li>
+    <li><a href="#j9"><span class="toc-num">§9</span> Video Reels</a></li>
+    <li><a href="#j10"><span class="toc-num">§10</span> Explore Map</a></li>
+    <li><a href="#j11"><span class="toc-num">§11</span> AI Planner</a></li>
+    <li><a href="#j12"><span class="toc-num">§12</span> Notifications & Alerts</a></li>
+    <li><a href="#j13"><span class="toc-num">§13</span> Profile & Account Management</a></li>
+    <li><a href="#j14"><span class="toc-num">§14</span> Categories & Tags Management</a></li>
+    <li><a href="#j15"><span class="toc-num">§15</span> Navigation</a></li>
+    <li><a href="#appA"><span class="toc-num">§A</span> Appendix: Content Types</a></li>
+    <li><a href="#appB"><span class="toc-num">§B</span> Appendix: Processing Tiers</a></li>
+    <li><a href="#appC"><span class="toc-num">§C</span> Appendix: Supported Video Platforms</a></li>
+  </ul>
+</div>
+
+<!-- ======== OVERVIEW ======== -->
+<div class="section section-break" id="overview">
+  <h1 class="section-title">Application Overview</h1>
+  <div class="overview-box">
+    <p><strong>SaveIt AI</strong> is a mobile content curation platform that lets users save links and files from any source, have them automatically processed and categorized by AI, and rediscover saved content through multiple consumption surfaces. The platform bridges the gap between "saving for later" and actually using saved content.</p>
+    <p>Users can save content at varying levels of AI involvement — from a simple bookmark to deep AI extraction of structured data (restaurant details, event info, recipes, travel itineraries). Content is surfaced intelligently through location-aware notifications, a video feed, geographic exploration, and an AI planning assistant that builds personalized plans exclusively from the user's saved library.</p>
+
+    <div class="overview-features">
+      <div class="feature-pill"><strong>🏠 Content Feed</strong><span>Browsable, filterable feed of all saved content</span></div>
+      <div class="feature-pill"><strong>🎬 Video Reels</strong><span>Short-form video player for saved video links</span></div>
+      <div class="feature-pill"><strong>❤️ Favorites</strong><span>Curated collection of favorited content</span></div>
+      <div class="feature-pill"><strong>🗺️ Explore Map</strong><span>Geographic view of location-based content</span></div>
+      <div class="feature-pill"><strong>✨ AI Planner</strong><span>Conversational AI that plans using saved content only</span></div>
+      <div class="feature-pill"><strong>📤 Content Ingestion</strong><span>Save from any app with multi-tier AI processing</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- 1: APP LAUNCH & SESSION                                          -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j1">
+  <h2 class="journey-title">1. App Launch & Session Management</h2>
+  <div class="journey-desc">The system should handle app initialization, authenticate the user's session, and route them to the appropriate starting point.</div>
+
+  <h3 class="feature-title">Feature 1.1: App Initialization</h3>
+  <div class="feature-desc">When the app launches it should perform necessary startup tasks and provide visual feedback to the user during loading.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-1.1.1</td><td>As a user, I want to see visual feedback that the app is loading when I open it.</td><td>A branded loading screen is displayed during initialization with progress indication.</td></tr>
+    <tr><td>FR-1.1.2</td><td>As a user, I want the app to remember my login session so I don't have to sign in every time.</td><td>If the user has a valid session, they are taken directly to the main content feed. If not, they are taken to the login screen.</td></tr>
+    <tr><td>FR-1.1.3</td><td>As a user, I want to be able to recover if the app fails to start properly.</td><td>If initialization fails, an error message is shown with an option to retry.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 1.2: Session & Token Management</h3>
+  <div class="feature-desc">The system should securely manage authentication tokens and handle token expiry transparently.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-1.2.1</td><td>As a user, I want my session to persist across app restarts.</td><td>Authentication credentials are stored securely on-device and validated on each launch.</td></tr>
+    <tr><td>FR-1.2.2</td><td>As a user, I want my session to be seamlessly renewed when it expires.</td><td>When the access token expires, the system automatically refreshes it using the refresh token without interrupting the user.</td></tr>
+    <tr><td>FR-1.2.3</td><td>As a user, I want to be prompted to log in again only when my session is fully expired.</td><td>If both access and refresh tokens are expired or invalid, the user is redirected to the login screen.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 2: ONBOARDING                                                    -->
+<!-- ================================================================ -->
+<div class="section" id="j2">
+  <h2 class="journey-title">2. Onboarding</h2>
+  <div class="journey-desc">First-time users should be introduced to the app's value proposition and be guided to enable essential permissions.</div>
+
+  <h3 class="feature-title">Feature 2.1: Feature Introduction</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-2.1.1</td><td>As a new user, I want to understand what the app does before I start using it.</td><td>A series of introductory pages explain the core value propositions: saving from anywhere, AI processing, and content rediscovery.</td></tr>
+    <tr><td>FR-2.1.2</td><td>As a new user, I want to skip the introduction if I want to get started immediately.</td><td>A skip option is available on all introductory pages that takes the user directly to the permissions step or the main app.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 2.2: Permission Setup</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-2.2.1</td><td>As a new user, I want to be guided to enable essential permissions (notifications, location, share extension).</td><td>The app presents each required permission with a clear explanation of why it's needed and an action to enable it.</td></tr>
+    <tr><td>FR-2.2.2</td><td>As a new user, I want to be able to use the app even if I decline some permissions.</td><td>All permissions are optional. The user can proceed to the main app without granting any. Features dependent on ungranted permissions degrade gracefully.</td></tr>
+    <tr><td>FR-2.2.3</td><td>As a new user, I want to see confirmation when a permission is successfully granted.</td><td>Each permission visually transitions to a "granted" state upon successful enablement.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 3: AUTHENTICATION                                                -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j3">
+  <h2 class="journey-title">3. Authentication</h2>
+  <div class="journey-desc">The system should support multiple authentication methods and allow seamless account creation and login.</div>
+
+  <h3 class="feature-title">Feature 3.1: Account Registration</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-3.1.1</td><td>As a new user, I want to create an account using my email and a password.</td><td>The user provides first name, last name, email, and password. Input is validated. On success, the user is logged in and taken to the main app.</td></tr>
+    <tr><td>FR-3.1.2</td><td>As a new user, I want to create an account using my Google identity.</td><td>The user authenticates via Google. The system creates an account using the Google profile data (name, email, picture). The user is logged in and taken to the main app.</td></tr>
+    <tr><td>FR-3.1.3</td><td>As a new user, I want clear feedback if registration fails (e.g., duplicate email).</td><td>Descriptive error messages are shown for validation failures and server-side errors.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 3.2: Login</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-3.2.1</td><td>As a returning user, I want to log in with my email and password.</td><td>The user enters credentials. On success, they are taken to the main app. On failure, a descriptive error is shown.</td></tr>
+    <tr><td>FR-3.2.2</td><td>As a returning user, I want to log in using my Google account.</td><td>Google Sign-In authenticates the user against their existing account. If the email was registered with password-based auth, an appropriate error is shown.</td></tr>
+    <tr><td>FR-3.2.3</td><td>As a user, I want to recover my password if I forget it.</td><td>A password recovery flow is available from the login screen.</td></tr>
+    <tr><td>FR-3.2.4</td><td>As a user, I want to navigate between login and registration easily.</td><td>Links are provided to switch between the login and registration screens.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 4: SAVING & INGESTING CONTENT                                    -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j4">
+  <h2 class="journey-title">4. Saving & Ingesting Content</h2>
+  <div class="journey-desc">Users should be able to save content (URLs and files) from external apps and from within the app itself, with varying levels of AI processing. The system processes content asynchronously and notifies the user upon completion.</div>
+
+  <h3 class="feature-title">Feature 4.1: Content Capture</h3>
+  <div class="feature-desc">Users should be able to send content to SaveIt AI from any source.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.1.1</td><td>As a user, I want to share a URL from any external app (browser, YouTube, Instagram, etc.) to SaveIt AI.</td><td>SaveIt AI appears in the device's share sheet. Selecting it opens the content saving interface with the shared URL pre-populated.</td></tr>
+    <tr><td>FR-4.1.2</td><td>As a user, I want to share a file (image, video, document) from any external app to SaveIt AI.</td><td>The content saving interface opens with the file attached. The URL field is not applicable and hidden.</td></tr>
+    <tr><td>FR-4.1.3</td><td>As a user, I want to manually enter a URL within the app to save content.</td><td>The app provides an entry point (e.g., a button) from the main screens to open the content saving interface where I can type or paste a URL.</td></tr>
+    <tr><td>FR-4.1.4</td><td>As a user, I want to upload a file from my device's storage within the app.</td><td>A file picker allows selecting any supported file type. Selecting a file replaces any previously entered URL.</td></tr>
+    <tr><td>FR-4.1.5</td><td>As a user, I want the content saving interface to be accessible regardless of which app screen I'm currently on.</td><td>External shares are captured from any screen. The in-app save entry point is accessible from all main sections.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.2: AI Processing Tiers</h3>
+  <div class="feature-desc">Users should control how deeply AI analyzes their saved content, balancing speed vs. richness of extracted data.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.2.1</td><td>As a user, I want to choose how much AI processing is applied to my content.</td><td>Four processing levels are available: <strong>Save Only</strong> (no AI, instant bookmark), <strong>Categorize</strong> (AI extracts title, categories, tags), <strong>Full Extract</strong> (deep AI analysis with full structured data), <strong>Summarize</strong> (AI summary of key points, available for documents/files).</td></tr>
+    <tr><td>FR-4.2.2</td><td>As a user, I want the system to automatically recommend the best processing level based on what I'm saving.</td><td>The system detects the content type (video, article, document, image) and pre-selects an appropriate tier. Video links default to Full Extract. Document links default to Save Only. The auto-detected tier is visually indicated.</td></tr>
+    <tr><td>FR-4.2.3</td><td>As a user, I want to override the system's recommendation and select any processing level I prefer.</td><td>All available tiers are selectable regardless of the auto-detected recommendation. The save action label reflects the chosen tier.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.3: User Categories (Personal Collections)</h3>
+  <div class="feature-desc">Users should be able to organize content into their own personal collections, independent of AI-assigned categories.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.3.1</td><td>As a user, I want to assign my own collection labels when saving content.</td><td>Previously used collection labels are shown as selectable options. Multiple collections can be assigned to a single item.</td></tr>
+    <tr><td>FR-4.3.2</td><td>As a user, I want to create a new collection label on the fly while saving content.</td><td>An option to create a new label is available inline. The new label is immediately usable and persisted for future use.</td></tr>
+    <tr><td>FR-4.3.3</td><td>As a user, I want my personal collection labels to be independent from AI-generated categories.</td><td>User-assigned collections and AI-assigned categories are stored and displayed as separate taxonomies on each content item.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.4: Personal Notes</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.4.1</td><td>As a user, I want to add a personal note when saving content so I can capture context about why I saved it.</td><td>A text input field is available during the save flow. The note is stored alongside the content and accessible from the content detail view.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.5: Asynchronous Processing & Feedback</h3>
+  <div class="feature-desc">Content processing should not block the user. They should be informed of progress and results.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.5.1</td><td>As a user, I want content processing to happen in the background so I can continue using the app.</td><td>After submitting, the save interface closes immediately. Processing happens server-side asynchronously.</td></tr>
+    <tr><td>FR-4.5.2</td><td>As a user, I want to be notified when my content has been successfully processed.</td><td>A push notification is sent listing the content titles that were processed and saved.</td></tr>
+    <tr><td>FR-4.5.3</td><td>As a user, I want to be notified if content processing fails so I can retry.</td><td>A push notification is sent indicating the failure with the source URL, so the user can attempt to save again.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 4.6: Content Processing Logic (System)</h3>
+  <div class="feature-desc">The backend processing engine handles different content types and platforms with appropriate strategies.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-4.6.1</td><td>As a system, I must extract structured data from video, image, and text content using AI.</td><td>The AI engine classifies content into types (Food, Events, Travel, Recipe, Other) and extracts schema-specific metadata fields. Output is a structured JSON following predefined schemas per content type.</td></tr>
+    <tr><td>FR-4.6.2</td><td>As a system, I must handle platform-specific restrictions when downloading content for analysis.</td><td>YouTube URLs are processed natively by the AI without downloading. TikTok uses specialized tools to bypass TLS restrictions. Other platforms have their media downloaded via extracted CDN URLs with appropriate headers.</td></tr>
+    <tr><td>FR-4.6.3</td><td>As a system, I must support extracting multiple content items from a single source.</td><td>A single video may reference multiple restaurants, places, or recipes. Each is extracted as a separate content item, all linked by the shared source URL.</td></tr>
+    <tr><td>FR-4.6.4</td><td>As a system, I must clean up temporary files after processing to minimize storage costs.</td><td>Media downloaded for AI analysis is uploaded to temporary cloud storage, processed, then deleted immediately after.</td></tr>
+    <tr><td>FR-4.6.5</td><td>As a system, I must propagate user-provided data (personal notes, user categories, processing level) to all content items created from a single submission.</td><td>When one source produces multiple content items, each inherits the user's notes, collection labels, and processing level.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 5: CONTENT FEED                                                  -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j5">
+  <h2 class="journey-title">5. Content Feed</h2>
+  <div class="journey-desc">The primary content consumption surface. Users browse their saved content, filter by category, and perform actions on individual items.</div>
+
+  <h3 class="feature-title">Feature 5.1: Browsing Content</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-5.1.1</td><td>As a user, I want to browse all my saved content in a scrollable list.</td><td>Content is displayed as cards showing: title, description (truncated), AI-assigned categories, user-assigned collections, content-type specific metadata, save date, and favorite status.</td></tr>
+    <tr><td>FR-5.1.2</td><td>As a user, I want to see visual loading placeholders while content is being fetched.</td><td>Placeholder cards with shimmer effects are shown during data loading.</td></tr>
+    <tr><td>FR-5.1.3</td><td>As a user, I want to see a helpful message when I have no saved content yet.</td><td>An empty state with a message and an action to start saving content is displayed.</td></tr>
+    <tr><td>FR-5.1.4</td><td>As a user, I want to see an error message with a retry option if content fails to load.</td><td>Error state is shown with a descriptive message and retry action.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.2: Filtering</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-5.2.1</td><td>As a user, I want to filter my content feed by category.</td><td>A set of category filters is displayed (All, Food, Travel, Events, Recipes, etc.) with item counts. Selecting a category refreshes the feed to show only matching content.</td></tr>
+    <tr><td>FR-5.2.2</td><td>As a user, I want all content shown by default (no filter applied).</td><td>"All" is the default selection, showing all content sorted by newest first.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.3: Pagination & Refresh</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-5.3.1</td><td>As a user, I want more content to load automatically as I scroll to the bottom.</td><td>Infinite scroll loads subsequent pages of content as the user approaches the end of the current list.</td></tr>
+    <tr><td>FR-5.3.2</td><td>As a user, I want to refresh the feed to see newly saved content.</td><td>A pull-to-refresh gesture reloads the feed from the beginning.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.4: Content Card Actions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-5.4.1</td><td>As a user, I want to open a content item to view its full details.</td><td>Selecting a content card navigates to the full content detail view.</td></tr>
+    <tr><td>FR-5.4.2</td><td>As a user, I want the ability to share a content item externally.</td><td>A share action is available on each card that allows the user to share the content to other apps.</td></tr>
+    <tr><td>FR-5.4.3</td><td>As a user, I want the ability to delete a content item from the feed.</td><td>A delete action is available with a confirmation prompt before permanent deletion.</td></tr>
+    <tr><td>FR-5.4.4</td><td>As a user, I want to mark or unmark a content item as a favorite.</td><td>A favorite toggle is available on each card. The state change persists immediately to the server.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 5.5: Header & Navigation Entry Points</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-5.5.1</td><td>As a user, I want to access search functionality from the content feed.</td><td>A search entry point in the header navigates to the search screen.</td></tr>
+    <tr><td>FR-5.5.2</td><td>As a user, I want to access my profile and settings from the content feed.</td><td>A profile entry point in the header navigates to the profile & settings screen.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 6: CONTENT DETAIL                                                -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j6">
+  <h2 class="journey-title">6. Content Detail & Management</h2>
+  <div class="journey-desc">Users should be able to view the full details of a saved content item, including all AI-extracted data, and manage it (edit, process, delete).</div>
+
+  <h3 class="feature-title">Feature 6.1: Content Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-6.1.1</td><td>As a user, I want to see all details of a saved content item on a dedicated page.</td><td>A detail page shows: media (image or video), title, description, source URL, AI categories, user categories, and all extracted metadata.</td></tr>
+    <tr><td>FR-6.1.2</td><td>As a user, I want to see content-type specific information.</td><td>Food content shows: address, phone, price range, cuisine, rating, hours, menu link. Events show: date, venue, ticket link. Travel shows: attractions, packing list. Recipes show: ingredients, step-by-step instructions. Other shows: basic extracted fields.</td></tr>
+    <tr><td>FR-6.1.3</td><td>As a user, I want to see related content items from my saved library.</td><td>A section shows other content items that are semantically related, allowing cross-discovery within the user's collection.</td></tr>
+    <tr><td>FR-6.1.4</td><td>As a user, I want broken or missing images to be handled gracefully.</td><td>If the content has no valid image, the image section is hidden entirely rather than showing a broken placeholder.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 6.2: AI Reprocessing</h3>
+  <div class="feature-desc">Content saved without AI processing (or with a lower tier) should be upgradable to deeper AI analysis at any time.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-6.2.1</td><td>As a user, I want the ability to process a previously-saved-only item with AI.</td><td>For content saved at "Save Only" level, an option to trigger AI processing is prominently displayed on the detail page.</td></tr>
+    <tr><td>FR-6.2.2</td><td>As a user, I want to choose which level of AI processing to apply when reprocessing.</td><td>Options are: Quick Categorize, Full Extraction, and Summarize. Each has a description of what it does.</td></tr>
+    <tr><td>FR-6.2.3</td><td>As a user, I want my personal notes, collection labels, and favorite status preserved when reprocessing.</td><td>Reprocessing updates only the AI-extracted fields. User-provided data is never overwritten.</td></tr>
+    <tr><td>FR-6.2.4</td><td>As a user, I want to be notified when reprocessing is complete.</td><td>A push notification is sent upon completion. The detail page reflects the newly extracted data on next visit.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 6.3: Content Editing & Actions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-6.3.1</td><td>As a user, I want to view and edit my personal notes on a content item.</td><td>Personal notes are displayed on the detail page with edit capability. Changes are persisted to the server.</td></tr>
+    <tr><td>FR-6.3.2</td><td>As a user, I want to view and edit tags on a content item.</td><td>AI-generated tags are displayed as editable items. Users can add or remove tags, with changes saved.</td></tr>
+    <tr><td>FR-6.3.3</td><td>As a user, I want to open the original source of the content.</td><td>An action opens the source URL in an external browser or the relevant app.</td></tr>
+    <tr><td>FR-6.3.4</td><td>As a user, I want to open map directions for location-based content.</td><td>For content with a map URL (food, travel, events), an action opens the location in a maps application.</td></tr>
+    <tr><td>FR-6.3.5</td><td>As a user, I want to call a business directly from its content detail.</td><td>For food content with a phone number, an action initiates a phone call.</td></tr>
+    <tr><td>FR-6.3.6</td><td>As a user, I want to delete a content item from its detail page.</td><td>Delete action with confirmation prompt. On success, navigates back to the previous screen.</td></tr>
+    <tr><td>FR-6.3.7</td><td>As a user, I want to exclude specific content items from AI planning suggestions.</td><td>A toggle allows marking content as excluded. Excluded items are not used by the AI Planner when generating plans.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 7: SEARCH                                                        -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j7">
+  <h2 class="journey-title">7. Search & Discovery</h2>
+  <div class="journey-desc">Users should be able to find specific saved content through text search, voice search, and a rich set of filters.</div>
+
+  <h3 class="feature-title">Feature 7.1: Text & Voice Search</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-7.1.1</td><td>As a user, I want to search my saved content by typing keywords.</td><td>A search function queries across titles, descriptions, tags, and metadata text. Results are displayed as content cards with matching terms highlighted.</td></tr>
+    <tr><td>FR-7.1.2</td><td>As a user, I want to search using voice input.</td><td>A voice input option converts spoken words to a text query and executes the search.</td></tr>
+    <tr><td>FR-7.1.3</td><td>As a user, I want to see my recent searches so I can quickly repeat them.</td><td>Up to 10 most recent search queries are stored locally and displayed as quick-access options.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 7.2: Filtering & Sorting</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-7.2.1</td><td>As a user, I want to filter search results by category.</td><td>Category filters narrow results to matching content types.</td></tr>
+    <tr><td>FR-7.2.2</td><td>As a user, I want to filter search results by date range.</td><td>A date range filter shows only content saved within the selected period.</td></tr>
+    <tr><td>FR-7.2.3</td><td>As a user, I want to filter search results by city/location.</td><td>A location filter shows only content associated with the specified city.</td></tr>
+    <tr><td>FR-7.2.4</td><td>As a user, I want to filter search results by tags.</td><td>Tag filters show only content that contains any of the selected tags. Available tags are derived from the current result set.</td></tr>
+    <tr><td>FR-7.2.5</td><td>As a user, I want a visual indicator when filters are active.</td><td>The filter entry point shows an indicator when any filters are applied beyond default.</td></tr>
+    <tr><td>FR-7.2.6</td><td>As a user, I want to reset all filters at once.</td><td>A reset action clears all active filters and returns to unfiltered results.</td></tr>
+    <tr><td>FR-7.2.7</td><td>As a user, I want to sort results by relevance, date saved, or location.</td><td>Sort options are available. Default is relevance.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 8: FAVORITES                                                     -->
+<!-- ================================================================ -->
+<div class="section" id="j8">
+  <h2 class="journey-title">8. Favorites</h2>
+  <div class="journey-desc">Users should have a dedicated space to access content they've marked as favorite.</div>
+
+  <h3 class="feature-title">Feature 8.1: Favorites Collection</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-8.1.1</td><td>As a user, I want a dedicated section that shows only my favorited content.</td><td>A separate feed displays only items marked as favorite, using the same card format as the main feed.</td></tr>
+    <tr><td>FR-8.1.2</td><td>As a user, I want to filter my favorites by category.</td><td>Same category filtering as the main content feed, applied to favorites only.</td></tr>
+    <tr><td>FR-8.1.3</td><td>As a user, I want to open a favorited item to view its details.</td><td>Selecting a favorite navigates to the content detail page.</td></tr>
+    <tr><td>FR-8.1.4</td><td>As a user, I want to remove an item from favorites.</td><td>Unfavoriting an item from the favorites view removes it from this collection (the item is not deleted, just unfavorited).</td></tr>
+    <tr><td>FR-8.1.5</td><td>As a user, I want infinite scroll and pull-to-refresh in favorites.</td><td>Same pagination and refresh behavior as the main content feed.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 9: VIDEO REELS                                                   -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j9">
+  <h2 class="journey-title">9. Video Reels</h2>
+  <div class="journey-desc">Users should be able to consume their saved video content in a short-form vertical video feed, similar to YouTube Shorts or TikTok. Videos play from the original source — nothing is downloaded or hosted by the platform.</div>
+
+  <h3 class="feature-title">Feature 9.1: Video Feed</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-9.1.1</td><td>As a user, I want to view my saved video content in a vertical, full-screen, scrollable feed.</td><td>Only content saved from video platforms (YouTube, Instagram, TikTok, Facebook, Twitter, Vimeo) is included. One video displayed at a time; scrolling advances to the next.</td></tr>
+    <tr><td>FR-9.1.2</td><td>As a user, I want each video to play automatically when I scroll to it.</td><td>The active video begins playback automatically. The previous video pauses when scrolled away.</td></tr>
+    <tr><td>FR-9.1.3</td><td>As a user, I want to see only unique videos (no duplicates).</td><td>If the same source video produced multiple content items (e.g., 3 restaurants from one video), only one instance of the video appears in the feed. Duplicates are eliminated server-side.</td></tr>
+    <tr><td>FR-9.1.4</td><td>As a user, I want visual loading feedback while a video is preparing to play.</td><td>A branded loading animation is displayed while the video initializes.</td></tr>
+    <tr><td>FR-9.1.5</td><td>As a user, I want a clear indication when a video is unavailable.</td><td>An error message is shown with the source platform identified and an option to open the video in the original platform's app.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.2: Video Playback</h3>
+  <div class="feature-desc">Videos are streamed from their original platform's CDN. The system does not download or re-host videos.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-9.2.1</td><td>As a user, I want YouTube videos to play in high quality within the app.</td><td>YouTube videos are played using an embedded player that supports autoplay, quality selection, and controls.</td></tr>
+    <tr><td>FR-9.2.2</td><td>As a user, I want non-YouTube videos (Instagram, TikTok, Facebook, etc.) to play within the app.</td><td>The system resolves a direct stream URL from the platform's CDN and plays the video natively. If streaming fails, a fallback embedded player is used.</td></tr>
+    <tr><td>FR-9.2.3</td><td>As a user, I want to mute and unmute the video audio.</td><td>A mute toggle is available on each video. The mute state applies to the current video.</td></tr>
+    <tr><td>FR-9.2.4</td><td>As a user, I want to play/pause the video.</td><td>Tapping the video toggles between play and pause states.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.3: Performance & Pre-loading</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-9.3.1</td><td>As a user, I want the first several videos ready to play with minimal wait time.</td><td>The system pre-resolves stream URLs for the initial batch of videos (e.g., first 3) when the feed loads, so playback starts immediately.</td></tr>
+    <tr><td>FR-9.3.2</td><td>As a user, I want additional videos to load as I scroll through the feed.</td><td>New videos are fetched and stream URLs pre-resolved as the user approaches the end of the current set.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.4: Content Discovery from Videos</h3>
+  <div class="feature-desc">Since one video can produce multiple content items, the user should be able to discover and navigate to all extracted content.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-9.4.1</td><td>As a user, I want to see all content items that were extracted from the currently playing video.</td><td>Links to all sibling content items (extracted from the same source video) are displayed as an overlay on the video. Each link shows the content's title.</td></tr>
+    <tr><td>FR-9.4.2</td><td>As a user, I want to navigate from a video to the detail page of any extracted content item.</td><td>Selecting a content link navigates to that content's full detail page.</td></tr>
+    <tr><td>FR-9.4.3</td><td>As a user, I want to see which platform a video comes from.</td><td>The source platform (YouTube, Instagram, TikTok, etc.) is indicated on each video.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 9.5: Personal Notes on Videos</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-9.5.1</td><td>As a user, I want to add personal notes to a video in the reels feed.</td><td>A notes action is available on each video. Activating it opens a text input area (partially overlaying the video). Notes are saved to the server.</td></tr>
+    <tr><td>FR-9.5.2</td><td>As a user, I want to see an indicator if I've already added notes to a video.</td><td>A visual indicator on the notes action shows when notes already exist for the current video.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 10: EXPLORE MAP                                                  -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j10">
+  <h2 class="journey-title">10. Explore Map</h2>
+  <div class="journey-desc">Users should be able to explore their saved content geographically, seeing items pinned to their real-world locations on an interactive map.</div>
+
+  <h3 class="feature-title">Feature 10.1: Map & Location</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-10.1.1</td><td>As a user, I want to see my saved content plotted on an interactive map.</td><td>All content items with valid geolocation data are shown as markers on a zoomable, pannable map.</td></tr>
+    <tr><td>FR-10.1.2</td><td>As a user, I want to see my current location on the map.</td><td>The user's current position is indicated on the map (requires location permission).</td></tr>
+    <tr><td>FR-10.1.3</td><td>As a user, I want to quickly center the map on my current location.</td><td>A "my location" action re-centers and zooms the map to the user's current position.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 10.2: Map Markers & Preview</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-10.2.1</td><td>As a user, I want map markers to be visually distinguished by content type.</td><td>Markers use different colors and/or icons based on content category (food, travel, events, etc.). Favorited items are additionally distinguished.</td></tr>
+    <tr><td>FR-10.2.2</td><td>As a user, I want to see a content preview when I select a marker on the map.</td><td>Selecting a marker shows a preview card with the content's image, title, category, distance from the user, and timestamp.</td></tr>
+    <tr><td>FR-10.2.3</td><td>As a user, I want to navigate from the map preview to the full content detail.</td><td>Selecting the preview card opens the content detail page.</td></tr>
+    <tr><td>FR-10.2.4</td><td>As a user, I want to dismiss the preview card.</td><td>Tapping elsewhere on the map closes the preview.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 10.3: Map Filtering</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-10.3.1</td><td>As a user, I want to filter map markers by content category.</td><td>Category filters limit which markers are visible on the map (e.g., show only Food, or only Travel).</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 11: AI PLANNER                                                   -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j11">
+  <h2 class="journey-title">11. AI Planner</h2>
+  <div class="journey-desc">A conversational AI assistant that creates personalized plans (day trips, dinner nights, workout routines, recipe plans, etc.) using exclusively the user's saved content. The AI never generates or suggests content that the user hasn't already saved.</div>
+
+  <h3 class="feature-title">Feature 11.1: Conversational Interface</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-11.1.1</td><td>As a user, I want to interact with an AI assistant through a chat interface to request plans.</td><td>A conversational interface allows the user to type natural language requests. The AI responds with text messages and/or structured plans.</td></tr>
+    <tr><td>FR-11.1.2</td><td>As a user, I want quick-start prompts so I don't have to think of what to ask.</td><td>Pre-defined prompt options are available: weekend trip, dinner night, day trip, workout plan, recipe plan, and surprise me. Each triggers a contextually appropriate request.</td></tr>
+    <tr><td>FR-11.1.3</td><td>As a user, I want the AI to plan using only content I've already saved.</td><td>The AI accesses the user's saved content library and creates plans referencing specific saved items by their IDs. It does not fabricate or recommend content from external sources.</td></tr>
+    <tr><td>FR-11.1.4</td><td>As a user, I want the AI to tell me when my saved content is insufficient for a requested plan.</td><td>If the user's library lacks relevant content, the AI clearly explains what's missing and suggests what types of content to save to enable the plan.</td></tr>
+    <tr><td>FR-11.1.5</td><td>As a user, I want the AI to create partial plans when some content is available and indicate gaps.</td><td>The AI uses available saved content for the parts it can fulfill and explicitly identifies which parts of the plan could not be populated, with suggestions to fill the gaps.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 11.2: Plan Structure & Display</h3>
+  <div class="feature-desc">Plans are structured as ordered sequences of blocks, each representing an instruction, an activity (linked to saved content), a transition, or a note.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-11.2.1</td><td>As a user, I want generated plans to be structured with timed, ordered activities.</td><td>Plans consist of blocks: <strong>Instruction</strong> (text guidance/headers), <strong>Activity</strong> (references a specific saved content item), <strong>Transition</strong> (travel/breaks between activities), <strong>Note</strong> (tips/suggestions). Each block can have a time slot.</td></tr>
+    <tr><td>FR-11.2.2</td><td>As a user, I want to see the plan rendered as a readable timeline within the chat.</td><td>Plans are displayed as structured cards showing the plan title, date range, and an ordered list of blocks with icons, times, and content previews.</td></tr>
+    <tr><td>FR-11.2.3</td><td>As a user, I want activity blocks in the plan to show the actual saved content details.</td><td>Activity blocks display the referenced content's image, title, description, and category — pulled from the user's saved library.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 11.3: Plan Actions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-11.3.1</td><td>As a user, I want to save a generated plan for future reference.</td><td>A save action persists the plan to the server. Confirmation is shown on success.</td></tr>
+    <tr><td>FR-11.3.2</td><td>As a user, I want to view the planned route on a map.</td><td>A map action navigates to the Explore Map with the plan's locations highlighted.</td></tr>
+    <tr><td>FR-11.3.3</td><td>As a user, I want to navigate from a plan activity to the full content detail.</td><td>Selecting an activity block in the plan opens the corresponding content's detail page.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 11.4: Conversation Persistence</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-11.4.1</td><td>As a user, I want my conversation history to be preserved across app sessions.</td><td>Chat messages are saved locally and restored when the user returns to the planner.</td></tr>
+    <tr><td>FR-11.4.2</td><td>As a user, I want to start a fresh conversation when needed.</td><td>A "new conversation" action clears the history (with confirmation) and starts a new session.</td></tr>
+    <tr><td>FR-11.4.3</td><td>As a user, I want my conversation to be auto-saved when the app goes to the background.</td><td>Messages are automatically persisted when the app is minimized, suspended, or closed.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 11.5: Usage Limits</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-11.5.1</td><td>As the platform, I want to limit daily AI planner usage per user to manage costs.</td><td>A configurable daily rate limit is enforced server-side. When exceeded, the user receives a message indicating the limit and when it resets.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 12: NOTIFICATIONS                                                -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j12">
+  <h2 class="journey-title">12. Notifications & Alerts</h2>
+  <div class="journey-desc">The system should proactively surface relevant saved content to the user through push notifications based on location proximity, time of day, and content events.</div>
+
+  <h3 class="feature-title">Feature 12.1: Content Processing Notifications</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-12.1.1</td><td>As a user, I want to be notified when my shared content has been successfully processed.</td><td>A push notification is sent with the titles of all content items created from the submission.</td></tr>
+    <tr><td>FR-12.1.2</td><td>As a user, I want to be notified if processing fails.</td><td>A push notification indicates the failure with the source URL so the user can retry.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 12.2: Location-Based Notifications</h3>
+  <div class="feature-desc">When the user is physically near a saved location, the system should proactively alert them.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-12.2.1</td><td>As a user, I want to be notified when I'm near a saved restaurant or food place.</td><td>When the user is within the configured geofence radius of a saved food item, a notification is sent with the place name and distance.</td></tr>
+    <tr><td>FR-12.2.2</td><td>As a user, I want to be notified when I'm near a saved travel attraction.</td><td>Proximity notification for travel content with the attraction name.</td></tr>
+    <tr><td>FR-12.2.3</td><td>As a user, I want to be notified when I'm near a saved event venue.</td><td>Proximity notification for event content with the event name.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 12.3: Time-Based Notifications</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-12.3.1</td><td>As a user, I want a morning digest notification with content suggestions.</td><td>At a user-configured time each morning, a notification with curated content suggestions is sent.</td></tr>
+    <tr><td>FR-12.3.2</td><td>As a user, I want weekend activity suggestions.</td><td>On weekends, a notification suggests activities from the user's saved content.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 12.4: In-App Notifications</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-12.4.1</td><td>As a user, I want to see notification banners within the app when it's in the foreground.</td><td>When a push notification is received while the app is open, a non-intrusive banner is displayed that auto-dismisses.</td></tr>
+    <tr><td>FR-12.4.2</td><td>As a user, I want to tap an in-app notification to navigate to the relevant content.</td><td>Tapping the banner navigates to the content detail page.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 12.5: Notification Preferences</h3>
+  <div class="feature-desc">Users must have full control over what notifications they receive, when, and how.</div>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-12.5.1</td><td>As a user, I want to enable/disable location-based alerts and configure the proximity radius.</td><td>A settings screen allows toggling location alerts on/off, adjusting the geofence radius (0.5–5 km), and enabling/disabling sub-types (food, travel, events).</td></tr>
+    <tr><td>FR-12.5.2</td><td>As a user, I want to configure time-based notification preferences.</td><td>Settings for: morning digest (on/off + time), weekend suggestions (on/off), event reminders (on/off).</td></tr>
+    <tr><td>FR-12.5.3</td><td>As a user, I want Do Not Disturb controls.</td><td>Settings for: respect system DND, custom quiet hours with configurable start and end times.</td></tr>
+    <tr><td>FR-12.5.4</td><td>As a user, I want to choose notification sound and vibration preferences.</td><td>Sound selector and vibration toggle available in notification settings.</td></tr>
+    <tr><td>FR-12.5.5</td><td>As a user, I want to check and manage notification/location permissions from within the app.</td><td>Permission status is displayed with an action to enable if not yet granted, including redirecting to system settings when needed.</td></tr>
+    <tr><td>FR-12.5.6</td><td>As a user, I want to be warned about unsaved changes when leaving notification settings.</td><td>If changes are made but not saved, a prompt offers to save or discard before leaving.</td></tr>
+    <tr><td>FR-12.5.7</td><td>As a user, I want to reset all notification settings to defaults.</td><td>A reset action restores all notification preferences to their factory defaults.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 13: PROFILE                                                      -->
+<!-- ================================================================ -->
+<div class="section section-break" id="j13">
+  <h2 class="journey-title">13. Profile & Account Management</h2>
+  <div class="journey-desc">Users should be able to view and manage their profile information, permissions, and account lifecycle.</div>
+
+  <h3 class="feature-title">Feature 13.1: Profile Display</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-13.1.1</td><td>As a user, I want to view my profile information (name, email, profile picture).</td><td>A profile screen displays the user's personal information and profile image.</td></tr>
+    <tr><td>FR-13.1.2</td><td>As a user, I want to see my usage statistics (saved items count, categories count).</td><td>Statistics are fetched from the server and displayed alongside the profile.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 13.2: Profile Editing</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-13.2.1</td><td>As a user, I want to edit my personal details (name, phone, country, pincode).</td><td>An edit screen allows modifying profile fields. Changes are saved to the server with success confirmation.</td></tr>
+    <tr><td>FR-13.2.2</td><td>As a user, I want to update my profile picture.</td><td>The profile picture can be changed and is persisted to the server.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 13.3: Privacy & Permissions</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-13.3.1</td><td>As a user, I want to manage app permissions (location, notifications) from settings.</td><td>Permission status is displayed with actions to enable or modify. If permanently denied, the user is directed to system settings.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 13.4: Account Lifecycle</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-13.4.1</td><td>As a user, I want to sign out of my account.</td><td>A sign-out action with confirmation prompt. On confirmation, the session is invalidated server-side, local credentials are cleared, and the user is returned to the login screen.</td></tr>
+    <tr><td>FR-13.4.2</td><td>As a user, I want to see the app version and about information.</td><td>An about section displays the app version, and links to terms of service and privacy policy.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 14: CATEGORIES & TAGS                                            -->
+<!-- ================================================================ -->
+<div class="section" id="j14">
+  <h2 class="journey-title">14. Categories & Tags Management</h2>
+  <div class="journey-desc">Users should be able to view, organize, and manage their content categories and custom tags.</div>
+
+  <h3 class="feature-title">Feature 14.1: Category Overview</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-14.1.1</td><td>As a user, I want to see all my content categories with statistics (item count, recent items).</td><td>A categories view shows each category with its item count and the titles of 2 most recent items.</td></tr>
+    <tr><td>FR-14.1.2</td><td>As a user, I want to toggle between different view layouts for categories.</td><td>Categories can be viewed in a grid or list layout, with a toggle to switch between them.</td></tr>
+    <tr><td>FR-14.1.3</td><td>As a user, I want to sort categories (by count, name, or recent activity).</td><td>Sort options are available with immediate effect on the category listing.</td></tr>
+    <tr><td>FR-14.1.4</td><td>As a user, I want to search within my categories.</td><td>A search function filters categories by name in real-time.</td></tr>
+  </tbody></table>
+
+  <h3 class="feature-title">Feature 14.2: Custom Tags</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-14.2.1</td><td>As a user, I want to create custom tags with a name and color for additional organization.</td><td>A tag creation flow allows specifying a name and selecting a color. Created tags are available for future use.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- 15: NAVIGATION                                                   -->
+<!-- ================================================================ -->
+<div class="section" id="j15">
+  <h2 class="journey-title">15. Navigation</h2>
+  <div class="journey-desc">The app should provide a persistent, intuitive way to navigate between its main sections.</div>
+
+  <h3 class="feature-title">Feature 15.1: Main Navigation</h3>
+  <table><thead><tr><th>ID</th><th>User Story</th><th>Expected Behavior</th></tr></thead><tbody>
+    <tr><td>FR-15.1.1</td><td>As a user, I want to navigate between the five main sections of the app: Feed, Reels, Favorites, Explore Map, and AI Planner.</td><td>A persistent navigation element is available on all main screens. Each section has an icon and label. The active section is visually highlighted.</td></tr>
+    <tr><td>FR-15.1.2</td><td>As a user, I want navigation between sections to be fast and not accumulate excessive history.</td><td>Switching sections replaces the current view rather than stacking screens, keeping navigation lightweight.</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ================================================================ -->
+<!-- APPENDICES                                                       -->
+<!-- ================================================================ -->
+<div class="section section-break" id="appA">
+  <h1 class="section-title">Appendix A: Content Types & Data Schemas</h1>
+  <div class="feature-desc">Each content type has a dedicated metadata schema that the AI populates during Full Extract processing.</div>
+  <table class="appendix-table"><thead><tr><th>Content Type</th><th>Primary Category</th><th>Key Metadata Fields</th></tr></thead><tbody>
+    <tr><td><code>FOOD</code></td><td>Food</td><td>Address, phone, price range, cuisine type, rating, opening hours, menu URL, website URL</td></tr>
+    <tr><td><code>EVENTS</code></td><td>Events</td><td>Event date/time, venue, ticket URL, organizer, price, event type</td></tr>
+    <tr><td><code>TRAVEL</code></td><td>Travel</td><td>Attractions list, packing list, best time to visit, estimated budget</td></tr>
+    <tr><td><code>RECIPE</code></td><td>Recipes</td><td>Ingredients list, step-by-step instructions, prep time, cook time, servings, difficulty, cuisine</td></tr>
+    <tr><td><code>OTHER</code></td><td>Other</td><td>Flexible key-value pairs extracted by AI based on content</td></tr>
+  </tbody></table>
+  <p style="font-size:10px;color:#666;margin-top:6px;">All content types share common fields: title, description, image URL, video URL, source URL, categories, tags, user categories, map URL, geolocation, personal notes, processing level, favorite status.</p>
+</div>
+
+<div class="section" id="appB">
+  <h1 class="section-title">Appendix B: Processing Tiers</h1>
+  <table class="appendix-table"><thead><tr><th>Tier</th><th>Speed</th><th>What It Does</th><th>AI Involvement</th></tr></thead><tbody>
+    <tr><td><strong>Save Only</strong></td><td>Instant</td><td>Saves as a bookmark with basic metadata from the URL (title, thumbnail if available)</td><td>None</td></tr>
+    <tr><td><strong>Categorize</strong></td><td>Fast</td><td>AI extracts title, assigns categories, and generates tags</td><td>Light AI</td></tr>
+    <tr><td><strong>Full Extract</strong></td><td>Moderate</td><td>Deep AI analysis extracts all structured data per the content type schema (metadata, location, images, etc.)</td><td>Full AI</td></tr>
+    <tr><td><strong>Summarize</strong></td><td>Moderate</td><td>AI generates key-point summaries. Available for documents and long-form content</td><td>Full AI + Summary</td></tr>
+  </tbody></table>
+</div>
+
+<div class="section" id="appC">
+  <h1 class="section-title">Appendix C: Supported Video Platforms</h1>
+  <div class="feature-desc">The Reels feature supports playback from the following platforms. Videos are streamed from the platform's own CDN — SaveIt AI does not download or host the video files.</div>
+  <table class="appendix-table"><thead><tr><th>Platform</th><th>Supported URL Patterns</th><th>Notes</th></tr></thead><tbody>
+    <tr><td>YouTube</td><td>youtube.com, youtu.be, YouTube Shorts</td><td>Played via embedded player</td></tr>
+    <tr><td>Instagram</td><td>instagram.com/reel/, instagram.com/p/</td><td>Stream URL resolved from CDN</td></tr>
+    <tr><td>TikTok</td><td>tiktok.com, vt.tiktok.com short links</td><td>Stream URL resolved; requires special handling for CDN restrictions</td></tr>
+    <tr><td>Facebook</td><td>facebook.com/watch, /reel, /share, /videos, fb.watch</td><td>Stream URL resolved from CDN</td></tr>
+    <tr><td>Twitter / X</td><td>twitter.com/status, x.com/status</td><td>Stream URL resolved from CDN</td></tr>
+    <tr><td>Vimeo</td><td>vimeo.com</td><td>Stream URL resolved from CDN</td></tr>
+  </tbody></table>
+</div>
+
+<!-- ======== FOOTER ======== -->
+<div class="doc-footer">
+  <strong>SaveIt AI</strong> — Feature Requirements & User Stories v1.0 &nbsp;|&nbsp; March 1, 2026 &nbsp;|&nbsp; 15 Feature Areas &nbsp;|&nbsp; 100+ Requirements
+</div>
+
+</body>
+</html>
+
